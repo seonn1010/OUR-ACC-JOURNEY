@@ -292,7 +292,7 @@
       const ev = (r.reasonEvidence || [])[i] || "";
       return {
         head,
-        ev: ev.replace(/중 (\d+개)/, "중 **$1**"),    // 숫자만 굵게
+        ev: ev.replace(/\s*\(\d+%\)/g, "").replace(/중 (\d+개)/, "중 **$1**"),    // 퍼센트는 빼고, 숫자만 굵게
         basis: (r.reasonBasis || [])[i] || "",
         label: serverReasonLabel(ev),
       };
