@@ -194,12 +194,11 @@ button:disabled { cursor: default; }
   position: absolute; top: var(--offset, 8px); left: 50%; width: 170px; height: auto; transform: translateX(-50%);
   border-radius: 6px; box-shadow: 0 4px 16px rgba(9, 48, 118, .25);
 }
-.banner-chip, .banner-num {
+.banner-chip {
   position: absolute; top: 12px; height: 26px; border-radius: 999px;
   font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
 }
 .banner-chip { right: 12px; padding: 0 10px; background: var(--navy); color: #fff; }
-.banner-num { left: 12px; width: 26px; background: #fff; color: var(--navy); }
 .banner-band {
   position: absolute; left: 0; right: 0; bottom: 0; padding: 56px 16px 16px;
   background: linear-gradient(to bottom, rgba(9, 48, 118, 0) 0%, rgba(9, 48, 118, .7) 45%, rgba(9, 48, 118, .88) 100%);
@@ -300,6 +299,19 @@ button:disabled { cursor: default; }
 /* 관람 팁: 줄마다 상자를 나누지 않고 상자 하나에 */
 .tips { background: var(--bg); border-radius: 14px; padding: 6px 14px; gap: 0; }
 .tip-row { background: none; border-radius: 0; padding: 6px 0; }
+.tips[role="button"] { cursor: pointer; }
+.tip-text { flex: 1; }
+.tip-in { animation: tip-in .4s ease-out; }
+@keyframes tip-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .tip-in { animation: none; } }
+
+/* 전시가 여러 개일 때 박스 바탕색으로 구분 (번호 없음). 안쪽 정보 칸·팁은 흰색 */
+.ex-group[class*="tone-"] .facts, .ex-group[class*="tone-"] .tips { background: var(--card); }
+.ex-group[class*="tone-"] { box-shadow: 0 6px 18px rgba(9, 48, 118, .12), 0 1px 3px rgba(9, 48, 118, .08); }
+.ex-group.tone-1 { background: #FCEAF3; }
+.ex-group.tone-2 { background: #FFF3D6; }
+.ex-group.tone-3 { background: #E3F4F2; }
+#r-review-credit { margin-top: -4px; }
 
 /* 키가 작은 화면(높이 760px 이하): 결과 포스터와 문장을 조금 줄인다 */
 @media (max-height: 760px) {

@@ -367,7 +367,7 @@
       reasonEvidence: rs ? rs.ev || "" : "",
       reasonExtra: rs ? rs.extra || "" : "",
       basis: rs && rs.ev ? (rs.basis != null ? rs.basis : "네이버 블로그 후기 기준") : "",
-      tips: tipsOf(d).slice(0, 2),
+      tips: tipsOf(d),
     };
   }
 
@@ -391,7 +391,6 @@
       poster.style.setProperty("--offset", v.posterOffset + "px");
       b.append(bg, poster);
     }
-    if (total > 1) b.appendChild(el("span", "banner-num", String(idx + 1)));
     if (v.officialUrl) b.appendChild(el("span", "banner-chip", "ACC 안내 ↗"));
     const band = el("span", "banner-band");
     band.appendChild(el("span", "banner-title", v.title));
@@ -416,7 +415,8 @@
 
   function renderExhibit(it, idx, total) {
     const v = view(it);
-    const g = el("section", "ex-group");
+    // 전시가 여러 개면 번호 대신 박스 바탕색으로 구분한다 (tone-1, tone-2, tone-3 …)
+    const g = el("section", "ex-group" + (total > 1 ? " tone-" + ((idx % 3) + 1) : ""));
     g.setAttribute("aria-label", v.title);
     g.appendChild(banner(v, idx, total));
 
@@ -432,18 +432,33 @@
       if (v.reasonHeadline) r.appendChild(el("p", "reason-head", v.reasonHeadline));
       if (v.reasonEvidence) r.appendChild(richText(el("p", "reason-evidence"), v.reasonEvidence));
       if (v.reasonExtra) r.appendChild(el("p", "reason-extra", v.reasonExtra));
-      if (v.basis) r.appendChild(el("p", "reason-basis", v.basis));
       g.appendChild(r);
     }
 
+    // 관람 팁: 한 번에 하나만 보이고 TIP_MS마다 다음 팁으로 넘어간다. 누르면 바로 다음 팁
     if (v.tips.length) {
       const tips = el("div", "tips");
-      v.tips.forEach((t) => {
-        const row = el("div", "tip-row");
-        row.appendChild(svgIcon(ICON.bulb));
-        row.appendChild(el("span", null, t));
-        tips.appendChild(row);
-      });
+      const row = el("div", "tip-row");
+      row.appendChild(svgIcon(ICON.bulb));
+      const text = el("span", "tip-text", v.tips[0]);
+      row.appendChild(text);
+      tips.appendChild(row);
+      if (v.tips.length > 1) {
+        tips.tipList = v.tips;
+        tips.tipAt = 0;
+        tips.next = () => {
+          tips.tipAt = (tips.tipAt + 1) % v.tips.length;
+          text.classList.remove("tip-in");
+          void text.offsetWidth;   // 넘어갈 때마다 나타나는 효과를 다시 시작
+          text.textContent = v.tips[tips.tipAt];
+          text.classList.add("tip-in");
+        };
+        tips.setAttribute("role", "button");
+        tips.tabIndex = 0;
+        tips.setAttribute("aria-label", "관람 팁 다음 보기");
+        tips.addEventListener("click", tips.next);
+        tips.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tips.next(); } });
+      }
       g.appendChild(tips);
     }
     return g;
@@ -460,7 +475,16 @@
     const box = $("r-cards");
     box.innerHTML = "";
     r.items.forEach((it, i, arr) => box.appendChild(renderExhibit(it, i, arr.length)));
+    // 후기 숫자가 하나라도 보이면 맨 아래에 후기 출처 한 줄
+    $("r-review-credit").hidden = !r.items.some((it) => view(it).reasonEvidence && /후기/.test(view(it).reasonEvidence));
   }
+
+  // 관람 팁 자동 넘김: 결과 화면이 보일 때만, 팁이 여러 개인 상자마다
+  const TIP_MS = 4000;
+  setInterval(() => {
+    if ($("screen-result").hidden || document.hidden) return;
+    document.querySelectorAll("#r-cards .tips").forEach((t) => { if (t.next) t.next(); });
+  }, TIP_MS);
 
   // ---------- 사후 설문 · 다시 고르기 (팀 설문 화면과 같은 흐름, 저장은 Code.gs 함수) ----------
   // 보기 목록은 추천 응답의 choices(= Code.gs GOOD/BAD)를 그대로 쓴다
