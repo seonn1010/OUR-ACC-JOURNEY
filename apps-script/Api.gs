@@ -52,7 +52,9 @@ var API_META = {
   '미틸라 회화': { id: 'mithila', place: '아시아문화박물관 기획전시실 2', price: '무료',
     tip: '안내 영상을 먼저 보면 좋아요', url: 'EM_0000009948', img: 'mithila_card.jpg' },
   '사변적 공동체': { id: 'speculative', place: '문화창조원 창제작 스튜디오', price: '무료',
-    tip: '', url: 'EM_0000010284', img: 'speculative_card.jpg' }
+    tip: '', url: 'EM_0000010284', img: 'speculative_card.jpg' },
+  '샤나메의 길': { id: 'shahnameh', place: '아시아문화박물관 아시아이야기지도(B3)', price: '무료',
+    tip: '예약 없이 자유 관람이에요', url: 'EM_0000010355', img: 'shahnameh_card.jpg' }
 };
 
 // Code.gs에 있고 API_META에도 있는 전시만 쓴다 (전시가 추가되면 API_META에도 한 줄 추가)
