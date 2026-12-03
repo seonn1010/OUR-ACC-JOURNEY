@@ -99,7 +99,8 @@ button:disabled { cursor: default; }
 
 /* ---------- 시작 화면 ---------- */
 .screen-start { text-align: center; }
-.intro { font-size: 27px; font-weight: 800; color: var(--navy); line-height: 1.35; margin: 26px 0 18px; }
+.intro { font-size: 24px; font-weight: 800; color: var(--navy); line-height: 1.35; margin: 26px 0 18px; }
+.intro .accent { color: var(--blue); }
 /* 포스터 너비: 화면 폭의 62% (앱 최대 폭 480px 기준 298px).
    키가 작은 폰(예: 375×667)에서는 시작하기 버튼이 첫 화면에 보이도록 높이에 맞춰 줄인다 */
 .screen-start { --pw: max(150px, min(62vw, 298px, calc((100dvh - 440px) * 445 / 630))); }
@@ -327,6 +328,7 @@ button:disabled { cursor: default; }
   .opt { height: 38px; }
   .logo-lg { margin-top: 18px; }
   .logo-sm { width: 68px; }
+  .screen-start .intro { font-size: 22px; line-height: 1.3; margin: 8px 0 6px; }
   .screen-form > .text-link { min-height: 30px; }
   .form-head .summary { display: none; }
   .cols-5 .opt { height: 36px; }
