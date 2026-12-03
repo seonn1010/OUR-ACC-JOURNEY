@@ -12,6 +12,7 @@
  *  - 카드 정보(제목·#태그·장소 줄·관람 Tip 등)는 Index.html의 var D를 그때그때 읽는다 (복사본을 두지 않음)
  *    → 설문 화면 카드 정보를 고치면 페이지에도 그대로 반영
  *  - 문장·배치는 페이지(js/app.js)가 정한다. 여기서는 값만 돌려준다
+ *  - 사후 설문 = Code.gs submitResponse(), '다시 고를래요' 아쉬운 점 = Code.gs submitRetry() 그대로 (같은 줄 16~26열)
  *
  * 모든 이름에 API_/api_ 를 붙여 Code.gs와 이름이 겹치지 않게 했다 (Apps Script는 파일끼리 전역을 공유함).
  */
@@ -24,14 +25,15 @@ var API_ALIAS = {
 };
 
 // ───────────── 2. 입구 ─────────────
-// POST (Content-Type: text/plain, 본문은 JSON 문자열). type: posters | recommend | reaction
+// POST (Content-Type: text/plain, 본문은 JSON 문자열). type: posters | recommend | survey | retry
 function doPost(e) {
   var p;
   try { p = JSON.parse(e.postData.contents) || {}; } catch (err) { return api_json_({ error: 'invalid' }); }
   try {
     if (p.type === 'posters') return api_json_(api_posters_());
     if (p.type === 'recommend') return api_json_(api_recommend_(p));
-    if (p.type === 'reaction') return api_json_(api_reaction_(p));
+    if (p.type === 'survey') return api_json_(api_call_(submitResponse, p));
+    if (p.type === 'retry') return api_json_(api_call_(submitRetry, p));
   } catch (err) {
     console.error(err);
     return api_json_({ rid: rid_(p), error: 'server' });
@@ -87,16 +89,21 @@ function api_id_(n) {
 }
 
 // ───────────── 5. 추천: Code.gs getRecommendation() 그대로 + 카드 정보 붙이기 ─────────────
-function api_recommend_(p) {
+function api_normalize_(p) {
   var a = {};
-  for (var k in p) if (k !== 'type' && k !== 'hp') a[k] = p[k];
+  for (var k in p) if (k !== 'type') a[k] = p[k];
   ['companion', 'minutes', 'paid'].forEach(function (key) {
     if (API_ALIAS[key][a[key]] != null) a[key] = API_ALIAS[key][a[key]];
   });
   a.src = a.src || 'pages';
+  return a;
+}
 
+function api_recommend_(p) {
+  var a = api_normalize_(p);
   var res = getRecommendation(a);   // 계산 + '추천+설문' 탭 저장 (설문 화면과 같은 함수)
-  var out = { rid: rid_(a), date: res.date, intro: res.intro, totalMin: res.totalMin, fee: res.fee, logged: res.logged };
+  var out = { rid: rid_(a), date: res.date, intro: res.intro, totalMin: res.totalMin, fee: res.fee, logged: res.logged,
+    choices: { good: GOOD, bad: BAD } };   // 사후 설문·다시 고르기 보기 (Code.gs 목록 그대로)
   if (!res.route.length) { out.error = 'no_match'; return out; }
 
   var c = api_cards_(), w = new Date(res.date + 'T00:00:00Z').getUTCDay();
@@ -124,28 +131,13 @@ function api_recommend_(p) {
   return out;
 }
 
-// ───────────── 6. 반응 (페이지에만 있는 질문) → 같은 응답 번호 줄의 27열부터 ─────────────
-var API_REACTIONS = ['기대돼요', '보통이에요', '별로예요'];
-var API_REACTION_REASONS = ['관심 없는 주제예요', '동행과 안 맞아 보여요', '시간이 부족해 보여요'];
-var API_EXTRA_HEADERS = ['반응(페이지)', '별로 이유(페이지)', '반응 시각(페이지)'];
-var API_EXTRA_START = Math.max(HEADERS.length, 26) + 1;   // Code.gs 칸(1~26열) 바로 뒤
-
-function api_reaction_(p) {
-  var rid = rid_(p);
-  if (!rid || API_REACTIONS.indexOf(p.reaction) < 0) return { rid: rid, error: 'invalid' };
-  var why = p.reaction === '별로예요' && API_REACTION_REASONS.indexOf(p.reactionReason) >= 0 ? p.reactionReason : '';
-  var lock = LockService.getScriptLock();
-  lock.waitLock(30000);
-  try {
-    var sh = sheet_();
-    sh.getRange(1, API_EXTRA_START, 1, API_EXTRA_HEADERS.length).setValues([API_EXTRA_HEADERS])
-      .setFontWeight('bold').setBackground('#cfe2f3');
-    var cell = sh.getLastRow() < 2 ? null :
-      sh.getRange(2, 1, sh.getLastRow() - 1, 1).createTextFinder(rid).matchEntireCell(true).findNext();
-    if (!cell) return { rid: rid, error: 'invalid' };
-    sh.getRange(cell.getRow(), API_EXTRA_START, 1, 3).setValues([[p.reaction, why, new Date()]]);
-  } finally { lock.releaseLock(); }
-  return { rid: rid };
+// ───────────── 6. 사후 설문 / 다시 고르기: Code.gs 함수 그대로 ─────────────
+// 받는 값도 설문 화면과 같다: 추천 때 보낸 값 + expect, why[], whyEtc, friend, seconds2 (사후 설문) / why[], whyEtc (다시 고르기)
+// Code.gs가 빠진 답을 오류로 알려 주면 그 문장을 message로 돌려준다
+function api_call_(fn, p) {
+  var a = api_normalize_(p);
+  try { fn(a); } catch (err) { return { rid: rid_(a), error: 'invalid', message: String(err && err.message || err) }; }
+  return { rid: rid_(a) };
 }
 
 // ───────────── 7. 편집기에서 돌려 보는 함수 (배포 전 확인용) ─────────────

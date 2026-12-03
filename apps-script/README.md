@@ -5,6 +5,7 @@
 
 ## 원칙
 - **추천 = `Code.gs`의 `getRecommendation()`을 그대로 부른다** → 입력 정리·계산·`추천+설문` 탭 저장까지 설문 화면과 똑같음
+- **사후 설문 = `submitResponse()`, 다시 고르기 아쉬운 점 = `submitRetry()` 그대로** → 같은 줄 16~26열 (설문 화면과 같은 칸)
 - **받는 이름도 설문 화면과 같음**: `rid, companion, minutes, topics, paid, date, src, seconds`
 - **카드 정보는 `Index.html`의 `var D`를 그때그때 읽는다** (복사본 없음) → 설문 화면 카드 정보를 고치면 페이지에도 반영
 - **문장·배치는 페이지(`js/app.js`)가 정한다.** 여기서는 값만 돌려준다
@@ -19,20 +20,23 @@
 
 ## 주고받기 (모두 POST, Content-Type: text/plain, 본문은 JSON 문자열)
 - `type: "posters"` → `{ posters: [{ id, image }] }` (오늘 열려 있는 전시)
-- `type: "recommend"` → `{ rid, date, intro, totalMin, fee, logged, items[] }` / 맞는 전시가 없으면 `error: "no_match"`
+- `type: "recommend"` → `{ rid, date, intro, totalMin, fee, logged, choices, items[] }` / 맞는 전시가 없으면 `error: "no_match"`
+  - `choices`: 사후 설문·다시 고르기 보기 `{ good: GOOD, bad: BAD }` (Code.gs 목록 그대로)
   - 보기 글자는 설문 값(`커플·친구`, `60/120`, `괜찮음/무료만`)과 페이지 버튼 글자(`친구·커플`, `1시간/2시간`, `유료도 OK`) 둘 다 받음 (`API_ALIAS`)
   - `items[]` (설문 결과 카드와 같은 내용)
     - `title` 카드 제목 · `keywords` #태그 · `line` 장소·시간·요금 줄 · `blurb` 추천 이유
     - `tips` 관람 Tip 여러 줄 (인상파·식객은 통합관람권이 첫 줄) · `hoursBadge` 입장/관람 마감 또는 월요일 휴관
     - `isNew` 새 전시 · `end` 종료일 · `closed` 휴실 기간 · `officialUrl` · `image`
     - 쓰지 않아도 되는 값: `name, minutes, paid, reviews, topicTags, reasons`
-- `type: "reaction"` → 같은 `rid` 줄의 27~29열(반응 · 별로 이유 · 반응 시각) 채움 → `{ rid }`
+- `type: "survey"` → `submitResponse(a)` (추천 때 값 + `expect, why[], whyEtc, friend, seconds2`) → `{ rid }`
+- `type: "retry"` → `submitRetry(a)` (추천 때 값 + `why[], whyEtc`) → `{ rid }`
+  - 빠진 답이 있으면 Code.gs가 내는 문장을 그대로 `{ rid, error: "invalid", message }`로 돌려줌
 - 기존 설문의 `doGet`(설문 화면)은 그대로라, 포스터 목록도 GET이 아니라 POST로 받는다
 
 ## 페이지에 자동으로 반영되는 것 / 안 되는 것
-- 자동: 전시 추가·삭제, 점수 규칙, 추천 이유 문장, 카드 정보(`Index.html`의 `D`), 시트 저장 형식
+- 자동: 전시 추가·삭제, 점수 규칙, 추천 이유 문장, 카드 정보(`Index.html`의 `D`), 사후 설문·다시 고르기 보기(`GOOD/BAD`), 시트 저장 형식
 - 페이지도 고쳐야 함: 질문이나 보기를 새로 추가·이름 변경 (페이지 버튼은 `index.html`에 적혀 있음)
-  - 보기 이름이 바뀌면 `API_ALIAS`나 페이지 `data-value`를 맞춘다
+  - 페이지 버튼이 보내는 값(`data-value`)은 설문 값과 같음. 화면 글자(버튼 안 글자)는 마음대로 바꿔도 됨
 
 ## 미정
 - 후기 숫자 문장: 로직이 없어 페이지에서 비워 둠
