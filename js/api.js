@@ -1,4 +1,4 @@
-// 페이지 ↔ Apps Script 통신. 내용(전시·문장·숫자)은 전부 서버가 준다.
+// 페이지 ↔ Apps Script 통신. 전시 정보·추천 계산은 서버(Code.gs + Api.gs)가 주고, 문장은 app.js가 만든다.
 (function () {
   const TIMEOUT_MS = 15000;
 
@@ -39,7 +39,7 @@
       return this.post({ type: "posters" });
     },
 
-    // 추천 요청·반응 보내기 (작업 요청서 2번 형식)
+    // 추천 요청·반응 보내기 (받는 이름은 팀 설문 화면과 같음: rid, companion, minutes, topics, paid ...)
     // application/json이면 preflight가 생겨 Apps Script가 실패하므로 text/plain으로 JSON 문자열을 보낸다.
     async post(payload) {
       if (useMock()) return (await loadMock()).handle(payload);

@@ -1,4 +1,4 @@
-// 화면 배치와 동작만 담당한다. 전시명·추천 문장·숫자는 서버 응답을 칸에 꽂기만 한다.
+// 화면 배치와 동작, 문장 조합을 담당한다. 전시 정보·추천 결과(계산)는 서버(Code.gs) 응답을 그대로 쓴다.
 (function () {
   const $ = (id) => document.getElementById(id);
   const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
@@ -6,14 +6,24 @@
   const state = {
     dateMode: "today",
     date: "",
-    who: "", time: "", paid: "", from: "",
+    who: "", time: "", paid: "",
     tastes: [],
     agree: false,
     lastPayload: null,
+    inputAt: 0,
     result: null,
-    reaction: "",
-    reactionReason: "",
+    resultAt: 0,
+    expect: "", friend: "",
+    why: [], rwhy: [],
+    surveyDone: false,
   };
+  const ETC = "기타 (직접 입력)";
+
+  // 버튼이 서버에 보내는 값(data-value)은 팀 설문 값. 화면 글자는 버튼에 적힌 글자를 쓴다
+  function label(group, value) {
+    const b = document.querySelector('[data-group="' + group + '"] [data-value="' + value + '"]');
+    return b ? b.textContent.trim() : String(value);
+  }
 
   // ---------- 공통 ----------
   function show(name) {
@@ -166,7 +176,7 @@
   }
 
   function canSubmit() {
-    return state.agree && state.who && state.time && state.paid && state.from && state.date >= ymd(new Date());
+    return state.agree && state.who && state.time && state.paid && state.date >= ymd(new Date());
   }
   function renderSubmit() { $("btn-recommend").disabled = !canSubmit(); }
 
@@ -179,8 +189,6 @@
         if (!b) return;
         const v = b.dataset.value;
         if (name === "dateMode") return setDateMode(v);
-        if (name === "reaction") return chooseReaction(v);
-        if (name === "reactionReason") return chooseReason(v);
         if (multi) {
           const list = state[name];
           const i = list.indexOf(v);
@@ -191,6 +199,7 @@
         } else {
           state[name] = v;
           setPressed(name, [v]);
+          if (name === "expect") { state.why.length = 0; renderWhy(); }
         }
         renderSubmit();
       });
@@ -198,18 +207,18 @@
   }
 
   // ---------- 추천 요청 ----------
-  function buildPayload(exclude) {
+  // 받는 쪽 이름은 팀 설문 화면(getRecommendation)과 같다. 버튼 글자는 서버(Api.gs API_ALIAS)가 설문 값으로 바꾼다
+  function buildPayload() {
     return {
-      requestId: newRequestId(),
       type: "recommend",
-      date: state.date,
-      who: state.who,
-      time: state.time,
+      rid: newRequestId(),
+      companion: state.who,
+      minutes: Number(state.time),
+      topics: state.tastes.slice(),
       paid: state.paid,
-      tastes: state.tastes.slice(),
-      from: state.from,
-      agree: state.agree === true,
-      exclude: exclude || [],
+      date: state.date,
+      src: "pages",
+      seconds: state.inputAt ? Math.round((Date.now() - state.inputAt) / 1000) : "",
     };
   }
 
@@ -226,6 +235,8 @@
     if (!res || res.error) return showError(res ? res.error : "fail");
     if (!Array.isArray(res.items) || !res.items.length) return showError("no_match");
     state.result = res;
+    state.resultAt = Date.now();
+    state.surveyDone = false;
     renderResult();
     show("result");
   }
@@ -238,11 +249,57 @@
     return s + "면";
   }
 
-  function infoLine(it) {
-    const parts = [it.place, it.price];
-    if (it.minutes !== "" && it.minutes != null) parts.push("약 " + it.minutes + "분");
-    if (it.closing) parts.push("입장 마감 " + it.closing);
-    return parts.filter(Boolean).join(" · ");
+  function hasBatchim(s) {
+    const c = s.charCodeAt(s.length - 1);
+    return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 > 0;
+  }
+  function whoWith() {
+    const w = label("who", state.who);
+    return w === "혼자" ? w : w + (hasBatchim(w) ? "과" : "와");
+  }
+
+  // ---------- 문장 조합 (여기 글자만 바꾸면 화면 문장이 바뀐다) ----------
+  // 맨 위: "혼자 1시간 · 무료만이면"
+  function situationText() {
+    return withMyeon(whoWith() + " " + label("time", state.time) + " · " + label("paid", state.paid));
+  }
+  // 이유 상자 첫 줄: "혼자, 체험을 고른 당신!" / 주제 안 고르면 "혼자 온 당신!"
+  function matchText() {
+    if (!state.tastes.length) return whoWith() + " 온 당신!";
+    const last = state.tastes[state.tastes.length - 1];
+    return label("who", state.who) + ", " + state.tastes.join(" · ") + (hasBatchim(last) ? "을" : "를") + " 고른 당신!";
+  }
+  // 알림 한 줄: 유료도 괜찮다고 했는데 무료 전시만 나왔을 때
+  function noteText(items) {
+    if (state.paid !== "괜찮음" || !state.tastes.length) return "";
+    return items.every((it) => !(it.data && it.data.paid)) ? "유료까지 봤는데 지금 상황엔 무료 전시가 더 잘 맞아요" : "";
+  }
+  function md(ymdStr) { return Number(ymdStr.slice(5, 7)) + "/" + Number(ymdStr.slice(8, 10)); }
+
+  // ---------- 카드 정보 가공 (팀 설문 화면 Index.html card()와 같은 규칙) ----------
+  // 서버는 카드 정보(it.card = Index.html D[전시])를 통째로 준다. 무엇을 어떻게 보여줄지는 여기서 정한다
+  const NEW_DAYS = 14;
+  const COMBO_TIP = "통합관람권(인상파+식객) 15,000원, 식객 매표소 구매";
+  function hm(m) { return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); }
+  // 좌상단 시간: 입장 마감 / 관람 마감 (수·토는 늦게 닫음) / 월요일 휴관
+  function hoursBadge(d, w) {
+    if (w === 1) return "월요일 휴관";
+    if (!d.close) return "";
+    const val = typeof d.entry === "string" ? d.entry : hm((w === 3 || w === 6 ? d.close[1] : d.close[0]) * 60 + (d.entry || 0));
+    return (d.entry != null ? "입장 마감 " : "관람 마감 ") + val;
+  }
+  function isNew(d, day) { return !!(d.start && day >= d.start && (new Date(day) - new Date(d.start)) / 864e5 < NEW_DAYS); }
+  function tipsOf(d) { return (d.combo ? [COMBO_TIP] : []).concat(d.tips || []); }
+
+  // 카드 위 작은 표시: 입장 마감 · 새 전시 · 휴실 · 종료
+  function badges(it, day) {
+    const d = it.card || {}, w = new Date(day + "T00:00:00").getDay(), out = [];
+    const h = hoursBadge(d, w);
+    if (h) out.push(h);
+    if (isNew(d, day)) out.push("새 전시");
+    if (d.closed && day <= d.closed[1]) out.push(md(d.closed[0]) + "~" + md(d.closed[1]) + " 휴실");
+    if (d.end) out.push(day === d.end ? "당일 종료" : md(d.end) + " 종료");
+    return out;
   }
 
   function renderCard(it, idx, total) {
@@ -261,33 +318,45 @@
 
     const body = el("div", "ex-body");
     if (total > 1) body.appendChild(el("span", "ex-num", String(idx + 1)));
-    body.appendChild(el("h2", "ex-title", it.title));
+    const d = it.card || {};
+    const marks = badges(it, state.result.result.date);
+    if (marks.length) {
+      const mb = el("div", "marks");
+      marks.forEach((m) => mb.appendChild(el("span", "mark" + (m === "월요일 휴관" ? " off" : ""), m)));
+      body.appendChild(mb);
+    }
+    body.appendChild(el("h2", "ex-title", d.t || it.name));
 
-    const why = el("div", "why");
-    if (it.match) why.appendChild(el("p", "why-match", it.match));
-    why.appendChild(el("p", "why-reason", it.reason || "확인 못 함"));
-    if (it.basis) why.appendChild(el("p", "why-basis", it.basis));
-    body.appendChild(why);
-
-    const tags = (it.tags || []).filter((t) => state.tastes.includes(t)).slice(0, 2);
-    if (tags.length) {
+    if ((d.tags || []).length) {
       const tagBox = el("div", "tags");
-      tags.forEach((t) => tagBox.appendChild(el("span", "tag", t)));
+      d.tags.forEach((t) => tagBox.appendChild(el("span", "tag", "#" + t)));
       body.appendChild(tagBox);
     }
 
-    body.appendChild(el("p", "ex-info", infoLine(it)));
+    if (d.m) body.appendChild(el("p", "ex-info", d.m));
 
-    if (it.tip) {
-      const tip = el("p", "ex-tip");
-      tip.appendChild(svgIcon('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>'));
-      tip.appendChild(el("span", null, it.tip));
+    // 이유 상자: 고른 조건(페이지 문장) + 추천 이유(Code.gs). 후기 숫자 문장은 로직이 없어 비워 둠
+    const why = el("div", "why");
+    why.appendChild(el("p", "why-match", matchText()));
+    if (it.blurb) why.appendChild(el("p", "why-reason", it.blurb));
+    body.appendChild(why);
+
+    const tips = tipsOf(d);
+    if (tips.length) {
+      const tip = el("div", "ex-tip");
+      const head = el("p", "tip-head");
+      head.appendChild(svgIcon('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>'));
+      head.appendChild(el("span", null, "관람 Tip"));
+      tip.appendChild(head);
+      const ul = el("ul", "tip-list");
+      tips.forEach((t) => ul.appendChild(el("li", null, t)));
+      tip.appendChild(ul);
       body.appendChild(tip);
     }
 
-    if (it.officialUrl) {
+    if (d.url) {
       const a = el("a", "ex-link", "ACC 공식 안내 보기 ↗");
-      a.href = it.officialUrl;
+      a.href = d.url;
       a.target = "_blank";
       a.rel = "noopener";
       body.appendChild(a);
@@ -299,58 +368,114 @@
 
   function renderResult() {
     const r = state.result;
-    $("r-situation").textContent = r.situation ? withMyeon(r.situation) : "";
+    const note = noteText(r.items);
+    $("r-situation").textContent = situationText();
     $("r-title").textContent = r.items.length > 1 ? "이 전시들이에요" : "이 전시예요";
-    $("r-note").hidden = !r.note;
-    $("r-note-text").textContent = r.note || "";
+    const day = r.result.date, w = WEEK[new Date(day + "T00:00:00").getDay()];
+    $("r-summary").textContent = "추천 전시 " + r.items.length + "개 · " + md(day) + " (" + w + ") 기준 · 이동 포함 약 " + r.result.totalMin + "분";
+    $("r-note").hidden = !note;
+    $("r-note-text").textContent = note;
 
     const box = $("r-cards");
     box.innerHTML = "";
-    r.items.slice(0, 2).forEach((it, i, arr) => box.appendChild(renderCard(it, i, arr.length)));
+    r.items.forEach((it, i, arr) => box.appendChild(renderCard(it, i, arr.length)));
 
-    state.reaction = "";
-    state.reactionReason = "";
-    renderReaction();
   }
 
-  function renderReaction() {
-    setPressed("reaction", [state.reaction]);
-    setPressed("reactionReason", [state.reactionReason]);
-    $("reason-wrap").hidden = state.reaction !== "별로예요";
-    $("btn-other").hidden = !(state.reaction === "별로예요" && state.reactionReason);
-    $("btn-share").disabled = !state.reaction;
+  // ---------- 사후 설문 · 다시 고르기 (팀 설문 화면과 같은 흐름, 저장은 Code.gs 함수) ----------
+  // 보기 목록은 추천 응답의 choices(= Code.gs GOOD/BAD)를 그대로 쓴다
+  function checkList(box, items, picked, etcInput) {
+    box.innerHTML = "";
+    items.forEach((t) => {
+      const b = el("button", "opt left", t);
+      b.type = "button";
+      b.setAttribute("aria-pressed", picked.includes(t) ? "true" : "false");
+      b.addEventListener("click", () => {
+        const k = picked.indexOf(t);
+        if (k >= 0) picked.splice(k, 1); else picked.push(t);
+        b.setAttribute("aria-pressed", picked.includes(t) ? "true" : "false");
+        etcInput.hidden = !picked.includes(ETC);
+      });
+      box.appendChild(b);
+    });
+    etcInput.hidden = !picked.includes(ETC);
   }
 
-  function sendReaction() {
-    const payload = {
-      requestId: state.result.requestId,
-      type: "reaction",
-      agree: true,
-      reaction: state.reaction,
-    };
-    if (state.reaction === "별로예요" && state.reactionReason) payload.reactionReason = state.reactionReason;
-    Api.post(payload).then((res) => {
-      if (res && res.error) console.warn("반응 저장 실패", res.error);
-    }).catch((err) => console.warn("반응 저장 실패", err));
+  function renderWhy() {
+    const card = $("why-card");
+    if (!state.expect) { card.hidden = true; return; }
+    const good = Number(state.expect) >= 4;
+    card.hidden = false;
+    $("why-q").textContent = good ? "어떤 점이 좋았나요?" : "어떤 점이 아쉬웠나요?";
+    const ch = state.result.choices || { good: [], bad: [] };
+    checkList($("why-opts"), good ? ch.good : ch.bad, state.why, $("why-etc"));
   }
 
-  function chooseReaction(v) {
-    state.reaction = v;
-    if (v !== "별로예요") state.reactionReason = "";
-    renderReaction();
-    sendReaction();
+  function openPost() {
+    if (state.surveyDone) return show("done");
+    state.expect = ""; state.friend = ""; state.why = [];
+    setPressed("expect", []); setPressed("friend", []);
+    $("why-etc").value = ""; $("post-msg").textContent = "";
+    $("btn-post-send").disabled = false; $("btn-post-send").textContent = "제출하고 마치기";
+    renderWhy();
+    show("post");
   }
 
-  function chooseReason(v) {
-    state.reactionReason = v;
-    renderReaction();
-    sendReaction();
+  function answers() {
+    const p = state.lastPayload;
+    return { rid: p.rid, companion: p.companion, minutes: p.minutes, topics: p.topics, paid: p.paid, date: p.date, src: p.src };
+  }
+
+  async function sendPost() {
+    const msg = $("post-msg"), etc = $("why-etc").value.trim();
+    if (!state.expect) return (msg.textContent = "1번(기대에 잘 맞았나요?)에 답해 주세요");
+    if (!state.why.length) return (msg.textContent = "2번에서 하나 이상 골라 주세요");
+    if (state.why.includes(ETC) && !etc) return (msg.textContent = "'기타'를 골랐다면 내용을 적어 주세요");
+    if (!state.friend) return (msg.textContent = "3번(친구에게 권할 생각)에 답해 주세요");
+    msg.textContent = "";
+    const btn = $("btn-post-send");
+    btn.disabled = true; btn.textContent = "보내는 중…";
+    const payload = Object.assign(answers(), {
+      type: "survey", expect: Number(state.expect), why: state.why.slice(), whyEtc: state.why.includes(ETC) ? etc : "",
+      friend: Number(state.friend), seconds: state.lastPayload.seconds,
+      seconds2: state.inputAt ? Math.round((Date.now() - state.inputAt) / 1000) : "",
+    });
+    try {
+      const res = await Api.post(payload);
+      if (res && res.error) throw new Error(res.message || "저장하지 못했어요");
+      state.surveyDone = true;
+      show("done");
+    } catch (err) {
+      msg.textContent = "보내지 못했어요: " + err.message;
+      btn.disabled = false; btn.textContent = "다시 보내기";
+    }
+  }
+
+  function openRetry() {
+    state.rwhy = [];
+    $("retry-etc").value = ""; $("retry-msg").textContent = "";
+    $("btn-retry-send").disabled = false;
+    checkList($("retry-opts"), (state.result.choices || {}).bad || [], state.rwhy, $("retry-etc"));
+    show("retry");
+  }
+
+  function sendRetry() {
+    const msg = $("retry-msg"), etc = $("retry-etc").value.trim();
+    if (!state.rwhy.length) return (msg.textContent = "아쉬운 점을 하나 이상 골라 주세요");
+    if (state.rwhy.includes(ETC) && !etc) return (msg.textContent = "'기타'를 골랐다면 내용을 적어 주세요");
+    const payload = Object.assign(answers(), { type: "retry", why: state.rwhy.slice(), whyEtc: state.rwhy.includes(ETC) ? etc : "" });
+    // 팀 설문 화면처럼 기다리지 않고 바로 질문 화면으로 (실패하면 1초·3초 뒤 다시 보냄)
+    (function go(t) {
+      Api.post(payload).then((res) => { if (res && res.error) throw new Error(res.message); })
+        .catch((err) => { if (t < 2) setTimeout(() => go(t + 1), t ? 3000 : 1000); else console.warn("다시 고르기 저장 실패", err); });
+    })(0);
+    backToInput(false);
   }
 
   async function share() {
     const r = state.result;
     const url = location.origin + location.pathname;
-    const text = withMyeon(r.situation || "") + " " + r.items.map((i) => i.title).join(", ");
+    const text = situationText() + " " + r.items.map((i) => (i.card && i.card.t) || i.name).join(", ");
     if (navigator.share) {
       try { await navigator.share({ title: "OUR ACC JOURNEY", text, url }); } catch (_) { /* 취소 */ }
       return;
@@ -417,14 +542,15 @@
     });
     $("agree").addEventListener("change", (e) => { state.agree = e.target.checked; renderSubmit(); });
 
-    $("btn-start").addEventListener("click", () => show("input"));
-    $("btn-recommend").addEventListener("click", () => { if (canSubmit()) sendRecommend(buildPayload([])); });
-    $("btn-other").addEventListener("click", () => {
-      const shown = state.result.items.map((i) => i.id);
-      sendRecommend(buildPayload(shown));
-    });
+    $("btn-start").addEventListener("click", () => { state.inputAt = Date.now(); show("input"); });
+    $("btn-recommend").addEventListener("click", () => { if (canSubmit()) sendRecommend(buildPayload()); });
     $("btn-share").addEventListener("click", share);
-    $("btn-redo").addEventListener("click", () => backToInput(false));
+    $("btn-redo").addEventListener("click", openRetry);
+    $("btn-survey").addEventListener("click", openPost);
+    $("btn-post-send").addEventListener("click", sendPost);
+    $("btn-retry-send").addEventListener("click", sendRetry);
+    $("btn-retry-skip").addEventListener("click", () => backToInput(false));
+    document.querySelectorAll("[data-back]").forEach((b) => b.addEventListener("click", () => show(b.dataset.back)));
     $("e-retry").addEventListener("click", () => sendRecommend(state.lastPayload));
     $("e-link").addEventListener("click", (e) => backToInput(e.currentTarget.dataset.action === "date"));
 
