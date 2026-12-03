@@ -221,6 +221,12 @@ button:disabled { cursor: default; }
 .fact-val .warn { display: block; color: var(--warn); }
 
 .reason { background: var(--mist); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 6px; }
+/* 추천 이유가 여러 개면 같은 칸에 겹쳐 두고 하나만 보인다 (가장 긴 이유에 높이를 맞춰 흔들리지 않게) */
+.reason { display: grid; }
+.reason-slide { grid-area: 1 / 1; display: flex; flex-direction: column; gap: 6px; opacity: 0; visibility: hidden; transition: opacity .4s ease, visibility 0s .4s; }
+.reason-slide.on { opacity: 1; visibility: visible; transition: opacity .4s ease; }
+.reason[role="button"] { cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .reason-slide, .reason-slide.on { transition: none; } }
 .reason-label { font-size: 13px; font-weight: 700; color: var(--blue-text); }
 .reason-head { font-size: 20px; font-weight: 800; color: var(--navy); line-height: 1.4; }
 .reason-evidence { font-size: 14px; font-weight: 500; color: var(--text); }
