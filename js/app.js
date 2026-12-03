@@ -263,13 +263,40 @@
     return withMyeon(whoWith() + " " + label("time", state.time) + " · " + label("paid", state.paid));
   }
   // 추천 이유 첫 줄: "명화·그림을 고른 분께" / 주제 안 고르면 "혼자 온 분께"
-  function reasonLabelText() {
-    if (!state.tastes.length) return whoWith() + " 온 분께";
-    const last = state.tastes[state.tastes.length - 1];
-    return state.tastes.join(" · ") + (hasBatchim(last) ? "을" : "를") + " 고른 분께";
+  function reasonLabelText(topics) {
+    topics = topics || state.tastes;
+    if (!topics.length) return whoWith() + " 온 분께";
+    const last = topics[topics.length - 1];
+    return topics.join(" · ") + (hasBatchim(last) ? "을" : "를") + " 고른 분께";
   }
-  // 추천 이유 문장: js/reasons.js 표에서 고른 주제 → 동행 → "*" 순서로 찾는다
+  // 서버 후기 문장에 들어가는 주제별 말 (Code.gs REASON_TOPIC 둘째 칸과 같아야 한다)
+  const TOPIC_SAID = {
+    "명화·그림": "그림·원화가 좋았다고", "체험": "체험이 좋았다고", "미디어·사운드": "영상·소리가 좋았다고",
+    "역사·문화": "역사·문화 이야기가 좋았다고", "포토존·인증": "사진 찍기가 좋았다고",
+  };
+  // 서버 이유가 무엇을 근거로 골랐는지 보고 첫 줄을 정한다. 고른 주제·동행과 상관없는 이유(새 전시, 전시의 좋은 점)면 첫 줄을 숨긴다
+  function serverReasonLabel(ev) {
+    const t = state.tastes.find((k) => TOPIC_SAID[k] && ev.includes(TOPIC_SAID[k]));
+    if (t) return reasonLabelText([t]);
+    if (/다녀왔어요/.test(ev)) return whoWith() + " 온 분께";
+    return "";
+  }
+  // 추천 이유 문장: 서버(Code.gs reason_, 2026-12-03 웹앱 v19)가 준 3줄을 먼저 쓴다
+  //   result.reasonHead / reasonEvidence / reasonBasis 는 route(= items) 순서와 같다
+  //   서버 값이 없을 때(예전 배포)만 js/reasons.js 표에서 고른 주제 → 동행 → "*" 순서로 찾는다
   function reasonOf(it) {
+    const r = state.result.result || {}, i = it.rank - 1;
+    if (Array.isArray(r.reasonHead)) {
+      const head = r.reasonHead[i] || "";
+      if (!head) return null;
+      const ev = (r.reasonEvidence || [])[i] || "";
+      return {
+        head,
+        ev: ev.replace(/중 (\d+개)/, "중 **$1**"),    // 숫자만 굵게
+        basis: (r.reasonBasis || [])[i] || "",
+        label: serverReasonLabel(ev),
+      };
+    }
     const t = (window.REASONS || {})[it.name] || {};
     const keys = state.tastes.concat([state.who, "*"]);
     for (const k of keys) if (t[k]) return t[k];
@@ -304,8 +331,9 @@
   // ---------- 결과 화면 (result-screen-spec.md, 2026-12-03) ----------
   // 포스터: 공공누리 이용 (출처 표시는 결과 아래 r-credit). false면 회색 자리
   const SHOW_RESULT_POSTER = true;
-  // 포스터마다 글자 말고 그림이 보이게 세로 위치(%)를 맞춘다. 키는 포스터 id(파일 이름). 없으면 65%
-  const POSTER_POS = { impressionism: "88%", nomad: "100%", sikgaek: "95%", kimyoungeun: "40%", mithila: "53%", shahnameh: "100%" };
+  // 가운데 포스터 위쪽 여백(px). 포스터 속 제목이 맨 위에 있어 띠에 안 가려지는 전시만 여기 적는다. 키는 포스터 id(파일 이름)
+  // 서버 카드 정보에 posterOffset이 있으면 그 값을 먼저 쓴다. 없으면 8px
+  const POSTER_OFFSET = {};
   const ICON = {
     pin: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
     ticket: '<path d="M3 9V6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v3a3 3 0 0 0 0 6v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a3 3 0 0 0 0-6z"/>',
@@ -328,25 +356,20 @@
       title: d.t || it.name,
       tags: d.tags || [],
       image: SHOW_RESULT_POSTER ? it.image : "",
+      posterOffset: d.posterOffset != null ? d.posterOffset : (POSTER_OFFSET[it.id] != null ? POSTER_OFFSET[it.id] : 8),
       officialUrl: d.url || "",
       place: parts[0] || "",
       price: free ? "무료" : (fee ? "유료\n" + fee : "유료"),
       minutes: x.minutes || (min ? parseInt(min, 10) : 0),
       closing: hoursBadge(d, w),
-      reasonLabel: reasonLabelText(),
+      reasonLabel: rs && rs.label != null ? rs.label : reasonLabelText(),
       reasonHeadline: rs ? rs.head : it.blurb || "",
       reasonEvidence: rs ? rs.ev || "" : "",
       reasonExtra: rs ? rs.extra || "" : "",
-      basis: rs && rs.ev ? rs.basis || "네이버 블로그 후기 기준" : "",
+      basis: rs && rs.ev ? (rs.basis != null ? rs.basis : "네이버 블로그 후기 기준") : "",
       tips: tipsOf(d).slice(0, 2),
     };
   }
-
-  // 포스터가 화면에 보이면 맨 위에서 정한 위치까지 천천히 내려간다 (style.css .banner.pan)
-  const panObserver = "IntersectionObserver" in window ? new IntersectionObserver((list) => {
-    list.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("pan"); panObserver.unobserve(e.target); } });
-  }, { threshold: 0.5 }) : null;
-  function panOnView(b) { if (panObserver) panObserver.observe(b); else b.classList.add("pan"); }
 
   function banner(v, idx, total) {
     const b = el(v.officialUrl ? "a" : "div", "banner");
@@ -356,15 +379,17 @@
       b.rel = "noopener";
       b.setAttribute("aria-label", v.title + " ACC 공식 전시 안내 열기");
     }
+    // 포스터: 뒤에는 같은 포스터를 크게 흐리게, 가운데는 자르지 않고 원본 비율로. 못 불러오면 둘 다 빼고 회색 자리
     if (v.image) {
-      const img = el("img");
-      img.src = v.image;
-      img.style.setProperty("--pos", POSTER_POS[v.id] || "65%");
-      panOnView(b);
-      img.alt = "";
-      img.loading = "lazy";
-      img.onerror = () => img.remove();
-      b.appendChild(img);
+      const bg = el("img", "banner-bg"), poster = el("img", "banner-poster");
+      [bg, poster].forEach((img) => {
+        img.src = v.image;
+        img.alt = "";
+        img.loading = "lazy";
+        img.onerror = () => { bg.remove(); poster.remove(); };
+      });
+      poster.style.setProperty("--offset", v.posterOffset + "px");
+      b.append(bg, poster);
     }
     if (total > 1) b.appendChild(el("span", "banner-num", String(idx + 1)));
     if (v.officialUrl) b.appendChild(el("span", "banner-chip", "ACC 안내 ↗"));
@@ -403,7 +428,7 @@
 
     if (v.reasonHeadline || v.reasonEvidence) {
       const r = el("div", "reason");
-      r.appendChild(el("p", "reason-label", v.reasonLabel));
+      if (v.reasonLabel) r.appendChild(el("p", "reason-label", v.reasonLabel));
       if (v.reasonHeadline) r.appendChild(el("p", "reason-head", v.reasonHeadline));
       if (v.reasonEvidence) r.appendChild(richText(el("p", "reason-evidence"), v.reasonEvidence));
       if (v.reasonExtra) r.appendChild(el("p", "reason-extra", v.reasonExtra));
