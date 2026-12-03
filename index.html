@@ -7,7 +7,7 @@
   <meta name="format-detection" content="telephone=no">
   <title>OUR ACC JOURNEY</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-  <link rel="stylesheet" href="css/style.css?v=11">
+  <link rel="stylesheet" href="css/style.css?v=12">
 </head>
 <body>
 <main class="app">
@@ -102,7 +102,6 @@
     <header class="result-head">
       <p class="situation" id="r-situation"></p>
       <h1 class="result-title" id="r-title"></h1>
-      <p class="summary" id="r-summary"></p>
     </header>
 
     <div class="note" id="r-note" hidden>
@@ -111,11 +110,11 @@
     </div>
 
     <div class="cards" id="r-cards"></div>
+    <p class="source" id="r-credit">포스터 출처: ACC 국립아시아문화전당 공식 누리집 (공공누리)</p>
 
-    <div class="bottom">
-      <button class="btn-primary btn-2line" id="btn-survey" type="button">설문하고 마치기 →<small>질문 3개 · 약 20초</small></button>
+    <div class="bottom result-bottom">
       <button class="btn-secondary" id="btn-redo" type="button">다시 고를래요</button>
-      <button class="text-link center" id="btn-share" type="button">공유하기</button>
+      <button class="btn-primary btn-2line btn-pill" id="btn-survey" type="button">설문하고 마치기 →<small>질문 3개 · 약 20초</small></button>
     </div>
   </section>
 
@@ -186,8 +185,9 @@
   <div class="toast" id="toast" role="status" hidden></div>
 </main>
 
-<script src="js/config.js?v=11"></script>
-<script src="js/api.js?v=11"></script>
-<script src="js/app.js?v=11"></script>
+<script src="js/config.js?v=12"></script>
+<script src="js/api.js?v=12"></script>
+<script src="js/reasons.js?v=12"></script>
+<script src="js/app.js?v=12"></script>
 </body>
 </html>

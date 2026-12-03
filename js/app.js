@@ -248,7 +248,6 @@
     if (c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28) return s + "이면";
     return s + "면";
   }
-
   function hasBatchim(s) {
     const c = s.charCodeAt(s.length - 1);
     return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 > 0;
@@ -263,22 +262,34 @@
   function situationText() {
     return withMyeon(whoWith() + " " + label("time", state.time) + " · " + label("paid", state.paid));
   }
-  // 이유 상자 첫 줄: "혼자, 체험을 고른 당신!" / 주제 안 고르면 "혼자 온 당신!"
-  function matchText() {
-    if (!state.tastes.length) return whoWith() + " 온 당신!";
+  // 추천 이유 첫 줄: "명화·그림을 고른 분께" / 주제 안 고르면 "혼자 온 분께"
+  function reasonLabelText() {
+    if (!state.tastes.length) return whoWith() + " 온 분께";
     const last = state.tastes[state.tastes.length - 1];
-    return label("who", state.who) + ", " + state.tastes.join(" · ") + (hasBatchim(last) ? "을" : "를") + " 고른 당신!";
+    return state.tastes.join(" · ") + (hasBatchim(last) ? "을" : "를") + " 고른 분께";
+  }
+  // 추천 이유 문장: js/reasons.js 표에서 고른 주제 → 동행 → "*" 순서로 찾는다
+  function reasonOf(it) {
+    const t = (window.REASONS || {})[it.name] || {};
+    const keys = state.tastes.concat([state.who, "*"]);
+    for (const k of keys) if (t[k]) return t[k];
+    return null;
+  }
+  // "후기 232개 중 **128개**가…" → 숫자만 굵게
+  function richText(node, text) {
+    String(text).split("**").forEach((part, i) => {
+      if (part) node.appendChild(i % 2 ? el("b", null, part) : document.createTextNode(part));
+    });
+    return node;
   }
   // 알림 한 줄: 유료도 괜찮다고 했는데 무료 전시만 나왔을 때
   function noteText(items) {
     if (state.paid !== "괜찮음" || !state.tastes.length) return "";
     return items.every((it) => !(it.data && it.data.paid)) ? "유료까지 봤는데 지금 상황엔 무료 전시가 더 잘 맞아요" : "";
   }
-  function md(ymdStr) { return Number(ymdStr.slice(5, 7)) + "/" + Number(ymdStr.slice(8, 10)); }
 
   // ---------- 카드 정보 가공 (팀 설문 화면 Index.html card()와 같은 규칙) ----------
   // 서버는 카드 정보(it.card = Index.html D[전시])를 통째로 준다. 무엇을 어떻게 보여줄지는 여기서 정한다
-  const NEW_DAYS = 14;
   const COMBO_TIP = "통합관람권(인상파+식객) 15,000원, 식객 매표소 구매";
   function hm(m) { return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); }
   // 좌상단 시간: 입장 마감 / 관람 마감 (수·토는 늦게 닫음) / 월요일 휴관
@@ -288,82 +299,129 @@
     const val = typeof d.entry === "string" ? d.entry : hm((w === 3 || w === 6 ? d.close[1] : d.close[0]) * 60 + (d.entry || 0));
     return (d.entry != null ? "입장 마감 " : "관람 마감 ") + val;
   }
-  function isNew(d, day) { return !!(d.start && day >= d.start && (new Date(day) - new Date(d.start)) / 864e5 < NEW_DAYS); }
   function tipsOf(d) { return (d.combo ? [COMBO_TIP] : []).concat(d.tips || []); }
 
-  // 카드 위 작은 표시: 입장 마감 · 새 전시 · 휴실 · 종료
-  function badges(it, day) {
-    const d = it.card || {}, w = new Date(day + "T00:00:00").getDay(), out = [];
-    const h = hoursBadge(d, w);
-    if (h) out.push(h);
-    if (isNew(d, day)) out.push("새 전시");
-    if (d.closed && day <= d.closed[1]) out.push(md(d.closed[0]) + "~" + md(d.closed[1]) + " 휴실");
-    if (d.end) out.push(day === d.end ? "당일 종료" : md(d.end) + " 종료");
-    return out;
+  // ---------- 결과 화면 (result-screen-spec.md, 2026-12-03) ----------
+  // 포스터: 공공누리 이용 (출처 표시는 결과 아래 r-credit). false면 회색 자리
+  const SHOW_RESULT_POSTER = true;
+  // 포스터마다 글자 말고 그림이 보이게 세로 위치(%)를 맞춘다. 키는 포스터 id(파일 이름). 없으면 65%
+  const POSTER_POS = { impressionism: "88%", nomad: "100%", sikgaek: "95%", kimyoungeun: "40%", mithila: "53%", shahnameh: "100%" };
+  const ICON = {
+    pin: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+    ticket: '<path d="M3 9V6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v3a3 3 0 0 0 0 6v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a3 3 0 0 0 0-6z"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    bulb: '<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"/>',
+  };
+
+  // 서버 응답(카드 정보 it.card, 전시 정보 it.data, 추천 문장 it.blurb)을 지시서의 칸 이름으로 바꾼다
+  // 전시명·추천 문장·숫자는 여기 적지 않고 모두 응답에서 가져온다
+  function view(it) {
+    const d = it.card || {}, x = it.data || {};
+    const day = state.result.result.date, w = new Date(day + "T00:00:00").getDay();
+    const parts = String(d.m || "").split(" · ").map((s) => s.trim()).filter(Boolean);
+    const fee = parts.slice(1).find((p) => /\d원|무료/.test(p)) || "";
+    const min = parts.find((p) => /^\d+\s*분$/.test(p));
+    const free = /무료/.test(fee) || (!fee && x.paid === false);
+    const rs = reasonOf(it);
+    return {
+      id: it.id,
+      title: d.t || it.name,
+      tags: d.tags || [],
+      image: SHOW_RESULT_POSTER ? it.image : "",
+      officialUrl: d.url || "",
+      place: parts[0] || "",
+      price: free ? "무료" : (fee ? "유료\n" + fee : "유료"),
+      minutes: x.minutes || (min ? parseInt(min, 10) : 0),
+      closing: hoursBadge(d, w),
+      reasonLabel: reasonLabelText(),
+      reasonHeadline: rs ? rs.head : it.blurb || "",
+      reasonEvidence: rs ? rs.ev || "" : "",
+      reasonExtra: rs ? rs.extra || "" : "",
+      basis: rs && rs.ev ? rs.basis || "네이버 블로그 후기 기준" : "",
+      tips: tipsOf(d).slice(0, 2),
+    };
   }
 
-  function renderCard(it, idx, total) {
-    const card = el("article", "ex-card");
+  // 포스터가 화면에 보이면 맨 위에서 정한 위치까지 천천히 내려간다 (style.css .banner.pan)
+  const panObserver = "IntersectionObserver" in window ? new IntersectionObserver((list) => {
+    list.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("pan"); panObserver.unobserve(e.target); } });
+  }, { threshold: 0.5 }) : null;
+  function panOnView(b) { if (panObserver) panObserver.observe(b); else b.classList.add("pan"); }
 
-    const poster = el("div", "ex-poster");
-    if (it.image) {
+  function banner(v, idx, total) {
+    const b = el(v.officialUrl ? "a" : "div", "banner");
+    if (v.officialUrl) {
+      b.href = v.officialUrl;
+      b.target = "_blank";
+      b.rel = "noopener";
+      b.setAttribute("aria-label", v.title + " ACC 공식 전시 안내 열기");
+    }
+    if (v.image) {
       const img = el("img");
-      img.src = it.image;
+      img.src = v.image;
+      img.style.setProperty("--pos", POSTER_POS[v.id] || "65%");
+      panOnView(b);
       img.alt = "";
       img.loading = "lazy";
       img.onerror = () => img.remove();
-      poster.appendChild(img);
+      b.appendChild(img);
     }
-    card.appendChild(poster);
-
-    const body = el("div", "ex-body");
-    if (total > 1) body.appendChild(el("span", "ex-num", String(idx + 1)));
-    const d = it.card || {};
-    const marks = badges(it, state.result.result.date);
-    if (marks.length) {
-      const mb = el("div", "marks");
-      marks.forEach((m) => mb.appendChild(el("span", "mark" + (m === "월요일 휴관" ? " off" : ""), m)));
-      body.appendChild(mb);
+    if (total > 1) b.appendChild(el("span", "banner-num", String(idx + 1)));
+    if (v.officialUrl) b.appendChild(el("span", "banner-chip", "ACC 안내 ↗"));
+    const band = el("span", "banner-band");
+    band.appendChild(el("span", "banner-title", v.title));
+    if (v.tags.length) {
+      const tags = el("span", "tags");
+      v.tags.forEach((t) => tags.appendChild(el("span", "tag", "#" + t)));
+      band.appendChild(tags);
     }
-    body.appendChild(el("h2", "ex-title", d.t || it.name));
+    b.appendChild(band);
+    return b;
+  }
 
-    if ((d.tags || []).length) {
-      const tagBox = el("div", "tags");
-      d.tags.forEach((t) => tagBox.appendChild(el("span", "tag", "#" + t)));
-      body.appendChild(tagBox);
-    }
+  function fact(icon, name, value, warn) {
+    const f = el("div", "fact");
+    f.appendChild(svgIcon(ICON[icon]));
+    f.appendChild(el("span", "fact-label", name));
+    const val = el("span", "fact-val", value);
+    if (warn) val.appendChild(el("span", "warn", warn));
+    f.appendChild(val);
+    return f;
+  }
 
-    if (d.m) body.appendChild(el("p", "ex-info", d.m));
+  function renderExhibit(it, idx, total) {
+    const v = view(it);
+    const g = el("section", "ex-group");
+    g.setAttribute("aria-label", v.title);
+    g.appendChild(banner(v, idx, total));
 
-    // 이유 상자: 고른 조건(페이지 문장) + 추천 이유(Code.gs). 후기 숫자 문장은 로직이 없어 비워 둠
-    const why = el("div", "why");
-    why.appendChild(el("p", "why-match", matchText()));
-    if (it.blurb) why.appendChild(el("p", "why-reason", it.blurb));
-    body.appendChild(why);
+    const facts = el("div", "facts");
+    facts.appendChild(fact("pin", "장소", v.place || "-"));
+    facts.appendChild(fact("ticket", "관람료", v.price));
+    facts.appendChild(fact("clock", "관람 시간", v.minutes ? "약 " + v.minutes + "분" : "-", v.closing));
+    g.appendChild(facts);
 
-    const tips = tipsOf(d);
-    if (tips.length) {
-      const tip = el("div", "ex-tip");
-      const head = el("p", "tip-head");
-      head.appendChild(svgIcon('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>'));
-      head.appendChild(el("span", null, "관람 Tip"));
-      tip.appendChild(head);
-      const ul = el("ul", "tip-list");
-      tips.forEach((t) => ul.appendChild(el("li", null, t)));
-      tip.appendChild(ul);
-      body.appendChild(tip);
-    }
-
-    if (d.url) {
-      const a = el("a", "ex-link", "ACC 공식 안내 보기 ↗");
-      a.href = d.url;
-      a.target = "_blank";
-      a.rel = "noopener";
-      body.appendChild(a);
+    if (v.reasonHeadline || v.reasonEvidence) {
+      const r = el("div", "reason");
+      r.appendChild(el("p", "reason-label", v.reasonLabel));
+      if (v.reasonHeadline) r.appendChild(el("p", "reason-head", v.reasonHeadline));
+      if (v.reasonEvidence) r.appendChild(richText(el("p", "reason-evidence"), v.reasonEvidence));
+      if (v.reasonExtra) r.appendChild(el("p", "reason-extra", v.reasonExtra));
+      if (v.basis) r.appendChild(el("p", "reason-basis", v.basis));
+      g.appendChild(r);
     }
 
-    card.appendChild(body);
-    return card;
+    if (v.tips.length) {
+      const tips = el("div", "tips");
+      v.tips.forEach((t) => {
+        const row = el("div", "tip-row");
+        row.appendChild(svgIcon(ICON.bulb));
+        row.appendChild(el("span", null, t));
+        tips.appendChild(row);
+      });
+      g.appendChild(tips);
+    }
+    return g;
   }
 
   function renderResult() {
@@ -371,15 +429,12 @@
     const note = noteText(r.items);
     $("r-situation").textContent = situationText();
     $("r-title").textContent = r.items.length > 1 ? "이 전시들이에요" : "이 전시예요";
-    const day = r.result.date, w = WEEK[new Date(day + "T00:00:00").getDay()];
-    $("r-summary").textContent = "추천 전시 " + r.items.length + "개 · " + md(day) + " (" + w + ") 기준 · 이동 포함 약 " + r.result.totalMin + "분";
     $("r-note").hidden = !note;
     $("r-note-text").textContent = note;
 
     const box = $("r-cards");
     box.innerHTML = "";
-    r.items.forEach((it, i, arr) => box.appendChild(renderCard(it, i, arr.length)));
-
+    r.items.forEach((it, i, arr) => box.appendChild(renderExhibit(it, i, arr.length)));
   }
 
   // ---------- 사후 설문 · 다시 고르기 (팀 설문 화면과 같은 흐름, 저장은 Code.gs 함수) ----------
@@ -472,21 +527,6 @@
     backToInput(false);
   }
 
-  async function share() {
-    const r = state.result;
-    const url = location.origin + location.pathname;
-    const text = situationText() + " " + r.items.map((i) => (i.card && i.card.t) || i.name).join(", ");
-    if (navigator.share) {
-      try { await navigator.share({ title: "OUR ACC JOURNEY", text, url }); } catch (_) { /* 취소 */ }
-      return;
-    }
-    try {
-      await navigator.clipboard.writeText(url);
-      toast("주소를 복사했어요");
-    } catch (_) {
-      toast("주소: " + url);
-    }
-  }
 
   // ---------- 오류·빈 결과 ----------
   function showError(code) {
@@ -544,7 +584,6 @@
 
     $("btn-start").addEventListener("click", () => { state.inputAt = Date.now(); show("input"); });
     $("btn-recommend").addEventListener("click", () => { if (canSubmit()) sendRecommend(buildPayload()); });
-    $("btn-share").addEventListener("click", share);
     $("btn-redo").addEventListener("click", openRetry);
     $("btn-survey").addEventListener("click", openPost);
     $("btn-post-send").addEventListener("click", sendPost);
