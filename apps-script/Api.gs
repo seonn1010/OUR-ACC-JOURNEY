@@ -9,10 +9,12 @@
  * 원칙 (2026-12-03)
  *  - 추천 = Code.gs getRecommendation() 그대로 부른다 (입력 정리·계산·'추천+설문' 탭 저장까지 설문 화면과 똑같음)
  *  - 받는 이름도 설문 화면과 같다: rid, companion, minutes, topics, paid, date, src, seconds
- *  - 카드 정보(제목·#태그·장소 줄·관람 Tip 등)는 Index.html의 var D를 그때그때 읽는다 (복사본을 두지 않음)
- *    → 설문 화면 카드 정보를 고치면 페이지에도 그대로 반영
+ *  - 카드 정보는 Index.html의 var D를 그때그때 읽어 고르지 않고 통째로 넘긴다 (복사본·가공 없음)
+ *    → 설문 화면 카드 정보를 고치거나 칸을 새로 넣어도 페이지로 그대로 넘어감
  *  - 문장·배치는 페이지(js/app.js)가 정한다. 여기서는 값만 돌려준다
  *  - 사후 설문 = Code.gs submitResponse(), '다시 고를래요' 아쉬운 점 = Code.gs submitRetry() 그대로 (같은 줄 16~26열)
+ *  - type: 'run' + fn: 함수 이름 → Code.gs에 새로 생긴 함수도 이 파일을 고치지 않고 페이지에서 부를 수 있다
+ *  - 이 파일을 고쳐야 하는 경우는 Index.html의 'var D = { … };' 이름·모양이 바뀔 때뿐
  *
  * 모든 이름에 API_/api_ 를 붙여 Code.gs와 이름이 겹치지 않게 했다 (Apps Script는 파일끼리 전역을 공유함).
  */
@@ -25,15 +27,17 @@ var API_ALIAS = {
 };
 
 // ───────────── 2. 입구 ─────────────
-// POST (Content-Type: text/plain, 본문은 JSON 문자열). type: posters | recommend | survey | retry
+// POST (Content-Type: text/plain, 본문은 JSON 문자열)
+//  type: posters | recommend | survey(= submitResponse) | retry(= submitRetry) | run(fn: Code.gs 함수 이름)
 function doPost(e) {
   var p;
   try { p = JSON.parse(e.postData.contents) || {}; } catch (err) { return api_json_({ error: 'invalid' }); }
   try {
     if (p.type === 'posters') return api_json_(api_posters_());
     if (p.type === 'recommend') return api_json_(api_recommend_(p));
-    if (p.type === 'survey') return api_json_(api_call_(submitResponse, p));
-    if (p.type === 'retry') return api_json_(api_call_(submitRetry, p));
+    if (p.type === 'survey') return api_json_(api_run_('submitResponse', p));
+    if (p.type === 'retry') return api_json_(api_run_('submitRetry', p));
+    if (p.type === 'run') return api_json_(api_run_(p.fn, p));
   } catch (err) {
     console.error(err);
     return api_json_({ rid: rid_(p), error: 'server' });
@@ -64,16 +68,6 @@ function api_cards_() {
   return out;
 }
 
-// 설문 화면 card()와 같은 규칙 (좌상단 시간 표시·새 전시·휴실·종료)
-function api_hm_(m) { return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + m % 60).slice(-2); }
-function api_hoursBadge_(d, w) {
-  if (w === 1) return '월요일 휴관';
-  if (!d.close) return '';
-  var val = typeof d.entry === 'string' ? d.entry : api_hm_((w === 3 || w === 6 ? d.close[1] : d.close[0]) * 60 + (d.entry || 0));
-  return (d.entry != null ? '입장 마감 ' : '관람 마감 ') + val;
-}
-function api_isNew_(d, day) { return !!(d.start && day >= d.start && (new Date(day) - new Date(d.start)) / 864e5 < 14); }
-
 // ───────────── 4. 시작 화면 포스터: 오늘 열려 있는 전시 ─────────────
 function api_posters_() {
   var c = api_cards_(), d = todaySeoul_();
@@ -102,42 +96,39 @@ function api_normalize_(p) {
 function api_recommend_(p) {
   var a = api_normalize_(p);
   var res = getRecommendation(a);   // 계산 + '추천+설문' 탭 저장 (설문 화면과 같은 함수)
-  var out = { rid: rid_(a), date: res.date, intro: res.intro, totalMin: res.totalMin, fee: res.fee, logged: res.logged,
-    choices: { good: GOOD, bad: BAD } };   // 사후 설문·다시 고르기 보기 (Code.gs 목록 그대로)
-  if (!res.route.length) { out.error = 'no_match'; return out; }
+  // getRecommendation() 결과를 통째로 + 사후 설문·다시 고르기 보기(Code.gs GOOD/BAD)
+  var out = { rid: rid_(a), result: res, choices: { good: GOOD, bad: BAD } };
+  if (!res.route.length) out.error = 'no_match';
 
-  var c = api_cards_(), w = new Date(res.date + 'T00:00:00Z').getUTCDay();
+  // 추천 전시마다 카드 정보(Index.html의 D 한 칸)와 Code.gs 전시 정보를 고르거나 가공하지 않고 통째로 붙인다
+  // 무엇을 어떻게 보여줄지(입장 마감·새 전시 계산 등)는 페이지가 정한다
+  var c = api_cards_();
   out.items = res.route.map(function (n, i) {
-    var d = c.D[n] || {}, x = EXHIBITIONS[n];
+    var d = c.D[n] || {};
     return {
-      id: api_id_(n),
-      name: n,                                   // Code.gs 전시 이름
-      title: d.t || n,                           // 카드 제목 (설문 화면과 같음)
-      keywords: d.tags || [],                    // 카드 #태그
-      line: d.m || '',                           // 장소 · 시간 · 요금 줄
-      blurb: res.blurbs[i] || '',                // 추천 이유 (Code.gs)
-      tips: (d.combo ? ['통합관람권(인상파+식객) 15,000원, 식객 매표소 구매'] : []).concat(d.tips || []),   // 관람 Tip
-      hoursBadge: api_hoursBadge_(d, w),         // 좌상단: 입장/관람 마감 또는 월요일 휴관
-      isNew: api_isNew_(d, res.date),            // 새 전시
-      end: d.end || '',                          // 종료일 (yyyy-MM-dd)
-      closed: d.closed || null,                  // 휴실 기간 [시작, 끝]
-      officialUrl: d.url || '',
+      id: api_id_(n), name: n, rank: i + 1,
+      blurb: res.blurbs[i] || '', reasons: res.reasons[i] || '',
       image: d.img ? c.posterBase + d.img : '',
-      // 화면에 안 쓰지만 필요하면 쓸 수 있는 Code.gs 값
-      minutes: x.minutes, paid: !!x.paid, reviews: x.reviews, topicTags: x.tags,
-      reasons: res.reasons[i] || ''
+      card: d,                 // Index.html D[전시] 그대로 (t, tags, m, tips, close, entry, start, end, closed, combo, url …)
+      data: EXHIBITIONS[n]     // Code.gs EXHIBITIONS[전시] 그대로
     };
   });
   return out;
 }
 
-// ───────────── 6. 사후 설문 / 다시 고르기: Code.gs 함수 그대로 ─────────────
-// 받는 값도 설문 화면과 같다: 추천 때 보낸 값 + expect, why[], whyEtc, friend, seconds2 (사후 설문) / why[], whyEtc (다시 고르기)
-// Code.gs가 빠진 답을 오류로 알려 주면 그 문장을 message로 돌려준다
-function api_call_(fn, p) {
+// ───────────── 6. Code.gs 함수 그대로 부르기 (사후 설문·다시 고르기·앞으로 생길 함수) ─────────────
+// 설문 화면이 google.script.run으로 부를 수 있는 함수(이름이 _로 끝나지 않는 함수)만 부른다 → 지금보다 더 열리는 것 없음
+// 다만 시트를 새로 만드는 setupSheet와 웹 앱 입구(doGet·doPost), 이 파일의 api 함수는 막는다
+var API_RUN_BLOCK = ['doGet', 'doPost', 'setupSheet'];
+function api_run_(name, p) {
   var a = api_normalize_(p);
-  try { fn(a); } catch (err) { return { rid: rid_(a), error: 'invalid', message: String(err && err.message || err) }; }
-  return { rid: rid_(a) };
+  var fn = typeof name === 'string' && /^[A-Za-z][A-Za-z0-9]*$/.test(name) && API_RUN_BLOCK.indexOf(name) < 0 &&
+    !/^api/i.test(name) ? globalThis[name] : null;
+  if (typeof fn !== 'function') return { rid: rid_(a), error: 'invalid', message: '없는 함수: ' + name };
+  delete a.fn;
+  var result;
+  try { result = fn(a); } catch (err) { return { rid: rid_(a), error: 'invalid', message: String(err && err.message || err) }; }
+  return { rid: rid_(a), result: result === undefined ? null : result };
 }
 
 // ───────────── 7. 편집기에서 돌려 보는 함수 (배포 전 확인용) ─────────────
