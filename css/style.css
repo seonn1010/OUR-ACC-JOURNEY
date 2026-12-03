@@ -173,20 +173,24 @@ button:disabled { cursor: default; }
 }
 .note .ico { width: 18px; height: 18px; }
 
-.cards { display: flex; flex-direction: column; gap: 28px; }
+.cards { display: flex; flex-direction: column; gap: 16px; }
 
 /* 결과 화면 (result-screen-spec.md, 2026-12-03): 포스터 배너 → 정보 3칸 → 추천 이유 → 관람 팁 */
 .screen-result { --sub2: #4B5565; --warn: #B4410E; --blue-text: #1748D0; --line: #E6E9EF; --lift: 0 1px 3px rgba(9, 48, 118, .06); }
 .screen-result .situation { color: var(--sub2); }
-.ex-group { display: flex; flex-direction: column; gap: var(--gap); }
+/* 전시 하나 = 흰 박스 하나. 안쪽 칸은 연한 회색으로 나눠 한 묶음으로 보이게 */
+.ex-group {
+  display: flex; flex-direction: column; gap: 8px;
+  background: var(--card); border-radius: 24px; padding: 8px 8px 10px; box-shadow: var(--lift);
+}
 
 .banner {
-  position: relative; display: block; height: 220px; border-radius: 20px; overflow: hidden;
+  position: relative; display: block; height: 220px; border-radius: 18px; overflow: hidden;
   background: var(--empty); color: inherit; text-decoration: none;
 }
 .banner img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 0%; }
 /* 화면에 보이면 포스터 맨 위 → 정한 위치(--pos)까지 내려간다 */
-.banner.pan img { animation: poster-pan 5s ease-in-out .3s forwards; }
+.banner.pan img { animation: poster-pan 12s ease-in-out .6s forwards; }
 @keyframes poster-pan { from { object-position: center 0%; } to { object-position: center var(--pos, 65%); } }
 @media (prefers-reduced-motion: reduce) {
   .banner img { object-position: center var(--pos, 65%); }
@@ -209,10 +213,10 @@ button:disabled { cursor: default; }
 
 .facts {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-  background: var(--card); border-radius: 16px; padding: 12px 4px; box-shadow: var(--lift);
+  background: var(--bg); border-radius: 16px; padding: 12px 4px;
 }
 .fact { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding: 0 6px; }
-.fact + .fact { border-left: 1px solid var(--line); }
+.fact + .fact { border-left: 1px solid #DDE2EA; }
 .fact .ico { color: var(--blue); stroke-width: 2; }
 .fact-label { font-size: 11px; font-weight: 500; color: var(--sub2); }
 .fact-val { font-size: 13px; font-weight: 700; color: var(--navy); line-height: 1.35; white-space: pre-line; }
@@ -228,8 +232,8 @@ button:disabled { cursor: default; }
 
 .tips { display: flex; flex-direction: column; gap: 8px; }
 .tip-row {
-  display: flex; gap: 10px; align-items: center; background: var(--card); border-radius: 14px;
-  padding: 12px 14px; font-size: 14px; font-weight: 500; line-height: 1.45; box-shadow: var(--lift);
+  display: flex; gap: 10px; align-items: center; background: var(--bg); border-radius: 14px;
+  padding: 10px 14px; font-size: 14px; font-weight: 500; line-height: 1.45;
 }
 .tip-row .ico { width: 18px; height: 18px; color: var(--blue); stroke-width: 2; }
 
@@ -276,3 +280,49 @@ button:disabled { cursor: default; }
 .msg:empty { display: none; }
 .form-head { display: flex; flex-direction: column; gap: 2px; }
 .screen-form > .text-link { align-self: flex-start; }
+
+/* ---------- 폰 한 화면에 맞추기 (2026-12-03) ----------
+   주소창이 있는 보통 폰 화면(약 390×660)에 입력 화면이 스크롤 없이 들어가게 간격을 줄인다 */
+.screen:not(.screen-start) { padding-top: calc(12px + env(safe-area-inset-top)); gap: 8px; }
+.logo-sm { width: 56px; margin-bottom: 0; }
+.card { padding: 12px 16px 14px; }
+.q-title { margin-bottom: 8px; }
+.opt { height: 40px; }
+.date-head { height: 44px; }
+.agree { min-height: 40px; padding: 0 4px; }
+.bottom.sticky { padding-top: 8px; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+.result-bottom { padding-top: 12px; gap: 10px; }
+.result-bottom .btn-secondary { height: 48px; }
+.btn-pill { min-height: 56px; }
+
+/* 사후 설문·다시 고르기 보기: 한 줄에 하나씩 쌓지 않고 글 길이대로 옆으로 이어 붙인다 */
+.opts.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips .opt { height: auto; min-height: 36px; padding: 7px 12px; font-size: 13px; line-height: 1.35; white-space: normal; text-align: left; }
+
+/* 관람 팁: 줄마다 상자를 나누지 않고 상자 하나에 */
+.tips { background: var(--bg); border-radius: 14px; padding: 6px 14px; gap: 0; }
+.tip-row { background: none; border-radius: 0; padding: 6px 0; }
+
+/* 키가 작은 화면(높이 760px 이하): 결과 포스터와 문장을 조금 줄인다 */
+@media (max-height: 760px) {
+  .banner { height: 180px; }
+  .banner-band { padding-top: 40px; }
+  .banner-title { font-size: 19px; }
+  .reason { padding: 12px 14px; gap: 4px; }
+  .reason-head { font-size: 18px; }
+  .facts { padding: 10px 4px; }
+  .result-title { font-size: 22px; }
+  .screen:not(.screen-start) { gap: 6px; }
+  .card { padding: 10px 14px 12px; }
+  .opt { height: 38px; }
+  .logo-lg { margin-top: 18px; }
+  .screen-form > .text-link { min-height: 30px; }
+  .form-head .summary { display: none; }
+  .cols-5 .opt { height: 36px; }
+  .ends { margin-top: 2px; }
+  .chips .opt { min-height: 32px; padding: 6px 11px; }
+  .banner { height: 164px; }
+  .result-bottom .btn-secondary { height: 44px; }
+  .btn-pill { min-height: 52px; }
+}
+
