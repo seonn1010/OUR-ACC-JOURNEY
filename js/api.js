@@ -33,10 +33,10 @@
 
   window.Api = {
     // 시작 화면 포스터 목록: { posters: [{ id, image }] }
-    // 보내는 값이 없어 GET(doGet ?type=posters)으로 받는다. 단순 GET은 확인 요청(preflight)이 없다.
+    // 팀 설문 프로젝트의 doGet은 설문 화면을 돌려주므로, 포스터도 POST(type: posters)로 받는다.
     async posters() {
       if (useMock()) return (await loadMock()).posters();
-      return request(window.API_URL + "?type=posters", { method: "GET" });
+      return this.post({ type: "posters" });
     },
 
     // 추천 요청·반응 보내기 (작업 요청서 2번 형식)

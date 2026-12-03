@@ -10,18 +10,14 @@
 - `js/app.js` — 화면 동작
 - `mock/` — 가짜 서버와 가짜 포스터. `API_URL`이 비어 있을 때만 불러온다
 
-## 진짜 서버에 붙이기
-`js/config.js`에서 `window.API_URL = "https://script.google.com/macros/s/…/exec";` 로 바꾼다.
-그러면 `mock/` 폴더는 불러오지 않는다 (지워도 된다).
+## 서버 연결
+- `js/config.js`의 `API_URL` = 팀 설문 Apps Script 웹 앱 주소
+- 그 프로젝트에 `apps-script/Api.gs`를 추가하고 새 버전으로 배포해야 동작한다 → [apps-script/README.md](apps-script/README.md)
+- 모든 요청은 POST (`type`: posters / recommend / reaction)
 
-Apps Script 쪽에 필요한 것
-- `doPost(e)`: `JSON.parse(e.postData.contents)` → type이 `recommend` / `reaction`
-- `doGet(e)`: `e.parameter.type === "posters"` → `{ "posters": [{ "id": "...", "image": "..." }] }`
-- 둘 다 `ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON)`
-
-## 가짜 응답으로 오류 화면 보기
-주소 뒤에 `?mock=fail`, `?mock=no_match`, `?mock=closed`, `?mock=invalid`
-(가짜 서버는 월요일을 휴관일로 친다)
+## 가짜 응답으로 보기
+- 주소 뒤에 `?mock=1` → 서버 대신 `mock/` 가짜 응답
+- 오류 화면: `?mock=fail`, `?mock=no_match`, `?mock=closed`, `?mock=invalid` (가짜 서버는 월요일을 휴관일로 친다)
 
 ## 로컬에서 보기
 ```

@@ -27,15 +27,17 @@ body {
   word-break: keep-all;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
-button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; touch-action: manipulation; }
 button:disabled { cursor: default; }
 :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 
 .app { max-width: 480px; margin: 0 auto; min-height: 100dvh; }
 .screen {
   min-height: 100dvh;
-  padding: 20px var(--side) 24px;
+  padding: calc(20px + env(safe-area-inset-top)) var(--side) calc(24px + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   gap: var(--gap);
@@ -85,7 +87,7 @@ button:disabled { cursor: default; }
 .bottom { margin-top: auto; padding-top: 14px; display: flex; flex-direction: column; gap: 4px; }
 .bottom.sticky {
   position: sticky; bottom: 0; z-index: 5;
-  margin: auto calc(-1 * var(--side)) -24px;
+  margin: auto calc(-1 * var(--side)) calc(-24px - env(safe-area-inset-bottom));
   padding: 12px var(--side) calc(16px + env(safe-area-inset-bottom));
   background: var(--bg);
 }
@@ -98,13 +100,16 @@ button:disabled { cursor: default; }
 /* ---------- 시작 화면 ---------- */
 .screen-start { text-align: center; }
 .intro { font-size: 27px; font-weight: 800; color: var(--navy); line-height: 1.35; margin: 26px 0 18px; }
+/* 포스터 너비: 화면 폭의 62% (앱 최대 폭 480px 기준 298px).
+   키가 작은 폰(예: 375×667)에서는 시작하기 버튼이 첫 화면에 보이도록 높이에 맞춰 줄인다 */
+.screen-start { --pw: max(150px, min(62vw, 298px, calc((100dvh - 440px) * 445 / 630))); }
 .slider {
   position: relative; width: calc(100% + 2 * var(--side)); margin: 0 calc(-1 * var(--side));
+  height: calc(var(--pw) * 630 / 445 + 24px);
   overflow: hidden; touch-action: pan-y; user-select: none;
 }
-.slider::before { content: ""; display: block; padding-top: calc(62% * 630 / 445 + 24px); }
 .slide {
-  position: absolute; top: 12px; left: 50%; width: 62%; aspect-ratio: 445 / 630;
+  position: absolute; top: 12px; left: 50%; width: var(--pw); aspect-ratio: 445 / 630;
   border-radius: 20px; overflow: hidden; background: var(--empty);
   transition: transform .45s ease, opacity .45s ease, filter .45s ease;
 }
@@ -129,10 +134,10 @@ button:disabled { cursor: default; }
 .date-body { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 8px; }
 .date-input {
   height: 42px; border-radius: 999px; border: 0; background: var(--mist); color: var(--navy);
-  font: inherit; padding: 0 18px;
+  font: inherit; font-size: 16px; padding: 0 18px; /* 16px 미만이면 iPhone이 눌렀을 때 화면을 확대함 */
 }
 
-.agree { display: flex; gap: 10px; align-items: flex-start; font-size: 12px; font-weight: 500; color: var(--text); padding: 4px 4px 0; cursor: pointer; }
+.agree { display: flex; gap: 10px; align-items: center; min-height: 44px; font-size: 12px; font-weight: 500; color: var(--text); padding: 4px 4px 0; cursor: pointer; }
 .agree input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .agree-box {
   flex: none; width: 18px; height: 18px; border-radius: 5px; margin-top: 1px;
@@ -195,6 +200,19 @@ button:disabled { cursor: default; }
 .reaction .q-title { margin-bottom: 10px; }
 .reason-wrap { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 .reason-ask { font-size: 12px; font-weight: 500; color: var(--sub); }
+
+/* 키가 아주 작은 폰(높이 600px 이하): 시작 화면 여백을 줄인다 (글자 크기는 그대로) */
+@media (max-height: 600px) {
+  .logo-lg { margin-top: 4px; }
+  .intro { margin: 10px 0 6px; }
+  .screen-start { --pw: max(120px, min(62vw, 298px, calc((100dvh - 380px) * 445 / 630))); }
+}
+
+/* 좁은 폰(폭 340px 이하): 관심 주제 3칸 줄이 넘치지 않게 */
+@media (max-width: 340px) {
+  .opt { font-size: 13px; padding: 0 4px; }
+  .topics { gap: 6px; }
+}
 
 .toast {
   position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%);
