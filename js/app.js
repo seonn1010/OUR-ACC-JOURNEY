@@ -262,15 +262,18 @@
   function situationText() {
     return withMyeon(whoWith() + " " + label("time", state.time) + " · " + label("paid", state.paid));
   }
-  // 추천 이유 첫 줄: "명화·그림을 고른 분께" / 주제 안 고르면 "혼자 온 분께"
-  function reasonLabelText(topics) {
-    topics = topics || state.tastes;
-    if (!topics.length) return whoWith() + " 온 분께";
+  // 추천 이유 첫 줄 (안 1, 2026-12-04): 아래 큰 글씨와 한 문장으로 이어지게 "~라면," 꼴로 만든다
+  //   주제 "명화·그림을 좋아한다면," / 동행 "친구·커플과 왔다면," / 그 밖의 좋은 점 "다녀온 분들 말로는," / 새 전시·곧 끝남 "일정을 보면,"
+  const LEAD = { review: "다녀온 분들 말로는,", schedule: "일정을 보면," };
+  function topicLead(topics) {
     const last = topics[topics.length - 1];
-    return topics.join(" · ") + (hasBatchim(last) ? "을" : "를") + " 고른 분께";
+    return topics.join(" · ") + (hasBatchim(last) ? "을" : "를") + " 좋아한다면,";
   }
+  function companionLead() { return whoWith() + " 왔다면,"; }
+  // 서버 이유가 아닌 문장(js/reasons.js, blurb)의 첫 줄: 고른 주제, 없으면 동행
+  function reasonLabelText() { return state.tastes.length ? topicLead(state.tastes) : companionLead(); }
   // 서버 후기 문장 속 말 → 관심 주제 (Code.gs REASON_POOL pts의 둘째·넷째 칸과 같아야 한다. 웹앱 v21)
-  //   이 표에 없는 말이면 주제 근거가 아닌 것으로 보고 첫 줄을 숨긴다
+  //   이 표에 없는 말이면 주제 근거가 아닌 것으로 본다
   const SAID_TOPIC = {
     "명화·그림": ["원화를 직접 본 게", "붓 터치·질감이", "색감·문양이", "그림·원화가"],
     "포토존·인증": ["사진·포토존이", "사진 찍기가"],
@@ -278,24 +281,31 @@
     "체험": ["의상·악기 체험이", "QR 식탁 체험이", "향신료 향 맡기가", "VR 체험이", "바틱 도장 체험이", "색칠 체험이", "체험이"],
     "역사·문화": ["재현 공간이", "도자기·직물 공예가", "배 안 같은 공간이", "유물이", "여성들의 삶 이야기가", "역사·문화 이야기가"],
   };
-  // 이유 하나의 첫 줄: 고른 주제가 근거면 "명화·그림을 고른 분께", 동행이 근거면 "친구·커플과 온 분께", 그 밖엔 숨김
-  function serverReasonLabel(ev) {
+  // 서버 이유 하나의 첫 줄
+  //   서버가 이유마다 종류(type: 주제·동행·후기·일정)와 주제(topic)를 보내 주면 그 값으로 만든다 (짐작 없음)
+  //   보내 주지 않으면(웹앱 v21~23) 후기 문장 속 말로 짐작한다
+  function serverReasonLabel(x) {
+    const ev = x.e || "";
+    if (x.topic && state.tastes.includes(x.topic)) return topicLead([x.topic]);
+    if (x.type === "동행") return companionLead();
+    if (x.type === "일정") return LEAD.schedule;
+    if (x.type) return LEAD.review;
     const t = state.tastes.find((k) => (SAID_TOPIC[k] || []).some((w) => ev.includes(" " + w + " 좋았다고")));
-    if (t) return reasonLabelText([t]);
-    if (/다녀왔어요/.test(ev)) return whoWith() + " 온 분께";
-    return "";
+    if (t) return topicLead([t]);
+    if (/다녀왔어요/.test(ev)) return companionLead();
+    return /후기/.test(ev) ? LEAD.review : LEAD.schedule;
   }
   // 퍼센트는 빼고, 숫자만 굵게
   function evText(ev) { return String(ev || "").replace(/\s*\(\d+%\)/g, "").replace(/중 (\d+개)/, "중 **$1**"); }
   // 추천 이유 목록 [{label, head, ev, extra}] — 여러 개면 관람 팁처럼 넘어간다
-  //   1) 서버 reasonSlides (Code.gs reasonList_, 웹앱 v21~): 전시마다 [{h, e}, …]
+  //   1) 서버 reasonSlides (Code.gs reasonList_, 웹앱 v21~): 전시마다 [{h, e, (type, topic)}, …]
   //   2) 서버 reasonHead / reasonEvidence (웹앱 v19~20): 한 개
   //   3) 둘 다 없으면 js/reasons.js 표 (고른 주제 → 동행 → "*") → 그것도 없으면 Code.gs 추천 문장(blurb)
   function reasonsOf(it) {
     const r = state.result.result || {}, i = it.rank - 1;
-    const one = (h, e) => ({ label: serverReasonLabel(e || ""), head: h, ev: evText(e) });
-    if (Array.isArray(r.reasonSlides)) return (r.reasonSlides[i] || []).filter((x) => x && x.h).map((x) => one(x.h, x.e));
-    if (Array.isArray(r.reasonHead)) return r.reasonHead[i] ? [one(r.reasonHead[i], (r.reasonEvidence || [])[i])] : [];
+    const one = (x) => ({ label: serverReasonLabel(x), head: x.h, ev: evText(x.e) });
+    if (Array.isArray(r.reasonSlides)) return (r.reasonSlides[i] || []).filter((x) => x && x.h).map(one);
+    if (Array.isArray(r.reasonHead)) return r.reasonHead[i] ? [one({ h: r.reasonHead[i], e: (r.reasonEvidence || [])[i] })] : [];
     const t = (window.REASONS || {})[it.name] || {};
     for (const k of state.tastes.concat([state.who, "*"])) {
       if (t[k]) return [{ label: reasonLabelText(), head: t[k].head, ev: t[k].ev || "", extra: t[k].extra || "" }];
@@ -480,15 +490,79 @@
     const note = noteText(r.items);
     $("r-situation").textContent = situationText();
     $("r-title").textContent = r.items.length > 1 ? "이 전시들이에요" : "이 전시예요";
+    if (r.items.length > 1) $("r-title").appendChild(el("span", "result-count", r.items.length + "개"));
     $("r-note").hidden = !note;
     $("r-note-text").textContent = note;
 
     const box = $("r-cards");
     box.innerHTML = "";
     r.items.forEach((it, i, arr) => box.appendChild(renderExhibit(it, i, arr.length)));
+    carSetup(r.items.length);
     // 후기 숫자가 하나라도 보이면 맨 아래에 후기 출처 한 줄
     $("r-review-credit").hidden = !r.items.some((it) => reasonsOf(it).some((x) => /후기/.test(x.ev)));
   }
+
+  // ---------- 결과 옆으로 넘기기 (전시 2개 이상, 2026-12-04) ----------
+  //   몇 번째인지 + 점 + ‹ › 버튼, 오른쪽에 다음 카드가 살짝 보임, "다음 전시 ›" 안내(한 번 넘기면 사라짐), 1.2초 뒤 한 번 살짝 밀어 보여 줌
+  const car = { seen: false, timer: 0, go: 0 };
+  function carCards() { return $("r-cards").querySelectorAll(".ex-group"); }
+  function carIndex() {
+    const box = $("r-cards"), cards = carCards(), x = box.scrollLeft;
+    if (x + box.clientWidth >= box.scrollWidth - 4) return cards.length - 1;
+    let best = 0, gap = Infinity;
+    cards.forEach((c, i) => { const d = Math.abs(c.offsetLeft - cards[0].offsetLeft - x); if (d < gap) { gap = d; best = i; } });
+    return best;
+  }
+  function carMark(i) {
+    const n = carCards().length;
+    $("r-pos").textContent = i + 1 + " / " + n;
+    [...$("r-dots").children].forEach((d, k) => { d.classList.toggle("on", k === i); d.setAttribute("aria-current", k === i ? "true" : "false"); });
+    $("r-prev").disabled = i === 0;
+    $("r-next").disabled = i === n - 1;
+  }
+  function carHintOff() { car.seen = true; $("r-hint").classList.add("gone"); }
+  function carGo(i) {
+    const cards = carCards();
+    if (!cards[i]) return;
+    carHintOff();
+    const box = $("r-cards"), left = cards[i].offsetLeft - cards[0].offsetLeft;
+    carMark(i);
+    box.scrollTo({ left, behavior: "smooth" });
+    // 부드러운 이동이 중간에 멈추는 브라우저가 있어서, 0.6초 뒤에도 안 갔으면 바로 옮긴다
+    clearTimeout(car.go);
+    car.go = setTimeout(() => { if (Math.abs(box.scrollLeft - Math.min(left, box.scrollWidth - box.clientWidth)) > 4) box.scrollLeft = left; carMark(carIndex()); }, 600);
+  }
+  function carSetup(n) {
+    const box = $("r-cards"), on = n > 1;
+    clearTimeout(car.timer);
+    box.classList.remove("peek");
+    box.classList.toggle("car", on);
+    $("r-nav").hidden = !on;
+    $("r-hint").hidden = !on;
+    $("r-hint").classList.remove("gone");
+    car.seen = false;
+    if (!on) return;
+    $("r-dots").innerHTML = "";
+    for (let i = 0; i < n; i++) {
+      const d = el("button");
+      d.type = "button";
+      d.setAttribute("aria-label", i + 1 + "번째 전시 보기");
+      d.addEventListener("click", () => carGo(i));
+      $("r-dots").appendChild(d);
+    }
+    box.scrollLeft = 0;
+    carMark(0);
+    car.timer = setTimeout(() => { if (!car.seen) box.classList.add("peek"); }, 1200);
+  }
+  $("r-cards").addEventListener("scroll", () => {
+    if (!$("r-cards").classList.contains("car")) return;
+    const i = carIndex();
+    carMark(i);
+    if (i > 0) carHintOff();
+  }, { passive: true });
+  $("r-cards").addEventListener("animationend", (e) => { if (e.animationName === "car-peek") $("r-cards").classList.remove("peek"); });
+  $("r-prev").addEventListener("click", () => carGo(carIndex() - 1));
+  $("r-next").addEventListener("click", () => carGo(carIndex() + 1));
 
   // 추천 이유·관람 팁 자동 넘김: 결과 화면이 보일 때만, 여러 개인 상자마다 같은 타이머로 같이 넘어간다
   const ROTATE_MS = 4000;
