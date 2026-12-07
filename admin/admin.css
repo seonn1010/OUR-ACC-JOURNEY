@@ -87,6 +87,7 @@ tbody tr:nth-child(even) { background: #fafbfe; }
 .chart-empty, .chart-plot { margin-top: 5px; }
 .stats-note { border-top: 1px solid var(--line); padding: 13px 24px; }
 .stats-note span { display: inline-block; }
+.stats-note .stats-source { display: block; margin-top: 4px; }
 
 @media (max-width: 600px) {
   .frame { width: calc(100% - 32px); }

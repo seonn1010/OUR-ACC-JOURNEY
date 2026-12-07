@@ -1,5 +1,6 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
 import { dailyStatistics, statisticsTabs } from '../lib/admin-statistics.mjs';
+import { createBlogReader } from '../lib/admin-blog.mjs';
 
 const siteOrigin = 'https://our-acc-journey.vercel.app';
 const oauthCookie = '__Host-oaj-oauth';
@@ -144,7 +145,8 @@ async function readSheet(fetchGoogle, token, url) {
   throw new SheetError(502, 'sheet_unavailable');
 }
 
-async function loadRecords(action, query, config, session, fetchGoogle, clock) {
+async function loadRecords(action, query, config, session, fetchGoogle, clock, readBlog) {
+  const blog = action === 'stats' ? readBlog() : null;
   const base = `https://sheets.googleapis.com/v4/spreadsheets/${config.spreadsheet}`;
   const fields = 'properties(title),sheets(properties(sheetId,title,index,sheetType))';
   const workbook = await readSheet(fetchGoogle, session.token, `${base}?${new URLSearchParams({ fields })}`);
@@ -164,7 +166,7 @@ async function loadRecords(action, query, config, session, fetchGoogle, clock) {
       const { valueRanges = [] } = await readSheet(fetchGoogle, session.token, `${base}/values:batchGet?${params}`);
       titles.forEach((title, index) => tables.set(title, valueRanges[index]?.values));
     }
-    return json(dailyStatistics(tables, clock()));
+    return json(dailyStatistics(tables, clock(), await blog));
   }
 
   const tab = tabs.find(({ id }) => String(id) === query.get('tab'));
@@ -186,6 +188,7 @@ async function loadRecords(action, query, config, session, fetchGoogle, clock) {
 
 export function createAdminHandler(env, fetchUpstream = fetch, clock = () => new Date()) {
   const config = configuration(env);
+  const readBlog = createBlogReader(env, fetchUpstream);
   const fetchGoogle = (url, options) => fetchUpstream(url, {
     ...options, redirect: 'error', signal: AbortSignal.timeout(8000),
   });
@@ -210,7 +213,7 @@ export function createAdminHandler(env, fetchUpstream = fetch, clock = () => new
       return json({ error: 'session' }, 401);
     }
     try {
-      return await loadRecords(action, url.searchParams, config, session, fetchGoogle, clock);
+      return await loadRecords(action, url.searchParams, config, session, fetchGoogle, clock, readBlog);
     } catch (error) {
       if (error instanceof SheetError) {
         const clear = error.status === 401 ? [cookie(sessionCookie, '', 0)] : [];

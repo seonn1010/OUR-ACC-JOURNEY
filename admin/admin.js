@@ -113,7 +113,7 @@ import { clearStatistics, renderStatistics } from './admin-charts.js';
     panel.setAttribute('aria-busy', 'true');
     try {
       if (reloadWorkbook) await openWorkbook();
-      if (statistics) renderStatistics(await api('stats'), $('charts'), $('stats-range'));
+      if (statistics) renderStatistics(await api('stats'), $('charts'), $('stats-range'), $('blog-source'));
       else if (!tabs.options.length) {
         render({ headers: [], rows: [], total: 0, page: 1, pages: 1 });
         $('summary').textContent = '표시할 시트가 없습니다.';

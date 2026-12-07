@@ -73,7 +73,9 @@ test('live statistics use Seoul dates, exclude team traffic, and preserve missin
     [['날짜', '채널', '노출'], ['2026-12-06', '블로그', 12], ['2026-12-06', 'blog', 14],
       ['2026-12-07', '인스타', 0], ['2026-12-07', 'blog', '']],
   ];
-  const handler = createAdminHandler(env, async (input) => {
+  const handler = createAdminHandler({ ...env, ADMIN_BLOG_SNAPSHOT: JSON.stringify({
+    at: '2026-12-07 11:00', rows: [['2026-12-06', 22]],
+  }) }, async (input) => {
     const url = new URL(input);
     if (url.hostname === 'oauth2.googleapis.com') return Response.json({ access_token: 'token', expires_in: 3600 });
     if (url.hostname === 'openidconnect.googleapis.com') return Response.json({ email, email_verified: true, sub: 'id' });
@@ -102,7 +104,8 @@ test('live statistics use Seoul dates, exclude team traffic, and preserve missin
   assert.equal(blog.id, 'blog');
   assert.deepEqual(blog.visits.slice(-3), [null, 1, 1]);
   assert.deepEqual(blog.actions.slice(-2), [null, 1]);
-  assert.deepEqual(blog.impressions.slice(-2), [14, null]);
+  assert.deepEqual(blog.impressions.slice(-2), [22, null]);
+  assert.deepEqual(stats.blogSource, { status: 'snapshot', at: '2026-12-07T02:00:00.000Z' });
   assert.equal(insta.id, 'insta');
   assert.deepEqual(insta.visits.slice(-2), [0, 1]);
   assert.deepEqual(insta.actions.slice(-2), [null, 1]);

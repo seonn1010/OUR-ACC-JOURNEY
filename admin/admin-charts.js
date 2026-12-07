@@ -142,9 +142,18 @@ export function clearStatistics(container) {
   container.replaceChildren();
 }
 
-export function renderStatistics({ days, updatedAt, channels }, container, range) {
+export function renderStatistics({ days, updatedAt, channels, blogSource = {} }, container, range, source) {
   clearStatistics(container);
   range.textContent = `최근 ${days.length}일 · ${shortDate(days[0])}–${shortDate(days.at(-1))} · ${stamp.format(new Date(updatedAt))} 집계`;
+  const sourceLabel = {
+    live: '팀 저장소 연동', snapshot: '팀 저장소 사본 · 자동 연동 대기',
+    stale: '팀 저장소 마지막 확인값 · 갱신 지연', unavailable: '팀 저장소 갱신 지연',
+  }[blogSource.status];
+  source.hidden = !sourceLabel;
+  if (sourceLabel) {
+    const collectedAt = blogSource.at ? ` · ${stamp.format(new Date(blogSource.at))} 집계` : '';
+    source.textContent = `블로그 노출은 네이버 블로그 순방문자 수입니다. ${sourceLabel}${collectedAt}`;
+  }
   const scales = metrics.map(({ key }) => scale(Math.max(0, ...channels.flatMap((channel) => channel[key]).filter((value) => value !== null))));
   for (const channel of channels) {
     const section = document.createElement('section');
