@@ -316,9 +316,9 @@ button:disabled { cursor: default; }
 /* 전시가 여러 개일 때 박스 바탕색으로 구분 (번호 없음). 안쪽 정보 칸·팁은 흰색 */
 .ex-group[class*="tone-"] .facts, .ex-group[class*="tone-"] .tips { background: var(--card); }
 .ex-group[class*="tone-"] { box-shadow: 0 6px 18px rgba(9, 48, 118, .12), 0 1px 3px rgba(9, 48, 118, .08); }
-.ex-group.tone-1 { background: #FCEAF3; }
-.ex-group.tone-2 { background: #FFF3D6; }
-.ex-group.tone-3 { background: #E3F4F2; }
+.ex-group.tone-1 { background: #F7FAFF; }
+.ex-group.tone-2 { background: #C6D6FE; }
+.ex-group.tone-3 { background: #A8C1FD; }
 #r-review-credit { margin-top: -4px; }
 
 /* 키가 작은 화면(높이 760px 이하): 결과 포스터와 문장을 조금 줄인다 */
