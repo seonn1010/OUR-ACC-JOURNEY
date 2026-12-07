@@ -51,12 +51,62 @@ async function setup(profile = { email, email_verified: true, sub: 'owner-id' },
 
 test('anonymous access cannot fetch records or call Google', async () => {
   const { call, calls } = await setup();
-  for (const action of ['workbook', 'rows&tab=0']) {
+  for (const action of ['workbook', 'rows&tab=0', 'stats']) {
     const response = await call(`action=${action}`);
     assert.equal(response.status, 401);
     assert.match(response.headers.get('cache-control'), /no-store/);
   }
   assert.equal(calls.length, 0);
+});
+
+test('live statistics use Seoul dates, exclude team traffic, and preserve missing exposure counts', async () => {
+  const { createAdminHandler } = await import('../api/admin.mjs');
+  const today = '2026-12-07';
+  const now = () => new Date('2026-12-07T02:00:00Z');
+  const titles = ['추천+설문', '방문', '일별 노출'];
+  const result = [
+    [['결과 본 시각', '유입 경로', '익명 ID'], ['2026. 12. 7 오후 2:00:00', 'blog', 'v1'],
+      ['2026-12-06T16:15:00Z', 'instagram', 'v2'], ['2026-12-07', 'blog', 'team1']],
+    [['방문 시각', '페이지', '익명 ID', '유입 경로'], [46363.4, 'vercel', 'v1', 'blog'],
+      ['2026-12-06', 'vercel', 'v1', 'blog'], ['2026-12-07', 'vercel', 'v2', 'insta'],
+      ['2026-12-07', 'vercel', 'team1', 'blog'], ['2026-12-07', 'vercel', 'v1', 'pages']],
+    [['날짜', '채널', '노출'], ['2026-12-06', '블로그', 12], ['2026-12-06', 'blog', 14],
+      ['2026-12-07', '인스타', 0], ['2026-12-07', 'blog', '']],
+  ];
+  const handler = createAdminHandler(env, async (input) => {
+    const url = new URL(input);
+    if (url.hostname === 'oauth2.googleapis.com') return Response.json({ access_token: 'token', expires_in: 3600 });
+    if (url.hostname === 'openidconnect.googleapis.com') return Response.json({ email, email_verified: true, sub: 'id' });
+    if (url.pathname.endsWith('/values:batchGet')) {
+      assert.deepEqual(url.searchParams.getAll('ranges'), titles.map((title) => `'${title}'`));
+      assert.equal(url.searchParams.get('valueRenderOption'), 'UNFORMATTED_VALUE');
+      return Response.json({ valueRanges: result.map((values) => ({ values })) });
+    }
+    return Response.json({ properties: { title: 'ACC' }, sheets: titles.map((title, index) => ({
+      properties: { title, sheetId: index, index, sheetType: 'GRID' },
+    })) });
+  }, now);
+  const route = `${origin}/api/admin`;
+  const begin = await handler(new Request(`${route}?action=login`));
+  const state = new URL(begin.headers.get('location')).searchParams.get('state');
+  const temporary = begin.headers.getSetCookie()[0].split(';')[0];
+  const end = await handler(new Request(`${route}?code=code&state=${state}`, { headers: { cookie: temporary } }));
+  const session = end.headers.getSetCookie().find((value) => value.startsWith('__Host-oaj-admin=')).split(';')[0];
+  const response = await handler(new Request(`${route}?action=stats`, { headers: { cookie: session } }));
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('cache-control'), /no-store/);
+  const stats = await response.json();
+  assert.equal(stats.days.length, 14);
+  assert.deepEqual(stats.days.slice(-3), ['2026-12-05', '2026-12-06', today]);
+  const [blog, insta] = stats.channels;
+  assert.equal(blog.id, 'blog');
+  assert.deepEqual(blog.visits.slice(-3), [null, 1, 1]);
+  assert.deepEqual(blog.actions.slice(-2), [null, 1]);
+  assert.deepEqual(blog.impressions.slice(-2), [14, null]);
+  assert.equal(insta.id, 'insta');
+  assert.deepEqual(insta.visits.slice(-2), [0, 1]);
+  assert.deepEqual(insta.actions.slice(-2), [null, 1]);
+  assert.deepEqual(insta.impressions.slice(-2), [null, 0]);
 });
 
 test('deployment without credentials keeps login and data closed', async () => {

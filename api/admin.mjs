@@ -1,4 +1,5 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
+import { dailyStatistics, statisticsTabs } from '../lib/admin-statistics.mjs';
 
 const siteOrigin = 'https://our-acc-journey.vercel.app';
 const oauthCookie = '__Host-oaj-oauth';
@@ -143,7 +144,7 @@ async function readSheet(fetchGoogle, token, url) {
   throw new SheetError(502, 'sheet_unavailable');
 }
 
-async function loadRecords(action, query, config, session, fetchGoogle) {
+async function loadRecords(action, query, config, session, fetchGoogle, clock) {
   const base = `https://sheets.googleapis.com/v4/spreadsheets/${config.spreadsheet}`;
   const fields = 'properties(title),sheets(properties(sheetId,title,index,sheetType))';
   const workbook = await readSheet(fetchGoogle, session.token, `${base}?${new URLSearchParams({ fields })}`);
@@ -154,6 +155,17 @@ async function loadRecords(action, query, config, session, fetchGoogle) {
     title: workbook.properties.title, tabs, email: session.email,
     source: `https://docs.google.com/spreadsheets/d/${config.spreadsheet}/edit`,
   });
+  if (action === 'stats') {
+    const titles = statisticsTabs.filter((title) => tabs.some((tab) => tab.title === title));
+    const tables = new Map();
+    if (titles.length) {
+      const params = new URLSearchParams({ valueRenderOption: 'UNFORMATTED_VALUE', dateTimeRenderOption: 'SERIAL_NUMBER' });
+      for (const title of titles) params.append('ranges', `'${title}'`);
+      const { valueRanges = [] } = await readSheet(fetchGoogle, session.token, `${base}/values:batchGet?${params}`);
+      titles.forEach((title, index) => tables.set(title, valueRanges[index]?.values));
+    }
+    return json(dailyStatistics(tables, clock()));
+  }
 
   const tab = tabs.find(({ id }) => String(id) === query.get('tab'));
   const requested = Number(query.get('page') ?? 1);
@@ -172,7 +184,7 @@ async function loadRecords(action, query, config, session, fetchGoogle) {
   });
 }
 
-export function createAdminHandler(env, fetchUpstream = fetch) {
+export function createAdminHandler(env, fetchUpstream = fetch, clock = () => new Date()) {
   const config = configuration(env);
   const fetchGoogle = (url, options) => fetchUpstream(url, {
     ...options, redirect: 'error', signal: AbortSignal.timeout(8000),
@@ -191,14 +203,14 @@ export function createAdminHandler(env, fetchUpstream = fetch) {
     if (request.method !== 'GET') return json({ error: 'method' }, 405);
     if (action === 'login') return beginLogin(config);
     if (action === 'callback') return finishLogin(request, url.searchParams, config, fetchGoogle);
-    if (action !== 'workbook' && action !== 'rows') return json({ error: 'action' }, 404);
+    if (!['workbook', 'rows', 'stats'].includes(action)) return json({ error: 'action' }, 404);
 
     const session = openCookie(request, sessionCookie, config.key);
     if (!session || session.email !== config.email || (config.subject && session.subject !== config.subject)) {
       return json({ error: 'session' }, 401);
     }
     try {
-      return await loadRecords(action, url.searchParams, config, session, fetchGoogle);
+      return await loadRecords(action, url.searchParams, config, session, fetchGoogle, clock);
     } catch (error) {
       if (error instanceof SheetError) {
         const clear = error.status === 401 ? [cookie(sessionCookie, '', 0)] : [];

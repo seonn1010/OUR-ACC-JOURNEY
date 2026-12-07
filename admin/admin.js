@@ -1,3 +1,5 @@
+import { clearStatistics, renderStatistics } from './admin-charts.js';
+
 (() => {
   const $ = (id) => document.getElementById(id);
   const messages = {
@@ -18,6 +20,7 @@
   });
   const number = new Intl.NumberFormat('ko-KR');
   const tabs = $('tabs');
+  let mode = 'stats';
   let page = 1;
   let busy = false;
 
@@ -29,11 +32,12 @@
     $('login').hidden = !signedOut;
     $('retry').hidden = signedOut || code === 'origin';
     $('notice').hidden = false;
-    $('dashboard').hidden = true;
+    $('workspace').hidden = true;
     $('identity').hidden = true;
     $('logout').hidden = signedOut || ['setup', 'origin'].includes(code);
     $('columns').replaceChildren();
     $('records').replaceChildren();
+    clearStatistics($('charts'));
   }
 
   async function api(action, query = {}, method = 'GET') {
@@ -58,9 +62,18 @@
       page = 1;
     } else page = 1;
     $('notice').hidden = true;
-    $('dashboard').hidden = false;
+    $('workspace').hidden = false;
+    showView();
     $('identity').hidden = false;
     $('logout').hidden = false;
+  }
+
+  function showView() {
+    const statistics = mode === 'stats';
+    $('statistics').hidden = !statistics;
+    $('dashboard').hidden = statistics;
+    $('view-stats').setAttribute('aria-pressed', String(statistics));
+    $('view-records').setAttribute('aria-pressed', String(!statistics));
   }
 
   function row(values, width, tag) {
@@ -89,28 +102,36 @@
   async function refresh(reloadWorkbook = false) {
     if (busy) return;
     busy = true;
+    const statistics = mode === 'stats';
+    const panel = $(statistics ? 'statistics' : 'dashboard');
+    const errorText = $(statistics ? 'statistics-error' : 'records-error');
     $('refresh').disabled = true;
+    $('view-stats').disabled = true;
+    $('view-records').disabled = true;
     tabs.disabled = true;
-    $('records-error').hidden = true;
-    $('dashboard').setAttribute('aria-busy', 'true');
+    errorText.hidden = true;
+    panel.setAttribute('aria-busy', 'true');
     try {
       if (reloadWorkbook) await openWorkbook();
-      if (!tabs.options.length) {
+      if (statistics) renderStatistics(await api('stats'), $('charts'), $('stats-range'));
+      else if (!tabs.options.length) {
         render({ headers: [], rows: [], total: 0, page: 1, pages: 1 });
         $('summary').textContent = '표시할 시트가 없습니다.';
       } else render(await api('rows', { tab: tabs.value, page }));
     } catch (error) {
-      if ($('dashboard').hidden || ['session', 'sheet_access', 'sheet_missing', 'setup'].includes(error.message)) {
+      if ($('workspace').hidden || ['session', 'sheet_access', 'sheet_missing', 'setup'].includes(error.message)) {
         showNotice(error.message);
       } else {
-        $('records-error').textContent = (messages[error.message] || messages.sheet_unavailable)[1];
-        $('records-error').hidden = false;
+        errorText.textContent = (messages[error.message] || messages.sheet_unavailable)[1];
+        errorText.hidden = false;
       }
     } finally {
       busy = false;
       $('refresh').disabled = false;
+      $('view-stats').disabled = false;
+      $('view-records').disabled = false;
       tabs.disabled = false;
-      $('dashboard').removeAttribute('aria-busy');
+      panel.removeAttribute('aria-busy');
     }
   }
 
@@ -121,8 +142,17 @@
     refresh();
   }
 
+  function changeView(view) {
+    if (busy || mode === view) return;
+    mode = view;
+    showView();
+    refresh();
+  }
+
   $('refresh').addEventListener('click', () => refresh(true));
   $('retry').addEventListener('click', () => refresh(true));
+  $('view-stats').addEventListener('click', () => changeView('stats'));
+  $('view-records').addEventListener('click', () => changeView('records'));
   tabs.addEventListener('change', () => {
     $('columns').replaceChildren();
     $('records').replaceChildren();
@@ -149,6 +179,6 @@
   } else refresh(true);
 
   setInterval(() => {
-    if (!document.hidden && !$('dashboard').hidden && page === 1) refresh();
+    if (!document.hidden && !$('workspace').hidden && (mode === 'stats' || page === 1)) refresh();
   }, 60000);
 })();

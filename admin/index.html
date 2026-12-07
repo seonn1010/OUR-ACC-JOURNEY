@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex">
   <title>기록 관리 | OUR ACC JOURNEY</title>
   <link rel="stylesheet" href="/admin/admin.css">
-  <script src="/admin/admin.js" defer></script>
+  <script src="/admin/admin.js" type="module"></script>
 </head>
 <body>
   <header class="site-header">
@@ -28,32 +28,51 @@
       <button id="retry" type="button" hidden>다시 확인</button>
     </section>
 
-    <section id="dashboard" class="panel" aria-labelledby="workbook" hidden>
-      <div class="toolbar">
-        <div class="source">
-          <h2 id="workbook"></h2>
-          <a id="source" target="_blank" rel="noopener noreferrer">구글 시트 열기 ↗</a>
+    <div id="workspace" hidden>
+      <div class="view-toolbar">
+        <div class="view-switch" role="group" aria-label="기록 관리 화면">
+          <button id="view-stats" type="button" aria-pressed="true" aria-controls="statistics">일별 통계</button>
+          <button id="view-records" type="button" aria-pressed="false" aria-controls="dashboard">시트 기록</button>
         </div>
         <button id="refresh" type="button">새로고침</button>
       </div>
-      <div class="records-header">
-        <label for="tabs">시트</label>
-        <select id="tabs"></select>
-        <p id="summary" aria-live="polite"></p>
-      </div>
-      <p id="records-error" role="status" hidden></p>
-      <div id="table-scroll" class="table-scroll" tabindex="0" role="region" aria-label="시트 기록 표" hidden>
-        <table>
-          <thead id="columns"></thead>
-          <tbody id="records"></tbody>
-        </table>
-      </div>
-      <div id="pagination" class="pagination" aria-label="기록 페이지" hidden>
-        <button id="previous" type="button">이전</button>
-        <span id="page-number"></span>
-        <button id="next" type="button">다음</button>
-      </div>
-    </section>
+
+      <section id="statistics" class="panel stats-panel" aria-labelledby="stats-title" hidden>
+        <div class="stats-header">
+          <h2 id="stats-title">일별 통계</h2>
+          <p id="stats-range" aria-live="polite">최근 14일</p>
+        </div>
+        <p id="statistics-error" class="load-error" role="status" hidden></p>
+        <div id="charts" class="charts"></div>
+        <p class="stats-note">방문은 페이지 접속, 행동은 추천 결과 확인 건수입니다. 팀원 기록은 집계에서 제외합니다. <span>오늘 수치는 집계 중이며, —는 자료 없음입니다.</span></p>
+      </section>
+
+      <section id="dashboard" class="panel" aria-labelledby="workbook" hidden>
+        <div class="toolbar">
+          <div class="source">
+            <h2 id="workbook"></h2>
+            <a id="source" target="_blank" rel="noopener noreferrer">구글 시트 열기 ↗</a>
+          </div>
+        </div>
+        <div class="records-header">
+          <label for="tabs">시트</label>
+          <select id="tabs"></select>
+          <p id="summary" aria-live="polite"></p>
+        </div>
+        <p id="records-error" class="load-error" role="status" hidden></p>
+        <div id="table-scroll" class="table-scroll" tabindex="0" role="region" aria-label="시트 기록 표" hidden>
+          <table>
+            <thead id="columns"></thead>
+            <tbody id="records"></tbody>
+          </table>
+        </div>
+        <div id="pagination" class="pagination" aria-label="기록 페이지" hidden>
+          <button id="previous" type="button">이전</button>
+          <span id="page-number"></span>
+          <button id="next" type="button">다음</button>
+        </div>
+      </section>
+    </div>
   </main>
 </body>
 </html>
