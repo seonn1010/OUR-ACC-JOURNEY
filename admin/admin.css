@@ -74,7 +74,8 @@ tbody tr:nth-child(even) { background: #fafbfe; }
 .stats-header p, .stats-note { color: var(--muted); font-size: 0.8125rem; line-height: 1.5; }
 .charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .chart-channel { min-width: 0; padding: 13px 24px 8px; }
-.chart-channel + .chart-channel { border-left: 1px solid var(--line); }
+.chart-channel:nth-child(even) { border-left: 1px solid var(--line); }
+.chart-channel:nth-child(n+3) { border-top: 1px solid var(--line); }
 .chart-channel h3 { margin: 0 0 4px; font-size: 1rem; }
 .metric { margin: 0; padding: 8px 0 5px; }
 .metric + .metric { border-top: 1px solid #eef1f7; }
@@ -102,6 +103,7 @@ tbody tr:nth-child(even) { background: #fafbfe; }
 
 @media (max-width: 550px) {
   .charts { grid-template-columns: minmax(0, 1fr); }
-  .chart-channel + .chart-channel { border-left: 0; border-top: 1px solid var(--line); }
+  .chart-channel:nth-child(even) { border-left: 0; }
+  .chart-channel + .chart-channel { border-top: 1px solid var(--line); }
   .stats-header p { flex-basis: 100%; }
 }

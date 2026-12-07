@@ -146,7 +146,7 @@ export function renderStatistics({ days, updatedAt, channels, blogSource = {} },
   clearStatistics(container);
   range.textContent = `최근 ${days.length}일 · ${shortDate(days[0])}–${shortDate(days.at(-1))} · ${stamp.format(new Date(updatedAt))} 집계`;
   const sourceLabel = {
-    live: '팀 저장소 연동', snapshot: '팀 저장소 사본 · 자동 연동 대기',
+    live: '팀 저장소 연동', snapshot: '팀 저장소에서 반영한 수치',
     stale: '팀 저장소 마지막 확인값 · 갱신 지연', unavailable: '팀 저장소 갱신 지연',
   }[blogSource.status];
   source.hidden = !sourceLabel;

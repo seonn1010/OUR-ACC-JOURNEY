@@ -177,8 +177,4 @@ import { clearStatistics, renderStatistics } from './admin-charts.js';
     history.replaceState(null, '', '/admin');
     showNotice(loginError);
   } else refresh(true);
-
-  setInterval(() => {
-    if (!document.hidden && !$('workspace').hidden && (mode === 'stats' || page === 1)) refresh();
-  }, 60000);
 })();
