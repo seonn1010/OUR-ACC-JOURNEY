@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>기록 관리 | OUR ACC JOURNEY</title>
+  <link rel="stylesheet" href="/admin/admin.css">
+  <script src="/admin/admin.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="frame header-content">
+      <a href="/" class="brand">OUR ACC JOURNEY</a>
+      <button id="logout" type="button" hidden>로그아웃</button>
+    </div>
+  </header>
+  <main class="frame">
+    <div class="intro">
+      <h1>기록 관리</h1>
+      <p id="identity" hidden></p>
+    </div>
+
+    <section id="notice" class="panel notice" aria-live="polite">
+      <h2 id="notice-title">접근 권한 확인 중</h2>
+      <p id="notice-detail">잠시만 기다려 주세요.</p>
+      <a id="login" class="button primary" href="/api/admin?action=login" hidden>Google 계정으로 로그인</a>
+      <button id="retry" type="button" hidden>다시 확인</button>
+    </section>
+
+    <section id="dashboard" class="panel" aria-labelledby="workbook" hidden>
+      <div class="toolbar">
+        <div class="source">
+          <h2 id="workbook"></h2>
+          <a id="source" target="_blank" rel="noopener noreferrer">구글 시트 열기 ↗</a>
+        </div>
+        <button id="refresh" type="button">새로고침</button>
+      </div>
+      <div class="records-header">
+        <label for="tabs">시트</label>
+        <select id="tabs"></select>
+        <p id="summary" aria-live="polite"></p>
+      </div>
+      <p id="records-error" role="status" hidden></p>
+      <div id="table-scroll" class="table-scroll" tabindex="0" role="region" aria-label="시트 기록 표" hidden>
+        <table>
+          <thead id="columns"></thead>
+          <tbody id="records"></tbody>
+        </table>
+      </div>
+      <div id="pagination" class="pagination" aria-label="기록 페이지" hidden>
+        <button id="previous" type="button">이전</button>
+        <span id="page-number"></span>
+        <button id="next" type="button">다음</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

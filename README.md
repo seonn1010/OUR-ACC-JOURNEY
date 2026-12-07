@@ -24,3 +24,23 @@
 ```
 python -m http.server 8080
 ```
+
+## 기록 관리 (`/admin`)
+
+관리자로 등록한 Google 계정으로 로그인하면 연결된 스프레드시트의 탭과 행을 조회할 수 있다. 최신 행부터 50개씩 표시하며, 첫 페이지를 열어 두면 1분마다 갱신한다. 새로 생긴 탭은 **새로고침**으로 불러온다.
+
+1. Google Cloud 프로젝트에서 **Google Sheets API**를 사용 설정한다. Google 인증 플랫폼에서 웹 애플리케이션 OAuth 클라이언트를 만들고 승인된 리디렉션 URI에 `https://our-acc-journey.vercel.app/api/admin`을 등록한다. 외부 앱이 테스트 상태라면 관리자 계정을 테스트 사용자에 추가한다.
+2. 해당 계정에 원본 기록 시트의 열람 권한이 있는지 확인한다. 시트 ID는 주소에서 `/spreadsheets/d/` 다음에 오는 부분이다.
+3. Vercel 프로젝트의 **Production** 환경 변수에 아래 값을 입력하고 배포한다. 범위는 Google 로그인 및 Sheets 읽기 전용이다.
+
+| 변수 | 값 |
+| --- | --- |
+| `ADMIN_GOOGLE_EMAIL` | 로그인할 관리자 Google 계정 한 개 |
+| `GOOGLE_CLIENT_ID` | 웹 OAuth 클라이언트 ID |
+| `GOOGLE_CLIENT_SECRET` | 웹 OAuth 클라이언트 보안 비밀 |
+| `ADMIN_SPREADSHEET_ID` | 기존 기록 스프레드시트 ID |
+| `ADMIN_SESSION_KEY` | `node -p "require('node:crypto').randomBytes(32).toString('base64url')"`로 생성한 비밀 값 |
+
+별도 도메인이나 `http://localhost:<포트>`로 시험할 때는 `ADMIN_ORIGIN`과 OAuth 리디렉션 URI를 함께 설정한다. Gmail 또는 Google Workspace에서 호스팅하는 계정 외에는 해당 계정의 Google OpenID `sub` 값을 `ADMIN_GOOGLE_SUB`에 설정한다. 운영 비밀 값은 Vercel 환경 변수에만 입력한다.
+
+관리자 로그인 및 기록 조회 테스트는 `node --test tests/admin.test.mjs`로 실행한다.
