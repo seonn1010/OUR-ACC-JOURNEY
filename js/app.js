@@ -217,7 +217,7 @@
       topics: state.tastes.slice(),
       paid: state.paid,
       date: state.date,
-      src: "pages",
+      src: new URLSearchParams(location.search).get("src") || "pages",   // 유입 경로별 링크(?src=insta, ?src=community). 없으면 pages
       seconds: state.inputAt ? Math.round((Date.now() - state.inputAt) / 1000) : "",
     };
   }

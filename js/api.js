@@ -19,6 +19,21 @@
     return mockReady;
   }
 
+  // 방문 기록 (2026-12-07): 익명 ID(무작위 글자)를 이 브라우저에 두고 모든 요청에 붙인다.
+  // v… = 방문자, team… = 팀원. 주소 뒤 ?team=1로 한 번 열면 그 브라우저는 계속 팀원으로 표시된다.
+  const VID_KEY = "accVisitorId";
+  const query = new URLSearchParams(location.search);
+  const vid = (function () {
+    const team = query.get("team") === "1";
+    let id = "";
+    try { id = localStorage.getItem(VID_KEY) || ""; } catch (e) { /* 저장을 막은 브라우저 */ }
+    if (/^(v|team)[a-z0-9]{16}$/.test(id) && (!team || id.startsWith("team"))) return id;
+    const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
+    id = (team ? "team" : "v") + Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => chars[b % 36]).join("");
+    try { localStorage.setItem(VID_KEY, id); } catch (e) { /* 이번 화면에서만 쓴다 */ }
+    return id;
+  })();
+
   async function request(url, options) {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
@@ -46,8 +61,13 @@
       return request(window.API_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ ...payload, vid }),
       });
     },
   };
+
+  // 화면이 열리면 방문 한 줄. 포스터 요청과 따로 보내고, 실패해도 화면에는 영향이 없다.
+  if (!useMock()) {
+    window.Api.post({ type: "run", fn: "logVisit", page: "vercel", src: query.get("src") || "pages" }).catch(() => {});
+  }
 })();
