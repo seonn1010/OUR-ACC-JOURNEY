@@ -46,11 +46,14 @@ python -m http.server 8080
 | 변수 | 값 |
 | --- | --- |
 | `ADMIN_GOOGLE_EMAIL` | 로그인할 관리자 Google 계정 한 개 |
+| `ADMIN_TEAM_GOOGLE_EMAILS` | 접속을 허용할 팀원의 Gmail 또는 Google Workspace 이메일. 쉼표나 줄바꿈으로 구분하는 선택 값 |
 | `GOOGLE_CLIENT_ID` | 웹 OAuth 클라이언트 ID |
 | `GOOGLE_CLIENT_SECRET` | 웹 OAuth 클라이언트 보안 비밀 |
 | `ADMIN_SPREADSHEET_ID` | 기존 기록 스프레드시트 ID |
 | `ADMIN_SESSION_KEY` | `node -p "require('node:crypto').randomBytes(32).toString('base64url')"`로 생성한 비밀 값 |
 
-별도 도메인이나 `http://localhost:<포트>`로 시험할 때는 `ADMIN_ORIGIN`과 OAuth 리디렉션 URI를 함께 설정한다. Gmail 또는 Google Workspace에서 호스팅하는 계정 외에는 해당 계정의 Google OpenID `sub` 값을 `ADMIN_GOOGLE_SUB`에 설정한다. 운영 비밀 값은 Vercel 환경 변수에만 입력한다.
+팀원을 추가할 때는 팀원의 계정을 Google OAuth 테스트 사용자에도 추가하고, 원본 시트에 열람 권한을 부여한다. 앱은 로그인한 계정의 시트 읽기 권한을 사용한다. 팀원의 접근을 해제하려면 `ADMIN_TEAM_GOOGLE_EMAILS`에서 계정을 빼고 재배포한다.
+
+별도 도메인이나 `http://localhost:<포트>`로 시험할 때는 `ADMIN_ORIGIN`과 OAuth 리디렉션 URI를 함께 설정한다. 대표 관리자 계정이 Gmail 또는 Google Workspace에서 호스팅하는 계정 외에는 해당 계정의 Google OpenID `sub` 값을 `ADMIN_GOOGLE_SUB`에 설정한다. 운영 비밀 값은 Vercel 환경 변수에만 입력한다.
 
 관리자 로그인 및 기록 조회 테스트는 `node --test tests/admin.test.mjs`로 실행한다.

@@ -8,22 +8,29 @@ const sessionCookie = '__Host-oaj-admin';
 const oauthLifetime = 600;
 const pageSize = 50;
 const sheetsScope = 'https://www.googleapis.com/auth/spreadsheets.readonly';
+const normalizeEmail = (value) => typeof value === 'string' ? value.trim().toLowerCase() : '';
 
 function configuration(env) {
-  const { ADMIN_GOOGLE_EMAIL, ADMIN_GOOGLE_SUB, ADMIN_SESSION_KEY, ADMIN_SPREADSHEET_ID,
+  const { ADMIN_GOOGLE_EMAIL, ADMIN_TEAM_GOOGLE_EMAILS = '', ADMIN_GOOGLE_SUB, ADMIN_SESSION_KEY, ADMIN_SPREADSHEET_ID,
     GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, ADMIN_ORIGIN = siteOrigin } = env;
-  const email = ADMIN_GOOGLE_EMAIL?.trim().toLowerCase();
-  if (!email || !GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET ||
+  const ownerEmail = normalizeEmail(ADMIN_GOOGLE_EMAIL);
+  if (!ownerEmail || !GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET ||
       !/^[\w-]{43}$/.test(ADMIN_SESSION_KEY || '') || !/^[\w-]+$/.test(ADMIN_SPREADSHEET_ID || '')) return null;
   const origin = URL.parse(ADMIN_ORIGIN);
   if (!origin || origin.origin !== ADMIN_ORIGIN ||
       !(origin.protocol === 'https:' || (origin.protocol === 'http:' && origin.hostname === 'localhost'))) return null;
+  const allowedEmails = new Set([ownerEmail, ...ADMIN_TEAM_GOOGLE_EMAILS.split(/[,\s]+/).map(normalizeEmail).filter(Boolean)]);
   return {
-    origin: origin.origin, email, subject: ADMIN_GOOGLE_SUB?.trim(),
+    origin: origin.origin, ownerEmail, allowedEmails, ownerSubject: ADMIN_GOOGLE_SUB?.trim(),
     key: Buffer.from(ADMIN_SESSION_KEY, 'base64url'), spreadsheet: ADMIN_SPREADSHEET_ID,
     clientId: GOOGLE_CLIENT_ID, clientSecret: GOOGLE_CLIENT_SECRET,
     redirectUri: `${origin.origin}/api/admin`,
   };
+}
+
+function allowsAccount(config, email, subject) {
+  return Boolean(subject) && config.allowedEmails.has(email) &&
+    (email !== config.ownerEmail || !config.ownerSubject || subject === config.ownerSubject);
 }
 
 function cookie(name, value, maxAge) {
@@ -81,8 +88,9 @@ function beginLogin(config) {
   url.search = new URLSearchParams({
     client_id: config.clientId, redirect_uri: config.redirectUri, response_type: 'code',
     scope: `openid email ${sheetsScope}`, state, code_challenge: challenge,
-    code_challenge_method: 'S256', prompt: 'select_account', login_hint: config.email,
+    code_challenge_method: 'S256', prompt: 'select_account',
   });
+  if (config.allowedEmails.size === 1) url.searchParams.set('login_hint', config.ownerEmail);
   const flow = seal(oauthCookie, { state, verifier, expires: Date.now() + oauthLifetime * 1000 }, config.key);
   return redirect(url.href, [cookie(oauthCookie, flow, oauthLifetime)]);
 }
@@ -109,14 +117,15 @@ async function finishLogin(request, query, config, fetchGoogle) {
     });
     if (!profileReply.ok) return redirect('/admin?error=signin', clear);
     const profile = await profileReply.json();
-    const permittedIdentity = config.subject ? profile.sub === config.subject
-      : config.email.endsWith('@gmail.com') || Boolean(profile.hd);
-    if (!permittedIdentity || !profile.sub || profile.email_verified !== true ||
-        profile.email?.toLowerCase() !== config.email) return redirect('/admin?error=account', clear);
+    const email = normalizeEmail(profile.email);
+    const googleManagedEmail = email.endsWith('@gmail.com') || Boolean(profile.hd);
+    const ownerMatchesSubject = email === config.ownerEmail && config.ownerSubject === profile.sub;
+    if (profile.email_verified !== true || !allowsAccount(config, email, profile.sub) ||
+        (!googleManagedEmail && !ownerMatchesSubject)) return redirect('/admin?error=account', clear);
 
     const maxAge = Math.min(3600, lifetime);
     const session = seal(sessionCookie, {
-      token, email: config.email, subject: profile.sub, expires: Date.now() + maxAge * 1000,
+      token, email, subject: profile.sub, expires: Date.now() + maxAge * 1000,
     }, config.key);
     return redirect('/admin', [...clear, cookie(sessionCookie, session, maxAge)]);
   } catch {
@@ -209,7 +218,7 @@ export function createAdminHandler(env, fetchUpstream = fetch, clock = () => new
     if (!['workbook', 'rows', 'stats'].includes(action)) return json({ error: 'action' }, 404);
 
     const session = openCookie(request, sessionCookie, config.key);
-    if (!session || session.email !== config.email || (config.subject && session.subject !== config.subject)) {
+    if (!session || !allowsAccount(config, session.email, session.subject)) {
       return json({ error: 'session' }, 401);
     }
     try {

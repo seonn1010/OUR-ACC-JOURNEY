@@ -11,10 +11,10 @@ const env = {
   ADMIN_SPREADSHEET_ID: 'survey_file',
 };
 
-async function setup(profile = { email, email_verified: true, sub: 'owner-id' }, sheetStatus = 200) {
+async function setup(profile = { email, email_verified: true, sub: 'owner-id' }, sheetStatus = 200, settings = {}) {
   const { createAdminHandler } = await import('../api/admin.mjs');
   const calls = [];
-  const handler = createAdminHandler(env, async (input, options) => {
+  const handler = createAdminHandler({ ...env, ...settings }, async (input, options) => {
     const url = new URL(input);
     calls.push({ url, options });
     if (url.hostname === 'oauth2.googleapis.com') {
@@ -162,6 +162,33 @@ test('only the configured, verified Google account can obtain a session', async 
     assert.equal(callback.headers.get('location'), '/admin?error=account');
     assert.equal(session, undefined);
   }
+});
+
+test('a listed teammate signs in with their own Google identity and sheet access', async () => {
+  const profile = { email: 'member@gmail.com', email_verified: true, sub: 'member-id' };
+  const settings = { ADMIN_TEAM_GOOGLE_EMAILS: '\n MEMBER@GMAIL.COM, colleague@example.org ', ADMIN_GOOGLE_SUB: 'owner-id' };
+  const { login, call } = await setup(profile, 200, settings);
+  const { url, callback, session } = await login();
+  assert.equal(url.searchParams.has('login_hint'), false);
+  assert.equal(callback.headers.get('location'), '/admin');
+  assert.ok(session);
+  const workbook = await call('action=workbook', { headers: { cookie: session } });
+  assert.equal(workbook.status, 200);
+  assert.equal((await workbook.json()).email, profile.email);
+
+  const other = await setup({ ...profile, email: 'other@gmail.com' }, 200, settings);
+  assert.equal((await other.login()).callback.headers.get('location'), '/admin?error=account');
+});
+
+test('removing a teammate rejects their previously issued session', async () => {
+  const member = { email: 'member@gmail.com', email_verified: true, sub: 'member-id' };
+  const listed = await setup(member, 200, { ADMIN_TEAM_GOOGLE_EMAILS: member.email });
+  const { session } = await listed.login();
+  assert.ok(session);
+  const afterRemoval = await setup();
+  const response = await afterRemoval.call('action=workbook', { headers: { cookie: session } });
+  assert.equal(response.status, 401);
+  assert.equal(afterRemoval.calls.length, 0);
 });
 
 test('owner can read every record page through an encrypted session using the fixed workbook', async () => {
