@@ -38,6 +38,7 @@ function doPost(e) {
     if (p.type === 'survey') return api_json_(api_run_('submitResponse', p));
     if (p.type === 'retry') return api_json_(api_run_('submitRetry', p));
     if (p.type === 'run') return api_json_(api_run_(p.fn, p));
+    if (p.type === 'event') return api_json_(api_event_(p));
   } catch (err) {
     console.error(err);
     return api_json_({ rid: rid_(p), error: 'server' });
@@ -131,10 +132,43 @@ function api_run_(name, p) {
   return { rid: rid_(a), result: result === undefined ? null : result };
 }
 
-// ───────────── 7. 편집기에서 돌려 보는 함수 (배포 전 확인용) ─────────────
+// ───────────── 7. 퍼널 이벤트: '이벤트' 탭에 한 줄 (2026-12-09) ─────────────
+// 페이지(js/api.js Api.event)가 버튼을 누를 때마다 보낸다. Code.gs는 고치지 않는다.
+// 열: 시각 · 익명 ID · 이벤트 · 값 · utm_source · utm_medium · utm_campaign · utm_content (탭이 없으면 만든다)
+// 받은 글자는 정해진 모양(영어 소문자·숫자·_·-)만 저장한다 → 시트 수식이 들어갈 수 없다
+var API_EVENTS = ['visit', 'start', 'q_who', 'q_time', 'q_topic', 'q_paid', 'submit', 'card_next',
+  'official_link', 'retry_open', 'survey_open', 'error'];
+var API_EVENT_SHEET_ID = '';   // 비우면 이 스크립트가 붙어 있는 스프레드시트. 따로 쓰는 시트면 ID를 넣는다
+var API_EVENT_HEADERS = ['시각', '익명 ID', '이벤트', '값', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content'];
+function api_event_(p) {
+  var name = String(p.event || '');
+  var vid = String(p.vid || '');
+  if (API_EVENTS.indexOf(name) < 0 || !/^(v|team)[a-z0-9]{16}$/.test(vid)) return { error: 'invalid' };
+  var clean = function (v, max) { v = String(v == null ? '' : v).toLowerCase(); return /^[a-z0-9_-]*$/.test(v) ? v.slice(0, max) : ''; };
+  var book = API_EVENT_SHEET_ID ? SpreadsheetApp.openById(API_EVENT_SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = book.getSheetByName('이벤트');
+  if (!sheet) {
+    var lock = LockService.getScriptLock();
+    lock.waitLock(5000);
+    try {
+      sheet = book.getSheetByName('이벤트') || book.insertSheet('이벤트');
+      if (sheet.getLastRow() === 0) sheet.appendRow(API_EVENT_HEADERS);
+    } finally { lock.releaseLock(); }
+  }
+  sheet.appendRow([new Date(), vid, name, clean(p.value, 30),
+    clean(p.utm_source, 50), clean(p.utm_medium, 50), clean(p.utm_campaign, 50), clean(p.utm_content, 50)]);
+  return { ok: true };
+}
+
+// ───────────── 8. 편집기에서 돌려 보는 함수 (배포 전 확인용) ─────────────
 function apiTestRecommend() {
   var e = { postData: { contents: JSON.stringify({
     type: 'recommend', rid: 'test' + Utilities.getUuid().replace(/-/g, '').slice(0, 12).toLowerCase(),
     companion: '가족', minutes: 120, topics: ['체험'], paid: '괜찮음', src: 'pages' }) } };
   Logger.log(doPost(e).getContent());
+}
+function apiTestEvent() {
+  var e = { postData: { contents: JSON.stringify({ type: 'event', event: 'start', vid: 'team0000000000000000',
+    utm_source: 'instagram', utm_medium: 'story', utm_campaign: 'test' }) } };
+  Logger.log(doPost(e).getContent());   // '이벤트' 탭에 team으로 시작하는 줄 (지워도 됨, 어드민 집계에서는 빠짐)
 }

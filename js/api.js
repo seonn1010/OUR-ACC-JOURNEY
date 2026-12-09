@@ -46,7 +46,26 @@
     }
   }
 
+  // 퍼널 이벤트 (2026-12-09): 주소의 utm_*를 함께 보내 '이벤트' 탭에 남긴다. 화면을 연 동안 같은 이벤트는 한 번만.
+  // 응답을 기다리지 않고, 링크로 다른 페이지로 나가도 전송되도록 keepalive를 쓴다.
+  const EVENT_ON = window.EVENT_LOG === true && !useMock();
+  const UTM = ["utm_source", "utm_medium", "utm_campaign", "utm_content"];
+  const utm = Object.fromEntries(UTM.map((k) => [k, (query.get(k) || "").trim().toLowerCase()]));
+  const sentEvents = new Set();
+
   window.Api = {
+    event(name, value) {
+      const key = value ? name + ":" + value : name;
+      if (!EVENT_ON || sentEvents.has(key)) return;
+      sentEvents.add(key);
+      fetch(window.API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ type: "event", event: name, value: value || "", vid, ...utm }),
+        keepalive: true,
+      }).catch(() => {});
+    },
+
     // 시작 화면 포스터 목록: { posters: [{ id, image }] }
     // 팀 설문 프로젝트의 doGet은 설문 화면을 돌려주므로, 포스터도 POST(type: posters)로 받는다.
     async posters() {
@@ -70,4 +89,5 @@
   if (!useMock()) {
     window.Api.post({ type: "run", fn: "logVisit", page: "vercel", src: query.get("src") || "pages" }).catch(() => {});
   }
+  window.Api.event("visit");   // UTM을 남기는 방문 한 줄 (꺼져 있으면 아무것도 안 함)
 })();

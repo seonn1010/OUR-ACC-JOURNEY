@@ -180,6 +180,9 @@
   }
   function renderSubmit() { $("btn-recommend").disabled = !canSubmit(); }
 
+  // 퍼널 이벤트 이름 (어드민 인스타 퍼널의 질문별 응답률)
+  const QUESTION_EVENT = { who: "q_who", time: "q_time", tastes: "q_topic", paid: "q_paid" };
+
   function bindOptions() {
     document.querySelectorAll("[data-group]").forEach((group) => {
       const name = group.dataset.group;
@@ -189,6 +192,7 @@
         if (!b) return;
         const v = b.dataset.value;
         if (name === "dateMode") return setDateMode(v);
+        if (QUESTION_EVENT[name]) Api.event(QUESTION_EVENT[name]);
         if (multi) {
           const list = state[name];
           const i = list.indexOf(v);
@@ -383,6 +387,7 @@
       b.target = "_blank";
       b.rel = "noopener";
       b.setAttribute("aria-label", v.title + " ACC 공식 전시 안내 열기");
+      b.addEventListener("click", () => Api.event("official_link"));
     }
     // 포스터: 뒤에는 같은 포스터를 크게 흐리게, 가운데는 자르지 않고 원본 비율로. 못 불러오면 둘 다 빼고 회색 자리
     if (v.image) {
@@ -527,6 +532,7 @@
     carHintOff();
     const box = $("r-cards"), left = cards[i].offsetLeft - cards[0].offsetLeft;
     carMark(i);
+    if (i > 0) Api.event("card_next");
     box.scrollTo({ left, behavior: "smooth" });
     // 부드러운 이동이 중간에 멈추는 브라우저가 있어서, 0.6초 뒤에도 안 갔으면 바로 옮긴다
     clearTimeout(car.go);
@@ -558,7 +564,7 @@
     if (!$("r-cards").classList.contains("car")) return;
     const i = carIndex();
     carMark(i);
-    if (i > 0) carHintOff();
+    if (i > 0) { carHintOff(); Api.event("card_next"); }
   }, { passive: true });
   $("r-cards").addEventListener("animationend", (e) => { if (e.animationName === "car-peek") $("r-cards").classList.remove("peek"); });
   $("r-prev").addEventListener("click", () => carGo(carIndex() - 1));
@@ -606,6 +612,7 @@
 
   function openPost() {
     if (state.surveyDone) return show("done");
+    Api.event("survey_open");
     state.expect = ""; state.friend = ""; state.why = [];
     setPressed("expect", []); setPressed("friend", []);
     $("why-etc").value = ""; $("post-msg").textContent = "";
@@ -645,6 +652,7 @@
   }
 
   function openRetry() {
+    Api.event("retry_open");
     state.rwhy = [];
     $("retry-etc").value = ""; $("retry-msg").textContent = "";
     $("btn-retry-send").disabled = false;
@@ -668,6 +676,7 @@
 
   // ---------- 오류·빈 결과 ----------
   function showError(code) {
+    Api.event("error", code);
     const retry = $("e-retry"), link = $("e-link");
     retry.hidden = true;
     link.hidden = true;
@@ -720,8 +729,8 @@
     });
     $("agree").addEventListener("change", (e) => { state.agree = e.target.checked; renderSubmit(); });
 
-    $("btn-start").addEventListener("click", () => { state.inputAt = Date.now(); show("input"); });
-    $("btn-recommend").addEventListener("click", () => { if (canSubmit()) sendRecommend(buildPayload()); });
+    $("btn-start").addEventListener("click", () => { state.inputAt = Date.now(); Api.event("start"); show("input"); });
+    $("btn-recommend").addEventListener("click", () => { if (canSubmit()) { Api.event("submit"); sendRecommend(buildPayload()); } });
     $("btn-redo").addEventListener("click", openRetry);
     $("btn-survey").addEventListener("click", openPost);
     $("btn-post-send").addEventListener("click", sendPost);

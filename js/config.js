@@ -3,3 +3,7 @@
 // 주소 뒤에 ?mock=1 을 붙여 열면 서버 대신 가짜 응답으로 화면만 확인할 수 있다.
 var TEAM_URL = "https://script.google.com/macros/s/AKfycbxOfJDg2Bqsbnnb0zlNJxplrzdTw4ooe4LduVvCXFETbj1B6h-Y_A3a6CiBaRwFLEid/exec";
 window.API_URL = new URLSearchParams(location.search).has("mock") ? "" : TEAM_URL;
+
+// 퍼널 이벤트 기록 (2026-12-09 준비). Api.gs의 type: event가 배포된 뒤에 true로 바꾼다.
+// 켜면 버튼을 누를 때마다 '이벤트' 탭에 한 줄씩 남는다 (어드민 → 인스타 퍼널)
+window.EVENT_LOG = false;
