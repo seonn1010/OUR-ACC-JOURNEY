@@ -1,6 +1,7 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
 import { dailyStatistics, statisticsTabs } from '../lib/admin-statistics.mjs';
 import { createBlogReader } from '../lib/admin-blog.mjs';
+import { funnelRanges, funnelTabs, instagramFunnel } from '../lib/admin-funnel.mjs';
 
 const siteOrigin = 'https://our-acc-journey.vercel.app';
 const oauthCookie = '__Host-oaj-oauth';
@@ -166,8 +167,8 @@ async function loadRecords(action, query, config, session, fetchGoogle, clock, r
     title: workbook.properties.title, tabs, email: session.email,
     source: `https://docs.google.com/spreadsheets/d/${config.spreadsheet}/edit`,
   });
-  if (action === 'stats') {
-    const titles = statisticsTabs.filter((title) => tabs.some((tab) => tab.title === title));
+  async function readTables(wanted) {
+    const titles = wanted.filter((title) => tabs.some((tab) => tab.title === title));
     const tables = new Map();
     if (titles.length) {
       const params = new URLSearchParams({ valueRenderOption: 'UNFORMATTED_VALUE', dateTimeRenderOption: 'SERIAL_NUMBER' });
@@ -175,7 +176,13 @@ async function loadRecords(action, query, config, session, fetchGoogle, clock, r
       const { valueRanges = [] } = await readSheet(fetchGoogle, session.token, `${base}/values:batchGet?${params}`);
       titles.forEach((title, index) => tables.set(title, valueRanges[index]?.values));
     }
-    return json(dailyStatistics(tables, clock(), await blog));
+    return tables;
+  }
+  if (action === 'stats') return json(dailyStatistics(await readTables(statisticsTabs), clock(), await blog));
+  if (action === 'funnel') {
+    const days = Number(query.get('days') ?? 14);
+    if (!funnelRanges.includes(days)) return json({ error: 'range' }, 400);
+    return json(instagramFunnel(await readTables(funnelTabs), clock(), days));
   }
 
   const tab = tabs.find(({ id }) => String(id) === query.get('tab'));
@@ -215,7 +222,7 @@ export function createAdminHandler(env, fetchUpstream = fetch, clock = () => new
     if (request.method !== 'GET') return json({ error: 'method' }, 405);
     if (action === 'login') return beginLogin(config);
     if (action === 'callback') return finishLogin(request, url.searchParams, config, fetchGoogle);
-    if (!['workbook', 'rows', 'stats'].includes(action)) return json({ error: 'action' }, 404);
+    if (!['workbook', 'rows', 'stats', 'funnel'].includes(action)) return json({ error: 'action' }, 404);
 
     const session = openCookie(request, sessionCookie, config.key);
     if (!session || !allowsAccount(config, session.email, session.subject)) {

@@ -57,3 +57,12 @@ python -m http.server 8080
 별도 도메인이나 `http://localhost:<포트>`로 시험할 때는 `ADMIN_ORIGIN`과 OAuth 리디렉션 URI를 함께 설정한다. 대표 관리자 계정이 Gmail 또는 Google Workspace에서 호스팅하는 계정 외에는 해당 계정의 Google OpenID `sub` 값을 `ADMIN_GOOGLE_SUB`에 설정한다. 운영 비밀 값은 Vercel 환경 변수에만 입력한다.
 
 관리자 로그인 및 기록 조회 테스트는 `node --test tests/admin.test.mjs`로 실행한다.
+
+### 인스타 퍼널 (`/admin` → 인스타 퍼널)
+
+첫 방문의 유입 경로가 `insta`이거나 `utm_source=instagram`인 사람을 익명 ID 기준으로 센다. 단계: 방문 → 시작하기 → 질문 답하기 → 추천 받기 → 추천 결과 → 설문 열기 → 설문 제출 → 추천 의향 4~5점. 뒤 단계 기록이 있으면 앞 단계도 지난 것으로 센다. 기록이 없는 단계는 `기록 전`으로 표시한다.
+
+- `방문` 탭: `utm_source`, `utm_medium`, `utm_campaign` 열이 있으면 게시물(`utm_campaign`)·방식(`utm_medium`)별로 묶는다.
+- `추천+설문` 탭: 이름에 `기대`가 들어간 열에 값이 있으면 설문 제출, `친구`가 들어간 열이 4 이상이면 추천 의향으로 센다.
+- `이벤트` 탭 (`시각`, `익명 ID`, `이벤트`, `값`, `utm_*`): `Api.gs`의 `type: "event"`가 남긴다 (켜는 법은 apps-script/README.md). `방문` 탭에 UTM 열이 없으면 이 탭의 UTM을 쓴다. 이벤트: `visit`, `start`, `q_who`, `q_time`, `q_topic`, `q_paid`, `submit`, `card_next`, `official_link`, `retry_open`, `survey_open`, `error`(값: 오류 종류).
+- `인스타 인사이트` 탭 (`날짜`, `게시물`, `방식`, `도달`, `프로필 방문`, `링크 탭`): 인스타 인사이트 숫자를 직접 옮겨 적는다. `게시물`·`방식`은 링크의 `utm_campaign`·`utm_medium`과 같은 값으로 쓴다.

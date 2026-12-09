@@ -1,4 +1,5 @@
 import { clearStatistics, renderStatistics } from './admin-charts.js';
+import { clearFunnel, renderFunnel } from './admin-funnel.js';
 
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -38,6 +39,7 @@ import { clearStatistics, renderStatistics } from './admin-charts.js';
     $('columns').replaceChildren();
     $('records').replaceChildren();
     clearStatistics($('charts'));
+    clearFunnel($('funnel-body'));
   }
 
   async function api(action, query = {}, method = 'GET') {
@@ -68,12 +70,14 @@ import { clearStatistics, renderStatistics } from './admin-charts.js';
     $('logout').hidden = false;
   }
 
+  const views = { stats: ['view-stats', 'statistics', 'statistics-error'], funnel: ['view-funnel', 'instagram', 'funnel-error'],
+    records: ['view-records', 'dashboard', 'records-error'] };
+
   function showView() {
-    const statistics = mode === 'stats';
-    $('statistics').hidden = !statistics;
-    $('dashboard').hidden = statistics;
-    $('view-stats').setAttribute('aria-pressed', String(statistics));
-    $('view-records').setAttribute('aria-pressed', String(!statistics));
+    for (const [name, [button, panel]] of Object.entries(views)) {
+      $(panel).hidden = mode !== name;
+      $(button).setAttribute('aria-pressed', String(mode === name));
+    }
   }
 
   function row(values, width, tag) {
@@ -102,18 +106,19 @@ import { clearStatistics, renderStatistics } from './admin-charts.js';
   async function refresh(reloadWorkbook = false) {
     if (busy) return;
     busy = true;
-    const statistics = mode === 'stats';
-    const panel = $(statistics ? 'statistics' : 'dashboard');
-    const errorText = $(statistics ? 'statistics-error' : 'records-error');
+    const [, panelId, errorId] = views[mode];
+    const panel = $(panelId);
+    const errorText = $(errorId);
     $('refresh').disabled = true;
-    $('view-stats').disabled = true;
-    $('view-records').disabled = true;
+    for (const [button] of Object.values(views)) $(button).disabled = true;
     tabs.disabled = true;
+    $('funnel-days').disabled = true;
     errorText.hidden = true;
     panel.setAttribute('aria-busy', 'true');
     try {
       if (reloadWorkbook) await openWorkbook();
-      if (statistics) renderStatistics(await api('stats'), $('charts'), $('stats-range'), $('blog-source'));
+      if (mode === 'stats') renderStatistics(await api('stats'), $('charts'), $('stats-range'), $('blog-source'));
+      else if (mode === 'funnel') renderFunnel(await api('funnel', { days: $('funnel-days').value }), $('funnel-body'), $('funnel-range'));
       else if (!tabs.options.length) {
         render({ headers: [], rows: [], total: 0, page: 1, pages: 1 });
         $('summary').textContent = '표시할 시트가 없습니다.';
@@ -128,9 +133,9 @@ import { clearStatistics, renderStatistics } from './admin-charts.js';
     } finally {
       busy = false;
       $('refresh').disabled = false;
-      $('view-stats').disabled = false;
-      $('view-records').disabled = false;
+      for (const [button] of Object.values(views)) $(button).disabled = false;
       tabs.disabled = false;
+      $('funnel-days').disabled = false;
       panel.removeAttribute('aria-busy');
     }
   }
@@ -153,6 +158,8 @@ import { clearStatistics, renderStatistics } from './admin-charts.js';
   $('retry').addEventListener('click', () => refresh(true));
   $('view-stats').addEventListener('click', () => changeView('stats'));
   $('view-records').addEventListener('click', () => changeView('records'));
+  $('view-funnel').addEventListener('click', () => changeView('funnel'));
+  $('funnel-days').addEventListener('change', () => refresh());
   tabs.addEventListener('change', () => {
     $('columns').replaceChildren();
     $('records').replaceChildren();

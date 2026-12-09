@@ -107,3 +107,61 @@ tbody tr:nth-child(even) { background: #fafbfe; }
   .chart-channel + .chart-channel { border-top: 1px solid var(--line); }
   .stats-header p { flex-basis: 100%; }
 }
+
+/* 인스타 퍼널 */
+.funnel-period { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; }
+.funnel-period label { font-size: 0.875rem; font-weight: 700; }
+.funnel-period select { min-height: 36px; }
+.funnel-period p { color: var(--muted); font-size: 0.8125rem; }
+.funnel-panel code { font-family: ui-monospace, Consolas, monospace; font-size: 0.85em; background: #eef2fa; padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.funnel-notices { margin: 16px 24px 0; padding: 12px 16px 12px 32px; border: 1px solid #f0dfb0; border-radius: 8px; background: #fffaeb; color: #6b4e00; font-size: 0.8125rem; line-height: 1.6; }
+.funnel-block { padding: 18px 24px; }
+.funnel-block + .funnel-block, .funnel-cards, .funnel-group { border-top: 1px solid var(--line); }
+.funnel-block-head, .funnel-group-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 14px; }
+.funnel-block h3, .funnel-card h3, .funnel-group h3 { margin: 0; font-size: 1rem; }
+.funnel-block-head p, .funnel-group-head p, .funnel-sub { color: var(--muted); font-size: 0.8125rem; }
+.insight-boxes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+.insight-box { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; background: #fafbfe; }
+.insight-box span { color: var(--muted); font-size: 0.8125rem; font-weight: 650; }
+.insight-box strong { font-size: 1.5rem; letter-spacing: -0.03em; }
+.funnel-drop { margin-top: 12px; padding: 10px 14px; border-radius: 8px; background: #fdecea; color: #8a1f17; font-size: 0.9375rem; }
+.funnel-steps { list-style: none; margin: 6px 0 0; padding: 0; }
+.funnel-steps li { display: grid; grid-template-columns: minmax(170px, 240px) 110px 1fr; grid-template-areas: 'label num bar' 'label num rate'; column-gap: 18px; align-items: center; padding: 11px 0; }
+.funnel-steps li + li { border-top: 1px solid #eef1f7; }
+.funnel-label { grid-area: label; display: grid; gap: 2px; }
+.funnel-label span { color: var(--muted); font-size: 0.8125rem; }
+.funnel-number { grid-area: num; text-align: right; font-size: 1.625rem; font-weight: 800; letter-spacing: -0.03em; }
+.funnel-number small { margin-left: 2px; color: var(--muted); font-size: 0.875rem; font-weight: 600; }
+.funnel-bar, .rate-bar { height: 14px; overflow: hidden; border-radius: 4px; background: #edf1f9; }
+.funnel-bar { grid-area: bar; }
+.funnel-bar span, .rate-bar span { display: block; height: 100%; background: var(--accent); }
+.funnel-rate { grid-area: rate; margin-top: 4px; color: var(--muted); font-size: 0.8125rem; }
+.funnel-rate b { color: #17203a; }
+.funnel-steps li.pending .funnel-label b, .funnel-steps li.pending .funnel-number { color: #98a2b6; }
+.funnel-steps li.pending .funnel-number { font-size: 0.9375rem; font-weight: 700; }
+.funnel-steps li.pending .funnel-bar { background: #f6f8fc; border: 1px dashed #d5dcea; }
+.funnel-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.funnel-card { display: grid; align-content: start; gap: 8px; padding: 18px 24px; }
+.funnel-card + .funnel-card { border-left: 1px solid var(--line); }
+.funnel-empty { color: var(--muted); font-size: 0.875rem; }
+.rate-row { display: grid; grid-template-columns: 1fr auto auto; grid-template-areas: 'label rate count' 'bar bar bar'; gap: 4px 10px; align-items: baseline; font-size: 0.875rem; }
+.rate-row > :first-child { grid-area: label; }
+.rate-row small { color: var(--muted); }
+.rate-bar { grid-area: bar; height: 6px; }
+.funnel-group { padding-top: 18px; }
+.funnel-group-head { padding: 0 24px 12px; }
+.funnel-table th.num, .funnel-table td.num { min-width: 96px; text-align: right; }
+.funnel-table tr.thin td { color: #8a94a8; }
+
+@media (max-width: 700px) {
+  .funnel-notices { margin-inline: 15px; }
+  .funnel-block, .funnel-card { padding-inline: 15px; }
+  .funnel-group-head { padding-inline: 15px; }
+  .insight-boxes { grid-template-columns: minmax(0, 1fr); }
+  .funnel-steps li { grid-template-columns: 1fr auto; grid-template-areas: 'label num' 'bar bar' 'rate rate'; row-gap: 6px; }
+  .funnel-card + .funnel-card { border-left: 0; border-top: 1px solid var(--line); }
+}
+@media (max-width: 600px) {
+  .view-toolbar { flex-wrap: wrap; }
+  .view-switch button { white-space: nowrap; padding-inline: 10px; }
+}
