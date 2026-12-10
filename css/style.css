@@ -363,14 +363,14 @@ button:disabled { cursor: default; }
 }
 .car-arrow:disabled { opacity: .35; cursor: default; }
 .cards-wrap { position: relative; }
-/* 카드 하나가 86% 폭, 오른쪽에 다음 카드가 살짝 보인다. 화면 양옆 여백까지 써서 끝까지 밀린다 */
+/* 카드 하나가 92% 폭(2026-12-10, 86%에서 넓힘), 오른쪽에 다음 카드가 살짝 보인다. 화면 양옆 여백까지 써서 끝까지 밀린다 */
 .cards.car {
   flex-direction: row; align-items: flex-start; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory;
   margin: 0 calc(-1 * var(--side)); padding: 2px var(--side) 14px; scroll-padding: 0 var(--side);
   scrollbar-width: none; overscroll-behavior-x: contain;
 }
 .cards.car::-webkit-scrollbar { display: none; }
-.cards.car .ex-group { flex: 0 0 86%; scroll-snap-align: start; min-width: 0; }
+.cards.car .ex-group { flex: 0 0 92%; scroll-snap-align: start; min-width: 0; }
 .car-hint {
   position: absolute; top: 92px; right: calc(-1 * var(--side)); z-index: 3; display: flex; align-items: center;
   height: 36px; padding: 0 12px 0 14px; border-radius: 999px 0 0 999px; background: var(--navy); color: #fff;
