@@ -1,5 +1,6 @@
 import { channelTabs, clearCharts, rangeLabel, renderChannel, renderSummary } from './admin-charts.js';
 import { clearFunnel, renderFunnel } from './admin-funnel.js';
+import { clearSurvey, renderSurvey, surveyRangeText } from './admin-survey.js';
 
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -21,14 +22,18 @@ import { clearFunnel, renderFunnel } from './admin-funnel.js';
   });
   const number = new Intl.NumberFormat('ko-KR');
   const tabs = $('tabs');
-  // 화면: summary(전체 요약) · blog · insta · field(채널 상세) · records(시트 기록)
-  const views = ['summary', ...channelTabs.map(({ id }) => id), 'records'];
+  // 화면: summary(전체 요약) · blog · insta · field(채널 상세) · survey(입력·설문) · records(시트 기록)
+  const views = ['summary', ...channelTabs.map(({ id }) => id), 'survey', 'records'];
   const channelIds = new Set(channelTabs.map(({ id }) => id));
-  let mode = 'summary';
+  // /admin?view=dashboard: 입력·설문 대시보드만 보여 주는 공유용 화면 (탭·계정·다른 메뉴를 그리지 않음)
+  const shareMode = new URL(location.href).searchParams.get('view') === 'dashboard';
+  const home = shareMode ? '/admin?view=dashboard' : '/admin';
+  let mode = shareMode ? 'survey' : 'summary';
   let page = 1;
   let busy = false;
   let stats = null;
   let funnel = null;
+  let survey = null;
   const chartMetric = { blog: 'visits', insta: 'visits', field: 'visits' };
 
   function controls(disabled) {
@@ -36,14 +41,17 @@ import { clearFunnel, renderFunnel } from './admin-funnel.js';
     for (const view of views) $(`view-${view}`).disabled = disabled;
     tabs.disabled = disabled;
     $('funnel-days').disabled = disabled;
+    $('survey-days').disabled = disabled;
   }
 
   function clearViews() {
     clearCharts($('overview-body'));
     clearCharts($('channel-body'));
     clearFunnel($('funnel-body'));
+    clearSurvey($('survey-body'));
     stats = null;
     funnel = null;
+    survey = null;
   }
 
   function showNotice(code) {
@@ -56,7 +64,7 @@ import { clearFunnel, renderFunnel } from './admin-funnel.js';
     $('notice').hidden = false;
     $('workspace').hidden = true;
     $('identity').hidden = true;
-    $('logout').hidden = signedOut || ['setup', 'origin'].includes(code);
+    $('logout').hidden = shareMode || signedOut || ['setup', 'origin'].includes(code);
     $('columns').replaceChildren();
     $('records').replaceChildren();
     clearViews();
@@ -75,7 +83,7 @@ import { clearFunnel, renderFunnel } from './admin-funnel.js';
     const data = await api('workbook');
     $('workbook').textContent = data.title;
     $('source').href = data.source;
-    $('identity').textContent = data.email;
+    if (!shareMode) $('identity').textContent = data.email;
     const selected = tabs.value;
     tabs.replaceChildren(...data.tabs.map(({ title, id }) => new Option(title, String(id))));
     if (data.tabs.some(({ id }) => String(id) === selected)) tabs.value = selected;
@@ -86,8 +94,8 @@ import { clearFunnel, renderFunnel } from './admin-funnel.js';
     $('notice').hidden = true;
     $('workspace').hidden = false;
     showView();
-    $('identity').hidden = false;
-    $('logout').hidden = false;
+    $('identity').hidden = shareMode;
+    $('logout').hidden = shareMode;
   }
 
   function showView() {
@@ -95,6 +103,7 @@ import { clearFunnel, renderFunnel } from './admin-funnel.js';
     $('overview').hidden = mode !== 'summary';
     $('channel').hidden = !channelIds.has(mode);
     $('dashboard').hidden = mode !== 'records';
+    $('survey').hidden = mode !== 'survey';
     $('insta-funnel').hidden = mode !== 'insta';
     if (channelIds.has(mode)) $('channel-title').textContent = channelTabs.find(({ id }) => id === mode).label;
   }
@@ -102,6 +111,7 @@ import { clearFunnel, renderFunnel } from './admin-funnel.js';
   function panelFor(view) {
     if (view === 'summary') return ['overview', 'overview-error'];
     if (view === 'records') return ['dashboard', 'records-error'];
+    if (view === 'survey') return ['survey', 'survey-error'];
     return ['channel', 'channel-error'];
   }
 
@@ -164,7 +174,12 @@ import { clearFunnel, renderFunnel } from './admin-funnel.js';
     panel.setAttribute('aria-busy', 'true');
     try {
       if (reloadWorkbook) await openWorkbook();
-      if (mode === 'records') {
+      if (mode === 'survey') {
+        if (!survey || reload) survey = await api('survey', { days: $('survey-days').value });
+        renderSurvey(survey, $('survey-body'));
+        $('stats-range').textContent = surveyRangeText(survey);
+      } else if (mode === 'records') {
+        if (stats) $('stats-range').textContent = rangeLabel(stats);
         if (!tabs.options.length) {
           render({ headers: [], rows: [], total: 0, page: 1, pages: 1 });
           $('summary').textContent = '표시할 시트가 없습니다.';
@@ -206,6 +221,7 @@ import { clearFunnel, renderFunnel } from './admin-funnel.js';
   $('refresh').addEventListener('click', () => refresh({ reloadWorkbook: true, reload: true }));
   $('retry').addEventListener('click', () => refresh({ reloadWorkbook: true, reload: true }));
   for (const view of views) $(`view-${view}`).addEventListener('click', () => changeView(view));
+  $('survey-days').addEventListener('change', () => refresh({ reload: true }));
   $('funnel-days').addEventListener('change', async () => {
     if (busy) return;
     busy = true;
@@ -225,15 +241,28 @@ import { clearFunnel, renderFunnel } from './admin-funnel.js';
   $('logout').addEventListener('click', async () => {
     try {
       await api('logout', {}, 'POST');
-      location.replace('/admin');
+      location.replace(home);
     } catch {
       showNotice('sheet_unavailable');
     }
   });
 
+  if (shareMode) {
+    // 공유 화면: 탭 줄·계정·로그아웃을 그리지 않는다. 로그인 뒤에도 이 화면으로 돌아오게 한다
+    document.body.classList.add('share-mode');
+    document.title = '입력·설문 대시보드 | OUR ACC JOURNEY';
+    $('page-title').textContent = '입력·설문 대시보드';
+    $('login').href = '/api/admin?action=login&view=dashboard';
+    $('view-summary').parentElement.hidden = true;
+    // 기간 선택을 위 줄(기간 표시·새로고침 옆)로 올려 한 줄로 정리
+    $('stats-range').before(document.querySelector('#survey .funnel-period'));
+    document.querySelector('.survey-header').hidden = true;
+  }
+
   const loginError = new URL(location.href).searchParams.get('error');
   if (['account', 'scope', 'signin'].includes(loginError)) {
-    history.replaceState(null, '', '/admin');
+    history.replaceState(null, '', home);
     showNotice(loginError);
   } else refresh({ reloadWorkbook: true, reload: true });
+
 })();

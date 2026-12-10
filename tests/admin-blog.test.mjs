@@ -61,3 +61,31 @@ test('falls back to the saved snapshot and automatically reads fresh commits aft
   now += 60001;
   assert.deepEqual(await reader(), { status: 'stale', at: '2026-12-07T05:41:00.000Z', rows: [['2026-12-06', 81]] });
 });
+
+test('희연블로그 sums collected blogs by day and lists the ones that need login', async () => {
+  const { heeyeonSnapshotFromJson, createHeeyeonBlogReader } = await import('../lib/admin-blog.mjs');
+  const json = JSON.stringify({ collected_at: '2026-12-10T07:41:35.190Z', blogs: {
+    seminiyeon: { status: 'ok', uv: { '2026-12-09': 3, '2026-12-08': 0 }, visit: { '2026-12-09': 9 } },
+    other: { status: 'ok', uv: { '2026-12-09': 2, '2026-02-30': 5 } },
+    '0228heeyeon': { status: 'login_required' },
+  } });
+  assert.deepEqual(heeyeonSnapshotFromJson(json), {
+    at: '2026-12-10T07:41:35.190Z', rows: [['2026-12-08', 0], ['2026-12-09', 5]],
+    collected: ['seminiyeon', 'other'], missing: ['0228heeyeon'],
+  });
+
+  const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
+  const env = { ADMIN_BLOG_GITHUB_REPO: 'tester/fake-team', ADMIN_BLOG_GITHUB_APP_ID: '1',
+    ADMIN_BLOG_GITHUB_APP_KEY: Buffer.from(privateKey.export({ type: 'pkcs8', format: 'pem' })).toString('base64') };
+  const reader = createHeeyeonBlogReader(env, async (url) => {
+    if (url.endsWith('/installation')) return Response.json({ id: 7 });
+    if (url.endsWith('/7/access_tokens')) return Response.json({ token: 't', expires_at: '2026-12-10T09:00:00Z' });
+    assert.equal(decodeURIComponent(url), 'https://api.github.com/repos/tester/fake-team/contents/신희연/project/admin/blog-insight/stats-latest.json');
+    return new Response(json);
+  }, () => Date.parse('2026-12-10T08:00:00Z'));
+  const result = await reader();
+  assert.equal(result.status, 'live');
+  assert.deepEqual(result.missing, ['0228heeyeon']);
+  assert.equal(createHeeyeonBlogReader({})().constructor.name, 'Promise');
+  assert.deepEqual(await createHeeyeonBlogReader({})(), { status: 'none', at: null, rows: [] });
+});

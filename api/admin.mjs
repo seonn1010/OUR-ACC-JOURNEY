@@ -1,7 +1,8 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
 import { dailyStatistics, statisticsTabs } from '../lib/admin-statistics.mjs';
-import { createBlogReader } from '../lib/admin-blog.mjs';
+import { createBlogReader, createHeeyeonBlogReader } from '../lib/admin-blog.mjs';
 import { funnelRanges, funnelTabs, instagramFunnel } from '../lib/admin-funnel.mjs';
+import { surveyDashboard, surveyRanges, surveyTabs } from '../lib/admin-survey.mjs';
 
 const siteOrigin = 'https://our-acc-journey.vercel.app';
 const oauthCookie = '__Host-oaj-oauth';
@@ -81,7 +82,11 @@ function redirect(location, cookies) {
   return new Response(null, { status: 303, headers: responseHeaders });
 }
 
-function beginLogin(config) {
+// 로그인 뒤 돌아갈 화면. ?view=dashboard(입력·설문 대시보드 단독)만 이어 준다
+const homeFor = (view) => (view === 'dashboard' ? '/admin?view=dashboard' : '/admin');
+const withError = (home, code) => `${home}${home.includes('?') ? '&' : '?'}error=${code}`;
+
+function beginLogin(config, view) {
   const state = randomBytes(32).toString('base64url');
   const verifier = randomBytes(32).toString('base64url');
   const challenge = createHash('sha256').update(verifier).digest('base64url');
@@ -92,7 +97,9 @@ function beginLogin(config) {
     code_challenge_method: 'S256', prompt: 'select_account',
   });
   if (config.allowedEmails.size === 1) url.searchParams.set('login_hint', config.ownerEmail);
-  const flow = seal(oauthCookie, { state, verifier, expires: Date.now() + oauthLifetime * 1000 }, config.key);
+  const flow = seal(oauthCookie, {
+    state, verifier, view: view === 'dashboard' ? 'dashboard' : '', expires: Date.now() + oauthLifetime * 1000,
+  }, config.key);
   return redirect(url.href, [cookie(oauthCookie, flow, oauthLifetime)]);
 }
 
@@ -100,7 +107,8 @@ async function finishLogin(request, query, config, fetchGoogle) {
   const flow = openCookie(request, oauthCookie, config.key);
   const clear = [cookie(oauthCookie, '', 0)];
   const code = query.get('code');
-  if (!flow || flow.state !== query.get('state') || !code) return redirect('/admin?error=signin', clear);
+  const home = homeFor(flow?.view);
+  if (!flow || flow.state !== query.get('state') || !code) return redirect(withError(home, 'signin'), clear);
 
   try {
     const tokenReply = await fetchGoogle('https://oauth2.googleapis.com/token', {
@@ -109,28 +117,28 @@ async function finishLogin(request, query, config, fetchGoogle) {
         code_verifier: flow.verifier, redirect_uri: config.redirectUri, grant_type: 'authorization_code',
       }),
     });
-    if (!tokenReply.ok) return redirect('/admin?error=signin', clear);
+    if (!tokenReply.ok) return redirect(withError(home, 'signin'), clear);
     const { access_token: token, expires_in: lifetime, scope } = await tokenReply.json();
-    if (!token || !Number.isFinite(lifetime) || lifetime <= 0) return redirect('/admin?error=signin', clear);
-    if (scope && !scope.split(' ').includes(sheetsScope)) return redirect('/admin?error=scope', clear);
+    if (!token || !Number.isFinite(lifetime) || lifetime <= 0) return redirect(withError(home, 'signin'), clear);
+    if (scope && !scope.split(' ').includes(sheetsScope)) return redirect(withError(home, 'scope'), clear);
     const profileReply = await fetchGoogle('https://openidconnect.googleapis.com/v1/userinfo', {
       headers: { Authorization: `Bearer ${token}` },
     });
-    if (!profileReply.ok) return redirect('/admin?error=signin', clear);
+    if (!profileReply.ok) return redirect(withError(home, 'signin'), clear);
     const profile = await profileReply.json();
     const email = normalizeEmail(profile.email);
     const googleManagedEmail = email.endsWith('@gmail.com') || Boolean(profile.hd);
     const ownerMatchesSubject = email === config.ownerEmail && config.ownerSubject === profile.sub;
     if (profile.email_verified !== true || !allowsAccount(config, email, profile.sub) ||
-        (!googleManagedEmail && !ownerMatchesSubject)) return redirect('/admin?error=account', clear);
+        (!googleManagedEmail && !ownerMatchesSubject)) return redirect(withError(home, 'account'), clear);
 
     const maxAge = Math.min(3600, lifetime);
     const session = seal(sessionCookie, {
       token, email, subject: profile.sub, expires: Date.now() + maxAge * 1000,
     }, config.key);
-    return redirect('/admin', [...clear, cookie(sessionCookie, session, maxAge)]);
+    return redirect(home, [...clear, cookie(sessionCookie, session, maxAge)]);
   } catch {
-    return redirect('/admin?error=signin', clear);
+    return redirect(withError(home, 'signin'), clear);
   }
 }
 
@@ -156,7 +164,7 @@ async function readSheet(fetchGoogle, token, url) {
 }
 
 async function loadRecords(action, query, config, session, fetchGoogle, clock, readBlog) {
-  const blog = action === 'stats' ? readBlog() : null;
+  const blog = action === 'stats' ? Promise.all([readBlog.daesik(), readBlog.heeyeon()]) : null;
   const base = `https://sheets.googleapis.com/v4/spreadsheets/${config.spreadsheet}`;
   const fields = 'properties(title),sheets(properties(sheetId,title,index,sheetType))';
   const workbook = await readSheet(fetchGoogle, session.token, `${base}?${new URLSearchParams({ fields })}`);
@@ -178,11 +186,20 @@ async function loadRecords(action, query, config, session, fetchGoogle, clock, r
     }
     return tables;
   }
-  if (action === 'stats') return json(dailyStatistics(await readTables(statisticsTabs), clock(), await blog));
+  if (action === 'stats') {
+    const tables = await readTables(statisticsTabs);
+    const [daesik, heeyeon] = await blog;
+    return json(dailyStatistics(tables, clock(), daesik, heeyeon));
+  }
   if (action === 'funnel') {
     const days = Number(query.get('days') ?? 14);
     if (!funnelRanges.includes(days)) return json({ error: 'range' }, 400);
     return json(instagramFunnel(await readTables(funnelTabs), clock(), days));
+  }
+  if (action === 'survey') {
+    const days = Number(query.get('days') ?? 0);
+    if (!surveyRanges.includes(days)) return json({ error: 'range' }, 400);
+    return json(surveyDashboard(await readTables(surveyTabs), clock(), days));
   }
 
   const tab = tabs.find(({ id }) => String(id) === query.get('tab'));
@@ -204,7 +221,7 @@ async function loadRecords(action, query, config, session, fetchGoogle, clock, r
 
 export function createAdminHandler(env, fetchUpstream = fetch, clock = () => new Date()) {
   const config = configuration(env);
-  const readBlog = createBlogReader(env, fetchUpstream);
+  const readBlog = { daesik: createBlogReader(env, fetchUpstream), heeyeon: createHeeyeonBlogReader(env, fetchUpstream) };
   const fetchGoogle = (url, options) => fetchUpstream(url, {
     ...options, redirect: 'error', signal: AbortSignal.timeout(8000),
   });
@@ -220,9 +237,9 @@ export function createAdminHandler(env, fetchUpstream = fetch, clock = () => new
       return json({}, 200, [cookie(sessionCookie, '', 0)]);
     }
     if (request.method !== 'GET') return json({ error: 'method' }, 405);
-    if (action === 'login') return beginLogin(config);
+    if (action === 'login') return beginLogin(config, query.get('view'));
     if (action === 'callback') return finishLogin(request, url.searchParams, config, fetchGoogle);
-    if (!['workbook', 'rows', 'stats', 'funnel'].includes(action)) return json({ error: 'action' }, 404);
+    if (!['workbook', 'rows', 'stats', 'funnel', 'survey'].includes(action)) return json({ error: 'action' }, 404);
 
     const session = openCookie(request, sessionCookie, config.key);
     if (!session || !allowsAccount(config, session.email, session.subject)) {
