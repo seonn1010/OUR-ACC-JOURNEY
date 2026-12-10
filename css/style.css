@@ -217,7 +217,7 @@ button:disabled { cursor: default; }
 .fact + .fact { border-left: 1px solid #DDE2EA; }
 .fact .ico { color: var(--blue); stroke-width: 2; }
 .fact-label { font-size: 11px; font-weight: 500; color: var(--sub2); }
-.fact-val { font-size: 13px; font-weight: 700; color: var(--navy); line-height: 1.35; white-space: pre-line; }
+.fact-val { font-size: 13px; font-weight: 700; color: var(--navy); line-height: 1.35; white-space: pre-line; overflow-wrap: anywhere; }   /* 2026-12-10: 칸보다 긴 한 단어(예: 샤나메의 길 '아시아이야기지도(B3)')만 단어 안에서 줄바꿈 */
 .fact-val .warn { display: block; color: var(--warn); }
 
 .reason { background: var(--mist); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 6px; }
