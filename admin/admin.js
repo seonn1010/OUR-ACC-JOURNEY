@@ -259,6 +259,11 @@ import { clearSurvey, renderSurvey, surveyRangeText } from './admin-survey.js';
     document.querySelector('.survey-header').hidden = true;
   }
 
+  // 웹폰트가 늦게 오면 캔버스 차트 글자를 Pretendard로 다시 그린다
+  document.fonts?.ready.then(() => {
+    if (stats && !busy && mode !== 'records' && mode !== 'survey') drawStats();
+  });
+
   const loginError = new URL(location.href).searchParams.get('error');
   if (['account', 'scope', 'signin'].includes(loginError)) {
     history.replaceState(null, '', home);

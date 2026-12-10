@@ -17,21 +17,25 @@ const route = (...names) => names.map((name) => `${name} (아시아문화박물�
 
 test('survey dashboard counts inputs, satisfaction, reasons and free text', () => {
   const rows = [
-    line({ '결과 본 시각': '2026-12-08 10:00', 동행: '친구와', '관람 시간': '60분', '관심 주제': '체험, 명화·그림', '유료 전시': '괜찮음',
+    line({ '결과 본 시각': '2026-12-08 10:00', '유입 경로': 'blog', 동행: '친구와', '관람 시간': '60분', '관심 주제': '체험, 명화·그림', '유료 전시': '괜찮음',
       '추천 동선': route('모네', '몽골'), '사후 설문': '완료', '설문 낸 시각': '2026-12-08 10:05', '기대 부합(1~5)': 5,
       '좋았던 점': '내 취향에 맞는 전시가 나왔어요\n기타 (직접 입력)', '기타 이유(직접 입력)': '동선이 편했어요', '익명 ID': 'v1' }),
-    line({ '결과 본 시각': '2026-12-09 11:00', 동행: '혼자', '관람 시간': '120분', '관심 주제': '', '유료 전시': '무료만',
+    line({ '결과 본 시각': '2026-12-09 11:00', '유입 경로': 'insta', 동행: '혼자', '관람 시간': '120분', '관심 주제': '', '유료 전시': '무료만',
       '추천 동선': route('몽골'), '사후 설문': '완료', '설문 낸 시각': '2026-12-09 11:03', '기대 부합(1~5)': 2,
       '아쉬웠던 점': '머물 시간에 맞지 않아요', '익명 ID': 'v2' }),
-    line({ '결과 본 시각': '2026-12-09 12:00', 동행: '친구와', '관람 시간': '60분', '관심 주제': '체험', '유료 전시': '괜찮음',
+    line({ '결과 본 시각': '2026-12-09 12:00', '유입 경로': 'pages_field', 동행: '친구와', '관람 시간': '60분', '관심 주제': '체험', '유료 전시': '괜찮음',
       '추천 동선': route('모네'), '사후 설문': '안 함', '다시 고름': '다시 고름', '다시 고른 이유': '기타 (직접 입력)',
       '다시 고른 이유 기타(직접 입력)': '아이랑 갈 곳이 필요해요', '익명 ID': 'v3' }),
-    line({ '결과 본 시각': '2026-12-09 13:00', 동행: '혼자', '사후 설문': '완료', '기대 부합(1~5)': 1, '익명 ID': 'team1' }),
-    line({ '결과 본 시각': '2026-11-01 13:00', 동행: '혼자', '사후 설문': '완료', '기대 부합(1~5)': 4, '익명 ID': 'v9' }),
+    line({ '결과 본 시각': '2026-12-09 13:00', '유입 경로': 'blog', 동행: '혼자', '사후 설문': '완료', '기대 부합(1~5)': 1, '익명 ID': 'team1' }),
+    line({ '결과 본 시각': '2026-11-01 13:00', '유입 경로': 'insta', 동행: '혼자', '사후 설문': '완료', '기대 부합(1~5)': 4, '익명 ID': 'v9' }),
+    line({ '결과 본 시각': '2026-12-09 14:00', '유입 경로': '직접', 동행: '혼자', '사후 설문': '완료', '기대 부합(1~5)': 5, '익명 ID': 'v10' }),
+    line({ '결과 본 시각': '2026-12-09 15:00', '유입 경로': 'community', 동행: '혼자', '익명 ID': 'v11' }),
   ];
   const data = surveyDashboard(new Map([['추천+설문', [headers, ...rows]]]), now, 14);
   assert.deepEqual(data.missing, []);
   assert.deepEqual(data.kpis, { uses: 3, surveys: 2, scored: 2, positive: 1, retries: 1 });
+  assert.deepEqual(data.channels.map(({ id, count }) => [id, count]), [['blog', 1], ['insta', 1], ['field', 1]]);
+  assert.equal(data.excluded, 2);
   const group = (id) => data.inputs.find((item) => item.id === id);
   assert.deepEqual(group('companion').items.map(({ label, count }) => [label, count]), [['친구와', 2], ['혼자', 1]]);
   assert.equal(group('topics').multi, true);
@@ -69,7 +73,7 @@ test('admin API serves the survey dashboard and remembers the dashboard view thr
     if (url.hostname === 'openidconnect.googleapis.com') return Response.json({ email, email_verified: true, sub: 's' });
     if (url.pathname.endsWith('/values:batchGet')) {
       assert.deepEqual(url.searchParams.getAll('ranges'), ["'추천+설문'"]);
-      return Response.json({ valueRanges: [{ values: [headers, line({ '결과 본 시각': '2026-12-09', 동행: '혼자', '익명 ID': 'v1' })] }] });
+      return Response.json({ valueRanges: [{ values: [headers, line({ '결과 본 시각': '2026-12-09', '유입 경로': 'insta', 동행: '혼자', '익명 ID': 'v1' })] }] });
     }
     return Response.json({ properties: { title: 'ACC' }, sheets: [{ properties: { title: '추천+설문', sheetId: 0, index: 0, sheetType: 'GRID' } }] });
   }, () => now);

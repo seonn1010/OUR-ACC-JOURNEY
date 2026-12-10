@@ -10,7 +10,7 @@ const metrics = [
   { key: 'visits', label: '방문' },
   { key: 'actions', label: '행동' },
 ];
-const sourceColor = { blue: '#2563eb', red: '#dc2626' };
+const sourceColor = { blue: '#3b82f6', red: '#f43f5e' };
 const quantity = new Intl.NumberFormat('ko-KR');
 const shortNumber = new Intl.NumberFormat('ko-KR', { notation: 'compact', maximumFractionDigits: 1 });
 const stamp = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'short', timeStyle: 'short' });
@@ -72,7 +72,7 @@ function draw(canvas, model) {
   const context = canvas.getContext('2d');
   context.scale(pixelRatio, pixelRatio);
   const { days, values, limit, step } = model;
-  const font = '12px system-ui, sans-serif';
+  const font = '12px Pretendard, "Malgun Gothic", sans-serif';
   context.font = font;
   const left = Math.max(26, Math.ceil(context.measureText(shortNumber.format(limit)).width) + 12);
   const top = 22;
@@ -113,7 +113,7 @@ function draw(canvas, model) {
           base += part.values[index];
         });
       } else {
-        context.fillStyle = model.filled?.[index] ? '#a9c3f8' : '#2563eb';
+        context.fillStyle = model.filled?.[index] ? '#bfdbfe' : '#3b82f6';
         context.beginPath();
         context.roundRect(x - barWidth / 2, barTop, barWidth, bottom - barTop, [4, 4, 0, 0]);
         context.fill();
@@ -124,14 +124,14 @@ function draw(canvas, model) {
         context.fillText(label, x, barTop - 10);
       }
     } else {
-      context.fillStyle = value === null ? '#c4cddd' : '#2563eb';
+      context.fillStyle = value === null ? '#c4cddd' : '#3b82f6';
       context.fillRect(x - (value === null ? 3 : 1.5), bottom - 3, value === null ? 6 : 3, 2);
     }
     const last = index === days.length - 1;
     const interval = slot < 28 ? 3 : slot < 38 ? 2 : 1;
     if (last || (index % interval === 0 && (interval === 1 || days.length - 1 - index >= interval))) {
-      context.font = last ? '650 12px system-ui, sans-serif' : font;
-      context.fillStyle = last ? '#2563eb' : '#5b6780';
+      context.font = last ? '650 12px Pretendard, "Malgun Gothic", sans-serif' : font;
+      context.fillStyle = last ? '#3b82f6' : '#5b6275';
       context.fillText(shortDate(days[index]), x, bottom + 15);
       context.font = font;
     }
