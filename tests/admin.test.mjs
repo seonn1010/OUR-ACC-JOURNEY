@@ -238,3 +238,35 @@ test('logout clears the secure session cookie only for a same-origin POST', asyn
   assert.equal(logout.status, 200);
   assert.match(logout.headers.get('set-cookie'), /^__Host-oaj-admin=; Path=\/; Max-Age=0; Secure; HttpOnly/);
 });
+
+test('days before a channel has visit records use the action count as visits', async () => {
+  const { dailyStatistics } = await import('../lib/admin-statistics.mjs');
+  const tables = new Map([
+    ['방문', [['방문 시각', '유입 경로', '익명 ID'], ['2026-12-07', 'insta', 'v9'],
+      ['2026-12-08', 'blog', 'v5'], ['2026-12-08', 'blog', 'v6'], ['2026-12-09', 'blog', 'v7']]],
+    ['추천+설문', [['결과 본 시각', '유입 경로', '익명 ID'], ['2026-12-05', 'blog', 'v1'], ['2026-12-06', 'blog', 'v2'],
+      ['2026-12-06', 'blog', 'v3'], ['2026-12-08', 'blog', 'v5'], ['2026-12-09', 'blog', 'team1']]],
+  ]);
+  const { channels } = dailyStatistics(tables, new Date('2026-12-09T03:00:00Z'), { status: 'none', at: null, rows: [] });
+  const blog = channels.find(({ id }) => id === 'blog');
+  assert.equal(blog.visitsFrom, '2026-12-08');
+  assert.deepEqual(blog.actions.slice(-5), [1, 2, 0, 1, 0]);
+  assert.deepEqual(blog.visits.slice(-5), [1, 2, 0, 2, 1]);
+  const field = channels.find(({ id }) => id === 'field');
+  assert.equal(field.visitsFrom, null);
+  assert.ok(field.visits.every((value) => value === null));
+});
+
+test('blog exposure adds the second blog source when it is connected', async () => {
+  const { dailyStatistics } = await import('../lib/admin-statistics.mjs');
+  const now = new Date('2026-12-09T03:00:00Z');
+  const naver = { status: 'live', at: null, rows: [['2026-12-08', 10], ['2026-12-09', 5]] };
+  const pending = dailyStatistics(new Map(), now, naver).channels.find(({ id }) => id === 'blog');
+  assert.deepEqual(pending.impressionSources.map(({ id, status, color }) => [id, status, color]),
+    [['naver', 'live', 'blue'], ['blog2', 'pending', 'red']]);
+  assert.deepEqual(pending.impressions.slice(-3), [null, 10, 5]);
+  const both = dailyStatistics(new Map(), now, naver, { status: 'live', at: null, rows: [['2026-12-07', 4], ['2026-12-09', 3]] })
+    .channels.find(({ id }) => id === 'blog');
+  assert.deepEqual(both.impressionSources[1].values.slice(-3), [4, null, 3]);
+  assert.deepEqual(both.impressions.slice(-3), [4, 10, 8]);
+});

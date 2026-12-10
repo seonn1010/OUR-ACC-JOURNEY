@@ -10,6 +10,7 @@ const metrics = [
   { key: 'visits', label: '방문' },
   { key: 'actions', label: '행동' },
 ];
+const sourceColor = { blue: '#2563eb', red: '#dc2626' };
 const quantity = new Intl.NumberFormat('ko-KR');
 const shortNumber = new Intl.NumberFormat('ko-KR', { notation: 'compact', maximumFractionDigits: 1 });
 const stamp = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'short', timeStyle: 'short' });
@@ -99,10 +100,24 @@ function draw(canvas, model) {
     const x = left + (index + 0.5) * slot;
     if (value > 0) {
       const barTop = Math.min(y(value), bottom - 2);
-      context.fillStyle = '#2563eb';
-      context.beginPath();
-      context.roundRect(x - barWidth / 2, barTop, barWidth, bottom - barTop, [4, 4, 0, 0]);
-      context.fill();
+      if (model.stack) {
+        // 출처별로 아래에서부터 쌓는다 (맨 위 칸만 둥글게)
+        const parts = model.stack.filter((part) => part.values[index] > 0);
+        let base = 0;
+        parts.forEach((part, at) => {
+          const top = y(base + part.values[index]);
+          context.fillStyle = part.color;
+          context.beginPath();
+          context.roundRect(x - barWidth / 2, top, barWidth, y(base) - top, at === parts.length - 1 ? [4, 4, 0, 0] : 0);
+          context.fill();
+          base += part.values[index];
+        });
+      } else {
+        context.fillStyle = model.filled?.[index] ? '#a9c3f8' : '#2563eb';
+        context.beginPath();
+        context.roundRect(x - barWidth / 2, barTop, barWidth, bottom - barTop, [4, 4, 0, 0]);
+        context.fill();
+      }
       const label = shortNumber.format(value);
       if (context.measureText(label).width + 4 < slot) {
         context.fillStyle = '#17203a';
@@ -130,6 +145,33 @@ export function clearCharts(container) {
 
 export function rangeLabel({ days, updatedAt }) {
   return `최근 ${days.length}일 · ${shortDate(days[0])}–${shortDate(days.at(-1))} · ${stamp.format(new Date(updatedAt))} 집계`;
+}
+
+// 방문 기록이 시작되기 전 날짜는 서버가 방문 = 행동으로 채워 보낸다 (visitsFrom 전)
+function filledVisit(channel, day, index) {
+  return channel.visits[index] != null && (!channel.visitsFrom || day < channel.visitsFrom);
+}
+
+function filledNote(data, channel) {
+  if (!data.days.some((day, index) => filledVisit(channel, day, index))) return '';
+  return channel.visitsFrom
+    ? `${channel.label} 방문은 ${shortDate(channel.visitsFrom)}부터 기록돼, 그 전 날짜(*)의 방문은 행동 수와 같게 채웠습니다.`
+    : `${channel.label} 방문 기록이 아직 없어 방문은 행동 수와 같게 채웠습니다(*).`;
+}
+
+// 블로그 노출 출처 범례: 색 + 이름 + 합계 (연결 전이면 그렇게 적는다)
+function sourceLegend(sources) {
+  const list = h('ul', 'source-legend');
+  for (const source of sources) {
+    const item = h('li');
+    const swatch = h('span', `swatch ${source.color}`);
+    swatch.setAttribute('aria-hidden', 'true');
+    const sum = total(source.values);
+    item.append(swatch, h('span', null, source.label),
+      h('b', null, source.status === 'pending' ? '자료 연결 전' : sum == null ? '자료 없음' : num(sum)));
+    list.append(item);
+  }
+  return list;
 }
 
 function channelOf(data, id) {
@@ -195,6 +237,8 @@ export function renderSummary(data, container, onSelect) {
   }
 
   const note = h('p', 'card-note', '노출은 채널마다 세는 방식이 달라(블로그 순방문자 수, 인스타·현장조사는 직접 입력한 수) 채널끼리 직접 비교하지 않습니다. 방문은 페이지 접속, 행동은 추천 결과 확인 건수입니다. 커뮤니티는 이 화면에서 뺐습니다.');
+  const filledLines = channelTabs.map(({ id }) => filledNote(data, channelOf(data, id))).filter(Boolean);
+  if (filledLines.length) note.textContent += ` ${filledLines.join(' ').replace(/\(\*\)/g, '')}`;
   container.append(tableCard, funnels, note);
 }
 
@@ -220,7 +264,7 @@ function funnelRows(values) {
 }
 
 // ---------- 채널 상세 ----------
-function kpiCards(channel, sums) {
+function kpiCards(data, channel, sums) {
   const grid = h('div', 'kpi-grid');
   metrics.forEach(({ key, label }, index) => {
     const card = h('section', 'card kpi');
@@ -239,6 +283,10 @@ function kpiCards(channel, sums) {
       sub.append('최근 7일 vs 이전 7일 ', h('b', change > 0 ? 'up' : change < 0 ? 'down' : null, `${sign} ${Math.abs(change * 100).toFixed(1)}%`));
     }
     card.append(sub);
+    if (key === 'impressions' && channel.impressionSources) card.append(sourceLegend(channel.impressionSources));
+    if (key === 'visits' && data.days.some((day, at) => filledVisit(channel, day, at))) {
+      card.append(h('p', 'kpi-sub filled', channel.visitsFrom ? `${shortDate(channel.visitsFrom)} 전은 행동 수로 채운 값 포함` : '행동 수로 채운 값'));
+    }
     if (index > 0) {
       const base = metrics[index - 1];
       card.append(h('p', 'kpi-sub', `${base.label} 대비 전환율 ${pct(sums[key], sums[base.key])}`));
@@ -268,13 +316,17 @@ function trendCard(data, channel, sums, selected, onMetric) {
   const values = channel[selected];
   if (sums[selected] == null) {
     card.append(h('p', 'empty-banner', `집계된 ${metric.label} 데이터가 없습니다`));
+    if (selected === 'impressions' && channel.impressionSources) card.append(sourceLegend(channel.impressionSources));
     return card;
   }
   const chart = h('canvas');
   chart.setAttribute('role', 'img');
   chart.setAttribute('aria-label', `${channel.label} 일별 ${metric.label}. ` + data.days
     .map((day, index) => `${shortDate(day)} ${values[index] === null ? '자료 없음' : quantity.format(values[index])}`).join(', '));
-  const model = { days: data.days, values, ...scale(Math.max(0, ...values.filter((value) => value !== null))) };
+  const filled = selected === 'visits' ? data.days.map((day, index) => filledVisit(channel, day, index)) : null;
+  const sources = selected === 'impressions' ? channel.impressionSources : null;
+  const stack = sources?.map(({ values: part, color }) => ({ values: part, color: sourceColor[color] }));
+  const model = { days: data.days, values, filled, stack, ...scale(Math.max(0, ...values.filter((value) => value !== null))) };
   chartModels.set(chart, model);
   const plot = h('div', 'chart-plot');
   const detail = h('p', 'chart-detail');
@@ -282,7 +334,7 @@ function trendCard(data, channel, sums, selected, onMetric) {
   const describe = (event) => {
     const index = Math.floor((event.offsetX - model.left) / model.slot);
     if (!Number.isFinite(index) || index < 0 || index >= data.days.length) { detail.hidden = true; return; }
-    detail.textContent = `${shortDate(data.days[index])} · ${values[index] === null ? '자료 없음' : quantity.format(values[index])}`;
+    detail.textContent = `${shortDate(data.days[index])} · ${values[index] === null ? '자료 없음' : quantity.format(values[index])}${filled?.[index] ? ' (행동 수로 채움)' : ''}`;
     detail.hidden = false;
   };
   chart.addEventListener('pointermove', describe);
@@ -290,6 +342,8 @@ function trendCard(data, channel, sums, selected, onMetric) {
   chart.addEventListener('pointerleave', () => { detail.hidden = true; });
   plot.append(chart, detail);
   card.append(plot);
+  if (filled?.some(Boolean)) card.append(h('p', 'chart-legend', '연한 막대: 방문 기록 시작 전이라 행동 수와 같게 채운 날'));
+  if (sources) card.append(sourceLegend(sources));
   observer.observe(chart);
   return card;
 }
@@ -332,7 +386,9 @@ function recentCard(data, channel, sums) {
     const actions = channel.actions[index];
     const tr = h('tr', index === days.length - 1 ? 'today' : null);
     tr.append(h('td', null, index === days.length - 1 ? `${shortDate(days[index])} (오늘)` : shortDate(days[index])),
-      h('td', 'num', num(channel.impressions[index])), h('td', 'num', num(visits)), h('td', 'num', num(actions)),
+      h('td', 'num', num(channel.impressions[index])),
+      h('td', filledVisit(channel, days[index], index) ? 'num filled' : 'num', filledVisit(channel, days[index], index) ? `${num(visits)}*` : num(visits)),
+      h('td', 'num', num(actions)),
       h('td', 'num', pct(actions, visits)));
     tbody.append(tr);
   }
@@ -364,6 +420,6 @@ export function renderChannel(data, id, container, selected, onMetric) {
   funnelHead.append(h('h3', null, '퍼널 전환 분석'), h('p', null, '노출 → 방문 → 행동, 최근 14일 합계'));
   funnelCard.append(funnelHead, funnelRows(sums));
   bottom.append(funnelCard, recentCard(data, channel, sums));
-  container.append(kpiCards(channel, sums), trendCard(data, channel, sums, selected, onMetric), bottom,
-    h('p', 'card-note', `${channelNote(data, id)} 방문은 페이지 접속, 행동은 추천 결과 확인 건수입니다. 오늘 수치는 집계 중이며, —는 자료 없음입니다.`));
+  container.append(kpiCards(data, channel, sums), trendCard(data, channel, sums, selected, onMetric), bottom,
+    h('p', 'card-note', `${channelNote(data, id)} ${filledNote(data, channel)} 방문은 페이지 접속, 행동은 추천 결과 확인 건수입니다. 오늘 수치는 집계 중이며, —는 자료 없음입니다.`));
 }
