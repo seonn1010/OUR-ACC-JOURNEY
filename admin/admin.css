@@ -8,7 +8,7 @@
   font-variant-numeric: tabular-nums;
   --display: "GmarketSans", "Pretendard", "Malgun Gothic", sans-serif;
   color: #1e222d;
-  background: #fdf4f0;
+  background: #eef5ff;
   --muted: #5b6275;
   --line: #e7e3ec;
   --accent: #3b82f6;
@@ -30,8 +30,8 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
-/* 레퍼런스 톤: 좌상단 웜 옐로우 → 연핑크 → 우하단 연하늘 파스텔 배경 */
-body { margin: 0; min-height: 100vh; background: linear-gradient(135deg, #fff8e7 0%, #fce7f3 48%, #e0f2fe 100%) fixed; }
+/* 배경: 좌상단 아주 연한 하늘 → 연파랑 → 우하단 연한 인디고 (파란 계열 그라데이션) */
+body { margin: 0; min-height: 100vh; background: linear-gradient(135deg, #f0f9ff 0%, #dbeafe 50%, #e0e7ff 100%) fixed; }
 a { color: var(--accent); text-underline-offset: 0.22em; }
 :focus-visible { outline: 3px solid var(--sky-strong); outline-offset: 3px; }
 .frame { width: min(1320px, calc(100% - 64px)); margin-inline: auto; }
