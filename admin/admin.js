@@ -1,4 +1,4 @@
-import { clearStatistics, renderStatistics } from './admin-charts.js';
+import { channelTabs, clearCharts, rangeLabel, renderChannel, renderSummary } from './admin-charts.js';
 import { clearFunnel, renderFunnel } from './admin-funnel.js';
 
 (() => {
@@ -21,9 +21,30 @@ import { clearFunnel, renderFunnel } from './admin-funnel.js';
   });
   const number = new Intl.NumberFormat('ko-KR');
   const tabs = $('tabs');
-  let mode = 'stats';
+  // 화면: summary(전체 요약) · blog · insta · field(채널 상세) · records(시트 기록)
+  const views = ['summary', ...channelTabs.map(({ id }) => id), 'records'];
+  const channelIds = new Set(channelTabs.map(({ id }) => id));
+  let mode = 'summary';
   let page = 1;
   let busy = false;
+  let stats = null;
+  let funnel = null;
+  const chartMetric = { blog: 'visits', insta: 'visits', field: 'visits' };
+
+  function controls(disabled) {
+    $('refresh').disabled = disabled;
+    for (const view of views) $(`view-${view}`).disabled = disabled;
+    tabs.disabled = disabled;
+    $('funnel-days').disabled = disabled;
+  }
+
+  function clearViews() {
+    clearCharts($('overview-body'));
+    clearCharts($('channel-body'));
+    clearFunnel($('funnel-body'));
+    stats = null;
+    funnel = null;
+  }
 
   function showNotice(code) {
     const [title, detail] = messages[code] || messages.sheet_unavailable;
@@ -38,8 +59,7 @@ import { clearFunnel, renderFunnel } from './admin-funnel.js';
     $('logout').hidden = signedOut || ['setup', 'origin'].includes(code);
     $('columns').replaceChildren();
     $('records').replaceChildren();
-    clearStatistics($('charts'));
-    clearFunnel($('funnel-body'));
+    clearViews();
   }
 
   async function api(action, query = {}, method = 'GET') {
@@ -70,14 +90,19 @@ import { clearFunnel, renderFunnel } from './admin-funnel.js';
     $('logout').hidden = false;
   }
 
-  const views = { stats: ['view-stats', 'statistics', 'statistics-error'], funnel: ['view-funnel', 'instagram', 'funnel-error'],
-    records: ['view-records', 'dashboard', 'records-error'] };
-
   function showView() {
-    for (const [name, [button, panel]] of Object.entries(views)) {
-      $(panel).hidden = mode !== name;
-      $(button).setAttribute('aria-pressed', String(mode === name));
-    }
+    for (const view of views) $(`view-${view}`).setAttribute('aria-pressed', String(mode === view));
+    $('overview').hidden = mode !== 'summary';
+    $('channel').hidden = !channelIds.has(mode);
+    $('dashboard').hidden = mode !== 'records';
+    $('insta-funnel').hidden = mode !== 'insta';
+    if (channelIds.has(mode)) $('channel-title').textContent = channelTabs.find(({ id }) => id === mode).label;
+  }
+
+  function panelFor(view) {
+    if (view === 'summary') return ['overview', 'overview-error'];
+    if (view === 'records') return ['dashboard', 'records-error'];
+    return ['channel', 'channel-error'];
   }
 
   function row(values, width, tag) {
@@ -103,26 +128,52 @@ import { clearFunnel, renderFunnel } from './admin-funnel.js';
     $('pagination').hidden = pages <= 1;
   }
 
-  async function refresh(reloadWorkbook = false) {
+  function drawStats() {
+    $('stats-range').textContent = rangeLabel(stats);
+    if (mode === 'summary') renderSummary(stats, $('overview-body'), (id) => changeView(id));
+    else renderChannel(stats, mode, $('channel-body'), chartMetric[mode], (metric) => {
+      chartMetric[mode] = metric;
+      drawStats();
+    });
+  }
+
+  async function loadFunnel() {
+    $('funnel-error').hidden = true;
+    $('insta-funnel').setAttribute('aria-busy', 'true');
+    try {
+      funnel = await api('funnel', { days: $('funnel-days').value });
+      renderFunnel(funnel, $('funnel-body'), $('funnel-range'));
+    } catch (error) {
+      if (['session', 'sheet_access', 'sheet_missing', 'setup'].includes(error.message)) throw error;
+      $('funnel-error').textContent = (messages[error.message] || messages.sheet_unavailable)[1];
+      $('funnel-error').hidden = false;
+    } finally {
+      $('insta-funnel').removeAttribute('aria-busy');
+    }
+  }
+
+  // reload: 시트를 다시 읽는다 (새로고침). 아니면 이미 받은 통계로 화면만 바꾼다
+  async function refresh({ reloadWorkbook = false, reload = false } = {}) {
     if (busy) return;
     busy = true;
-    const [, panelId, errorId] = views[mode];
+    const [panelId, errorId] = panelFor(mode);
     const panel = $(panelId);
     const errorText = $(errorId);
-    $('refresh').disabled = true;
-    for (const [button] of Object.values(views)) $(button).disabled = true;
-    tabs.disabled = true;
-    $('funnel-days').disabled = true;
+    controls(true);
     errorText.hidden = true;
     panel.setAttribute('aria-busy', 'true');
     try {
       if (reloadWorkbook) await openWorkbook();
-      if (mode === 'stats') renderStatistics(await api('stats'), $('charts'), $('stats-range'), $('blog-source'));
-      else if (mode === 'funnel') renderFunnel(await api('funnel', { days: $('funnel-days').value }), $('funnel-body'), $('funnel-range'));
-      else if (!tabs.options.length) {
-        render({ headers: [], rows: [], total: 0, page: 1, pages: 1 });
-        $('summary').textContent = '표시할 시트가 없습니다.';
-      } else render(await api('rows', { tab: tabs.value, page }));
+      if (mode === 'records') {
+        if (!tabs.options.length) {
+          render({ headers: [], rows: [], total: 0, page: 1, pages: 1 });
+          $('summary').textContent = '표시할 시트가 없습니다.';
+        } else render(await api('rows', { tab: tabs.value, page }));
+      } else {
+        if (!stats || reload) stats = await api('stats');
+        drawStats();
+        if (mode === 'insta' && (!funnel || reload)) await loadFunnel();
+      }
     } catch (error) {
       if ($('workspace').hidden || ['session', 'sheet_access', 'sheet_missing', 'setup'].includes(error.message)) {
         showNotice(error.message);
@@ -132,10 +183,7 @@ import { clearFunnel, renderFunnel } from './admin-funnel.js';
       }
     } finally {
       busy = false;
-      $('refresh').disabled = false;
-      for (const [button] of Object.values(views)) $(button).disabled = false;
-      tabs.disabled = false;
-      $('funnel-days').disabled = false;
+      controls(false);
       panel.removeAttribute('aria-busy');
     }
   }
@@ -151,15 +199,19 @@ import { clearFunnel, renderFunnel } from './admin-funnel.js';
     if (busy || mode === view) return;
     mode = view;
     showView();
+    window.scrollTo({ top: 0 });
     refresh();
   }
 
-  $('refresh').addEventListener('click', () => refresh(true));
-  $('retry').addEventListener('click', () => refresh(true));
-  $('view-stats').addEventListener('click', () => changeView('stats'));
-  $('view-records').addEventListener('click', () => changeView('records'));
-  $('view-funnel').addEventListener('click', () => changeView('funnel'));
-  $('funnel-days').addEventListener('change', () => refresh());
+  $('refresh').addEventListener('click', () => refresh({ reloadWorkbook: true, reload: true }));
+  $('retry').addEventListener('click', () => refresh({ reloadWorkbook: true, reload: true }));
+  for (const view of views) $(`view-${view}`).addEventListener('click', () => changeView(view));
+  $('funnel-days').addEventListener('change', async () => {
+    if (busy) return;
+    busy = true;
+    controls(true);
+    try { await loadFunnel(); } catch (error) { showNotice(error.message); } finally { busy = false; controls(false); }
+  });
   tabs.addEventListener('change', () => {
     $('columns').replaceChildren();
     $('records').replaceChildren();
@@ -183,5 +235,5 @@ import { clearFunnel, renderFunnel } from './admin-funnel.js';
   if (['account', 'scope', 'signin'].includes(loginError)) {
     history.replaceState(null, '', '/admin');
     showNotice(loginError);
-  } else refresh(true);
+  } else refresh({ reloadWorkbook: true, reload: true });
 })();

@@ -1,3 +1,10 @@
+// 전체 요약 · 채널 상세 화면. 데이터는 /api/admin?action=stats 응답(최근 14일, 채널별 노출·방문·행동) 그대로.
+// CSP가 style 속성을 막으므로 막대 길이는 element.style로 정한다.
+export const channelTabs = [
+  { id: 'blog', label: '블로그' },
+  { id: 'insta', label: '인스타' },
+  { id: 'field', label: '현장조사' },
+];
 const metrics = [
   { key: 'impressions', label: '노출' },
   { key: 'visits', label: '방문' },
@@ -11,9 +18,39 @@ const observer = new ResizeObserver((entries) => {
   for (const { target } of entries) draw(target, chartModels.get(target));
 });
 
+function h(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text != null) node.textContent = text;
+  return node;
+}
+
+const num = (value) => (value == null ? '—' : quantity.format(value));
+const pct = (part, base) => (part == null || !base ? '—' : `${(part / base * 100).toFixed(1)}%`);
+const total = (values) => {
+  const data = values.filter((value) => value !== null);
+  return data.length ? data.reduce((sum, value) => sum + value, 0) : null;
+};
+
 function shortDate(value) {
   const [, month, day] = value.split('-');
   return `${Number(month)}/${Number(day)}`;
+}
+
+function bar(ratio, className = 'progress') {
+  const track = h('div', className);
+  const fill = h('span');
+  fill.style.width = `${Math.max(0, Math.min(1, ratio || 0)) * 100}%`;
+  track.append(fill);
+  return track;
+}
+
+// 최근 7일 합계와 그 전 7일 합계 비교 (오늘은 집계 중이라 최근 7일에 포함)
+function weekChange(values) {
+  const recent = total(values.slice(-7));
+  const before = total(values.slice(-14, -7));
+  if (recent == null || before == null || !before) return null;
+  return (recent - before) / before;
 }
 
 function scale(max) {
@@ -33,28 +70,28 @@ function draw(canvas, model) {
   canvas.height = Math.round(height * pixelRatio);
   const context = canvas.getContext('2d');
   context.scale(pixelRatio, pixelRatio);
-  const { days, values, color, limit, step } = model;
-  const font = '11px system-ui, sans-serif';
+  const { days, values, limit, step } = model;
+  const font = '12px system-ui, sans-serif';
   context.font = font;
-  const left = Math.max(22, Math.ceil(context.measureText(shortNumber.format(limit)).width) + 9);
-  const top = 15;
-  const bottom = height - 28;
+  const left = Math.max(26, Math.ceil(context.measureText(shortNumber.format(limit)).width) + 12);
+  const top = 22;
+  const bottom = height - 30;
   const slot = (width - left - 4) / days.length;
   Object.assign(model, { left, slot });
-  const barWidth = Math.min(27, Math.max(4, slot * 0.62));
+  const barWidth = Math.min(36, Math.max(6, slot * 0.58));
   const y = (value) => bottom - value / limit * (bottom - top);
 
   context.textBaseline = 'middle';
   context.textAlign = 'right';
   for (let value = 0; value <= limit; value += step) {
-    const line = y(value);
-    context.strokeStyle = value === 0 ? '#c5d1e4' : '#e7edf6';
+    const line = Math.round(y(value)) + 0.5;
+    context.strokeStyle = value === 0 ? '#c9d3e3' : '#edf1f7';
     context.beginPath();
     context.moveTo(left, line);
     context.lineTo(width - 4, line);
     context.stroke();
-    context.fillStyle = '#526079';
-    context.fillText(shortNumber.format(value), left - 6, line);
+    context.fillStyle = '#5b6780';
+    context.fillText(shortNumber.format(value), left - 8, line);
   }
 
   context.textAlign = 'center';
@@ -62,105 +99,271 @@ function draw(canvas, model) {
     const x = left + (index + 0.5) * slot;
     if (value > 0) {
       const barTop = Math.min(y(value), bottom - 2);
-      context.fillStyle = color;
+      context.fillStyle = '#2563eb';
       context.beginPath();
-      context.roundRect(x - barWidth / 2, barTop, barWidth, bottom - barTop, [3, 3, 0, 0]);
+      context.roundRect(x - barWidth / 2, barTop, barWidth, bottom - barTop, [4, 4, 0, 0]);
       context.fill();
       const label = shortNumber.format(value);
-      if (context.measureText(label).width + 3 < slot || values[index - 1] == null) {
+      if (context.measureText(label).width + 4 < slot) {
         context.fillStyle = '#17203a';
-        context.fillText(label, x, barTop - 8);
+        context.fillText(label, x, barTop - 10);
       }
     } else {
-      context.fillStyle = value === null ? '#c4cddd' : color;
+      context.fillStyle = value === null ? '#c4cddd' : '#2563eb';
       context.fillRect(x - (value === null ? 3 : 1.5), bottom - 3, value === null ? 6 : 3, 2);
     }
     const last = index === days.length - 1;
-    const interval = slot < 25 ? 3 : slot < 34 ? 2 : 1;
+    const interval = slot < 28 ? 3 : slot < 38 ? 2 : 1;
     if (last || (index % interval === 0 && (interval === 1 || days.length - 1 - index >= interval))) {
-      context.font = last ? '650 11px system-ui, sans-serif' : font;
-      context.fillStyle = last ? '#2248c7' : '#526079';
-      context.fillText(shortDate(days[index]), x, bottom + 12);
+      context.font = last ? '650 12px system-ui, sans-serif' : font;
+      context.fillStyle = last ? '#2563eb' : '#5b6780';
+      context.fillText(shortDate(days[index]), x, bottom + 15);
       context.font = font;
     }
   });
 }
 
-function makeChart(metric, channel, days, bounds) {
-  const figure = document.createElement('figure');
-  figure.className = 'metric';
-  const caption = document.createElement('figcaption');
-  const name = document.createElement('strong');
-  name.textContent = metric.label;
-  caption.append(name);
-  figure.append(caption);
-
-  const values = channel[metric.key];
-  const data = values.filter((value) => value !== null);
-  if (!data.length) {
-    const empty = document.createElement('p');
-    empty.className = 'chart-empty';
-    empty.textContent = `${metric.label} 자료 없음`;
-    figure.append(empty);
-    return figure;
-  }
-
-  const total = document.createElement('span');
-  total.textContent = `합계 ${quantity.format(data.reduce((sum, value) => sum + value, 0))}`;
-  caption.append(total);
-  const chart = document.createElement('canvas');
-  chart.setAttribute('role', 'img');
-  chart.setAttribute('aria-label', `${channel.label} 일별 ${metric.label}. ` + days
-    .map((day, index) => `${shortDate(day)} ${values[index] === null ? '자료 없음' : quantity.format(values[index])}`).join(', '));
-  const model = { days, values, color: channel.id === 'blog' ? '#3f72d9' : '#547ec7', ...bounds };
-  chartModels.set(chart, model);
-  const plot = document.createElement('div');
-  plot.className = 'chart-plot';
-  const detail = document.createElement('p');
-  detail.className = 'chart-detail';
-  detail.hidden = true;
-  function describePoint(event) {
-    const index = Math.floor((event.offsetX - model.left) / model.slot);
-    if (!Number.isFinite(index) || index < 0 || index >= days.length) {
-      detail.hidden = true;
-      return;
-    }
-    detail.textContent = `${shortDate(days[index])} · ${values[index] === null ? '자료 없음' : quantity.format(values[index])}`;
-    detail.hidden = false;
-  }
-  chart.addEventListener('pointermove', describePoint);
-  chart.addEventListener('pointerdown', describePoint);
-  chart.addEventListener('pointerleave', () => { detail.hidden = true; });
-  plot.append(chart, detail);
-  figure.append(plot);
-  observer.observe(chart);
-  return figure;
-}
-
-export function clearStatistics(container) {
+export function clearCharts(container) {
   for (const chart of container.querySelectorAll('canvas')) observer.unobserve(chart);
   container.replaceChildren();
 }
 
-export function renderStatistics({ days, updatedAt, channels, blogSource = {} }, container, range, source) {
-  clearStatistics(container);
-  range.textContent = `최근 ${days.length}일 · ${shortDate(days[0])}–${shortDate(days.at(-1))} · ${stamp.format(new Date(updatedAt))} 집계`;
-  const sourceLabel = {
-    live: '팀 저장소 연동', snapshot: '팀 저장소에서 반영한 수치',
-    stale: '팀 저장소 마지막 확인값 · 갱신 지연', unavailable: '팀 저장소 갱신 지연',
-  }[blogSource.status];
-  source.hidden = !sourceLabel;
-  if (sourceLabel) {
-    const collectedAt = blogSource.at ? ` · ${stamp.format(new Date(blogSource.at))} 집계` : '';
-    source.textContent = `블로그 노출은 네이버 블로그 순방문자 수입니다. ${sourceLabel}${collectedAt}`;
+export function rangeLabel({ days, updatedAt }) {
+  return `최근 ${days.length}일 · ${shortDate(days[0])}–${shortDate(days.at(-1))} · ${stamp.format(new Date(updatedAt))} 집계`;
+}
+
+function channelOf(data, id) {
+  return data.channels.find((channel) => channel.id === id);
+}
+
+function totals(channel) {
+  return Object.fromEntries(metrics.map(({ key }) => [key, total(channel[key])]));
+}
+
+// ---------- 전체 요약 ----------
+export function renderSummary(data, container, onSelect) {
+  clearCharts(container);
+  const rows = channelTabs.map(({ id }) => {
+    const channel = channelOf(data, id);
+    return { id, label: channel.label, ...totals(channel) };
+  });
+
+  const tableCard = h('section', 'card');
+  const head = h('div', 'card-head');
+  head.append(h('h3', null, '채널별 최근 14일 합계'), h('p', null, '행을 누르면 채널 상세로 이동합니다'));
+  const scroll = h('div', 'table-scroll summary-scroll');
+  const table = h('table', 'summary-table');
+  const thead = h('thead');
+  const headRow = h('tr');
+  for (const label of ['채널', '총 노출', '총 방문', '총 행동', '방문 → 행동 전환율']) {
+    const th = h('th', label === '채널' ? null : 'num', label);
+    th.scope = 'col';
+    headRow.append(th);
   }
-  const scales = metrics.map(({ key }) => scale(Math.max(0, ...channels.flatMap((channel) => channel[key]).filter((value) => value !== null))));
-  for (const channel of channels) {
-    const section = document.createElement('section');
-    section.className = 'chart-channel';
-    const title = document.createElement('h3');
-    title.textContent = channel.label;
-    section.append(title, ...metrics.map((metric, index) => makeChart(metric, channel, days, scales[index])));
-    container.append(section);
+  thead.append(headRow);
+  const tbody = h('tbody');
+  for (const row of rows) {
+    const tr = h('tr', 'clickable');
+    const name = h('th');
+    name.scope = 'row';
+    const go = h('button', 'row-link', `${row.label} →`);
+    go.type = 'button';
+    go.addEventListener('click', (event) => { event.stopPropagation(); onSelect(row.id); });
+    name.append(go);
+    tr.append(name, h('td', 'num', num(row.impressions)), h('td', 'num', num(row.visits)), h('td', 'num', num(row.actions)));
+    const rate = h('td', 'num');
+    rate.append(h('b', null, pct(row.actions, row.visits)));
+    tr.append(rate);
+    tr.addEventListener('click', () => onSelect(row.id));
+    tbody.append(tr);
   }
+  table.append(thead, tbody);
+  scroll.append(table);
+  tableCard.append(head, scroll);
+
+  const funnels = h('div', 'summary-funnels');
+  for (const row of rows) {
+    const card = h('section', 'card funnel-mini');
+    const title = h('div', 'card-head');
+    title.append(h('h3', null, row.label));
+    const link = h('button', 'text-button', '상세 보기 →');
+    link.type = 'button';
+    link.addEventListener('click', () => onSelect(row.id));
+    title.append(link);
+    card.append(title, funnelRows(row));
+    funnels.append(card);
+  }
+
+  const note = h('p', 'card-note', '노출은 채널마다 세는 방식이 달라(블로그 순방문자 수, 인스타·현장조사는 직접 입력한 수) 채널끼리 직접 비교하지 않습니다. 방문은 페이지 접속, 행동은 추천 결과 확인 건수입니다. 커뮤니티는 이 화면에서 뺐습니다.');
+  container.append(tableCard, funnels, note);
+}
+
+// 노출 → 방문 → 행동 (단계별 수치 + 이전 단계 대비 전환율)
+function funnelRows(values) {
+  const list = h('ol', 'stage-list');
+  const first = metrics.map(({ key }) => values[key]).find((value) => value != null) || 0;
+  let previous = null;
+  for (const { key, label } of metrics) {
+    const value = values[key];
+    const item = h('li', value == null ? 'empty' : null);
+    const top = h('div', 'stage-top');
+    top.append(h('span', null, label), h('strong', null, value == null ? '자료 없음' : num(value)));
+    const rate = h('p', 'stage-rate');
+    if (value == null) rate.textContent = '집계된 자료가 없습니다';
+    else if (previous == null) rate.textContent = '기준';
+    else rate.append(`${previous.label} 대비 `, h('b', null, pct(value, previous.value)));
+    item.append(top, bar(value == null || !first ? 0 : value / first), rate);
+    list.append(item);
+    if (value != null) previous = { label, value };
+  }
+  return list;
+}
+
+// ---------- 채널 상세 ----------
+function kpiCards(channel, sums) {
+  const grid = h('div', 'kpi-grid');
+  metrics.forEach(({ key, label }, index) => {
+    const card = h('section', 'card kpi');
+    card.append(h('h3', null, label));
+    const value = h('p', 'kpi-value');
+    if (sums[key] == null) {
+      value.classList.add('none');
+      value.textContent = '자료 없음';
+    } else value.append(document.createTextNode(num(sums[key])), h('small', null, '건'));
+    card.append(value);
+    const change = weekChange(channel[key]);
+    const sub = h('p', 'kpi-sub');
+    if (change == null) sub.textContent = '최근 7일 vs 이전 7일 —';
+    else {
+      const sign = change > 0 ? '▲' : change < 0 ? '▼' : '';
+      sub.append('최근 7일 vs 이전 7일 ', h('b', change > 0 ? 'up' : change < 0 ? 'down' : null, `${sign} ${Math.abs(change * 100).toFixed(1)}%`));
+    }
+    card.append(sub);
+    if (index > 0) {
+      const base = metrics[index - 1];
+      card.append(h('p', 'kpi-sub', `${base.label} 대비 전환율 ${pct(sums[key], sums[base.key])}`));
+    }
+    grid.append(card);
+  });
+  return grid;
+}
+
+function trendCard(data, channel, sums, selected, onMetric) {
+  const card = h('section', 'card trend');
+  const head = h('div', 'trend-head');
+  const toggle = h('div', 'segmented');
+  toggle.setAttribute('role', 'group');
+  toggle.setAttribute('aria-label', '차트 지표');
+  for (const { key, label } of metrics) {
+    const button = h('button', null, `${label} (합계)`);
+    button.type = 'button';
+    button.setAttribute('aria-pressed', String(key === selected));
+    button.addEventListener('click', () => onMetric(key));
+    toggle.append(button);
+  }
+  const metric = metrics.find(({ key }) => key === selected);
+  head.append(toggle, h('p', 'trend-total', sums[selected] == null ? '' : `${metric.label} 합계 ${num(sums[selected])}`));
+  card.append(head);
+
+  const values = channel[selected];
+  if (sums[selected] == null) {
+    card.append(h('p', 'empty-banner', `집계된 ${metric.label} 데이터가 없습니다`));
+    return card;
+  }
+  const chart = h('canvas');
+  chart.setAttribute('role', 'img');
+  chart.setAttribute('aria-label', `${channel.label} 일별 ${metric.label}. ` + data.days
+    .map((day, index) => `${shortDate(day)} ${values[index] === null ? '자료 없음' : quantity.format(values[index])}`).join(', '));
+  const model = { days: data.days, values, ...scale(Math.max(0, ...values.filter((value) => value !== null))) };
+  chartModels.set(chart, model);
+  const plot = h('div', 'chart-plot');
+  const detail = h('p', 'chart-detail');
+  detail.hidden = true;
+  const describe = (event) => {
+    const index = Math.floor((event.offsetX - model.left) / model.slot);
+    if (!Number.isFinite(index) || index < 0 || index >= data.days.length) { detail.hidden = true; return; }
+    detail.textContent = `${shortDate(data.days[index])} · ${values[index] === null ? '자료 없음' : quantity.format(values[index])}`;
+    detail.hidden = false;
+  };
+  chart.addEventListener('pointermove', describe);
+  chart.addEventListener('pointerdown', describe);
+  chart.addEventListener('pointerleave', () => { detail.hidden = true; });
+  plot.append(chart, detail);
+  card.append(plot);
+  observer.observe(chart);
+  return card;
+}
+
+function recentCard(data, channel, sums) {
+  const card = h('section', 'card');
+  const head = h('div', 'card-head');
+  head.append(h('h3', null, '최근 기록 및 주요 지표'));
+  card.append(head);
+
+  const days = data.days;
+  const peak = (key) => channel[key].reduce((best, value, index) =>
+    value != null && value > 0 && (!best || value > best.value) ? { value, day: days[index] } : best, null);
+  const counted = channel.visits.filter((value) => value !== null).length;
+  const facts = h('dl', 'facts');
+  const fact = (label, value) => { const item = h('div'); item.append(h('dt', null, label), h('dd', null, value)); facts.append(item); };
+  const topVisit = peak('visits');
+  const topAction = peak('actions');
+  fact('하루 평균 방문', counted ? `${(sums.visits / counted).toFixed(1)}건` : '—');
+  fact('방문 최고', topVisit ? `${shortDate(topVisit.day)} · ${num(topVisit.value)}건` : '—');
+  fact('행동 최고', topAction ? `${shortDate(topAction.day)} · ${num(topAction.value)}건` : '—');
+  card.append(facts);
+
+  const scroll = h('div', 'table-scroll recent-scroll');
+  scroll.tabIndex = 0;
+  scroll.setAttribute('role', 'region');
+  scroll.setAttribute('aria-label', `${channel.label} 일자별 기록`);
+  const table = h('table', 'recent-table');
+  const thead = h('thead');
+  const headRow = h('tr');
+  for (const label of ['날짜', '노출', '방문', '행동', '전환율']) {
+    const th = h('th', label === '날짜' ? null : 'num', label);
+    th.scope = 'col';
+    headRow.append(th);
+  }
+  thead.append(headRow);
+  const tbody = h('tbody');
+  for (let index = days.length - 1; index >= 0; index--) {
+    const visits = channel.visits[index];
+    const actions = channel.actions[index];
+    const tr = h('tr', index === days.length - 1 ? 'today' : null);
+    tr.append(h('td', null, index === days.length - 1 ? `${shortDate(days[index])} (오늘)` : shortDate(days[index])),
+      h('td', 'num', num(channel.impressions[index])), h('td', 'num', num(visits)), h('td', 'num', num(actions)),
+      h('td', 'num', pct(actions, visits)));
+    tbody.append(tr);
+  }
+  table.append(thead, tbody);
+  scroll.append(table);
+  card.append(scroll);
+  return card;
+}
+
+function channelNote(data, id) {
+  if (id === 'blog') {
+    const status = data.blogSource?.status;
+    const label = { live: '팀 저장소 연동', snapshot: '팀 저장소에서 반영한 수치',
+      stale: '팀 저장소 마지막 확인값 · 갱신 지연', unavailable: '팀 저장소 갱신 지연' }[status];
+    const at = data.blogSource?.at ? ` · ${stamp.format(new Date(data.blogSource.at))} 집계` : '';
+    return `블로그 노출은 네이버 블로그 순방문자 수입니다.${label ? ` ${label}${at}` : ''}`;
+  }
+  if (id === 'insta') return '인스타 노출은 ‘일별 노출’ 탭에 직접 입력한 수입니다.';
+  return '현장조사는 첫 접속 또는 추천 결과 기록이 생긴 날부터 집계합니다. 노출은 ‘일별 노출’ 탭에 직접 입력한 수입니다.';
+}
+
+export function renderChannel(data, id, container, selected, onMetric) {
+  clearCharts(container);
+  const channel = channelOf(data, id);
+  const sums = totals(channel);
+  const bottom = h('div', 'detail-bottom');
+  const funnelCard = h('section', 'card');
+  const funnelHead = h('div', 'card-head');
+  funnelHead.append(h('h3', null, '퍼널 전환 분석'), h('p', null, '노출 → 방문 → 행동, 최근 14일 합계'));
+  funnelCard.append(funnelHead, funnelRows(sums));
+  bottom.append(funnelCard, recentCard(data, channel, sums));
+  container.append(kpiCards(channel, sums), trendCard(data, channel, sums, selected, onMetric), bottom,
+    h('p', 'card-note', `${channelNote(data, id)} 방문은 페이지 접속, 행동은 추천 결과 확인 건수입니다. 오늘 수치는 집계 중이며, —는 자료 없음입니다.`));
 }
