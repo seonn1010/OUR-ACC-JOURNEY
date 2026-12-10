@@ -184,6 +184,49 @@ function totals(channel) {
 }
 
 // ---------- 전체 요약 ----------
+// 표에서 채널마다 강조하는 전환율, 브리핑 카드의 주 지표·보조 지표·설명 (건수는 넣지 않는다)
+const highlight = { blog: 'visitToAction', insta: 'impressionToVisit' };
+const briefings = {
+  blog: {
+    main: { key: 'visitToAction', label: '방문 → 행동 전환율' }, sub: { key: 'impressionToVisit', label: '노출→방문' },
+    text: '검색 유입을 통해 가장 많은 사람에게 도달하는 채널입니다. 클릭으로 이어지는 비율은 완만하지만, 한 번 유입된 방문자는 대부분 실제 서비스 이용까지 이어지는 목적형 채널입니다.',
+  },
+  insta: {
+    main: { key: 'impressionToVisit', label: '노출 → 방문 전환율' }, sub: { key: 'visitToAction', label: '방문→행동' },
+    text: '콘텐츠 노출 대비 실제 사이트 방문으로 이어지는 유입 반응이 블로그보다 우수합니다. 유입된 방문자가 서비스 내 행동까지 이어지도록 연결 동선을 보완하는 것이 핵심입니다.',
+  },
+  field: {
+    headline: '오프라인 직접 유입', subText: '전환율 집계 중',
+    text: '오프라인 현장 안내 및 QR 코드를 통해 직접 유입되는 채널입니다.',
+  },
+};
+
+function rates(row) {
+  return { impressionToVisit: pct(row.visits, row.impressions), visitToAction: pct(row.actions, row.visits) };
+}
+
+function briefingCard(row, onSelect) {
+  const info = briefings[row.id];
+  const card = h('section', `card briefing ${row.id}`);
+  const head = h('div', 'card-head');
+  head.append(h('h3', null, row.label));
+  const link = h('button', 'text-button', '상세 보기 →');
+  link.type = 'button';
+  link.addEventListener('click', () => onSelect(row.id));
+  head.append(link);
+  card.append(head);
+  const rate = rates(row);
+  if (info.main) {
+    card.append(h('p', 'briefing-label', info.main.label), h('p', 'briefing-value', rate[info.main.key]),
+      h('p', 'briefing-sub', `(${info.sub.label} ${rate[info.sub.key]})`));
+  } else {
+    card.append(h('p', 'briefing-label', '유입 방식'), h('p', 'briefing-value text', info.headline),
+      h('p', 'briefing-sub', `(${info.subText})`));
+  }
+  card.append(h('p', 'briefing-text', info.text));
+  return card;
+}
+
 export function renderSummary(data, container, onSelect) {
   clearCharts(container);
   const rows = channelTabs.map(({ id }) => {
@@ -198,7 +241,7 @@ export function renderSummary(data, container, onSelect) {
   const table = h('table', 'summary-table');
   const thead = h('thead');
   const headRow = h('tr');
-  for (const label of ['채널', '총 노출', '총 방문', '총 행동', '방문 → 행동 전환율']) {
+  for (const label of ['채널', '총 노출', '노출 → 방문 (%)', '총 방문', '방문 → 행동 (%)', '총 행동']) {
     const th = h('th', label === '채널' ? null : 'num', label);
     th.scope = 'col';
     headRow.append(th);
@@ -213,10 +256,16 @@ export function renderSummary(data, container, onSelect) {
     go.type = 'button';
     go.addEventListener('click', (event) => { event.stopPropagation(); onSelect(row.id); });
     name.append(go);
-    tr.append(name, h('td', 'num', num(row.impressions)), h('td', 'num', num(row.visits)), h('td', 'num', num(row.actions)));
-    const rate = h('td', 'num');
-    rate.append(h('b', null, pct(row.actions, row.visits)));
-    tr.append(rate);
+    const rate = rates(row);
+    // 채널의 강점 전환율은 배지로 강조 (블로그: 방문→행동, 인스타: 노출→방문)
+    const rateCell = (key) => {
+      const cell = h('td', 'num rate');
+      if (highlight[row.id] === key) cell.append(h('span', `rate-badge ${row.id}`, rate[key]));
+      else cell.textContent = rate[key];
+      return cell;
+    };
+    tr.append(name, h('td', 'num', num(row.impressions)), rateCell('impressionToVisit'),
+      h('td', 'num', num(row.visits)), rateCell('visitToAction'), h('td', 'num', num(row.actions)));
     tr.addEventListener('click', () => onSelect(row.id));
     tbody.append(tr);
   }
@@ -224,7 +273,18 @@ export function renderSummary(data, container, onSelect) {
   scroll.append(table);
   tableCard.append(head, scroll);
 
+  // 채널별 퍼널 요약 브리핑 (전환율 %와 설명만)
+  const briefingBlock = h('section', 'summary-block');
+  briefingBlock.append(h('h3', 'block-title', '채널별 퍼널 요약 브리핑'));
+  const briefingGrid = h('div', 'summary-funnels');
+  briefingGrid.append(...rows.map((row) => briefingCard(row, onSelect)));
+  briefingBlock.append(briefingGrid);
+
+  // 채널별 상세 요약 (건수 + 단계별 전환율)
+  const detailBlock = h('section', 'summary-block');
+  detailBlock.append(h('h3', 'block-title', '채널별 상세 요약'));
   const funnels = h('div', 'summary-funnels');
+  detailBlock.append(funnels);
   for (const row of rows) {
     const card = h('section', 'card funnel-mini');
     const title = h('div', 'card-head');
@@ -240,7 +300,7 @@ export function renderSummary(data, container, onSelect) {
   const note = h('p', 'card-note', '노출은 채널마다 세는 방식이 달라(블로그 순방문자 수, 인스타·현장조사는 직접 입력한 수) 채널끼리 직접 비교하지 않습니다. 방문은 페이지 접속, 행동은 추천 결과 확인 건수입니다. 커뮤니티는 이 화면에서 뺐습니다.');
   const filledLines = channelTabs.map(({ id }) => filledNote(data, channelOf(data, id))).filter(Boolean);
   if (filledLines.length) note.textContent += ` ${filledLines.join(' ').replace(/\(\*\)/g, '')}`;
-  container.append(tableCard, funnels, note);
+  container.append(tableCard, briefingBlock, detailBlock, note);
 }
 
 // 노출 → 방문 → 행동 (단계별 수치 + 이전 단계 대비 전환율)

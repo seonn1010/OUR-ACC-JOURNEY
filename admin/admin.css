@@ -131,6 +131,27 @@ tbody tr:nth-child(even) { background: #fafbfe; }
 .summary-table tr.clickable { cursor: pointer; }
 .summary-table tr.clickable:hover { background: var(--accent-soft); }
 .summary-table td b { color: var(--accent); }
+.summary-table td.rate { color: var(--muted); font-size: 0.9375rem; }
+.rate-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-weight: 800; }
+.rate-badge.blog { background: #dbeafe; color: #1d4ed8; }
+.rate-badge.insta { background: #ffe1ea; color: #be123c; }
+
+/* 전체 요약: 브리핑 카드 */
+.summary-block { display: grid; gap: 10px; }
+.block-title { margin: 6px 0 0; font-size: 1.0625rem; letter-spacing: -0.02em; }
+.briefing { display: flex; flex-direction: column; border-top: 4px solid transparent; }
+.briefing.blog { border-top-color: var(--sky-strong); }
+.briefing.insta { border-top-color: var(--coral-strong); }
+.briefing.field { border-top-color: var(--mint-strong); }
+.briefing .card-head { margin-bottom: 8px; }
+.briefing-label { color: var(--muted); font-size: 0.8125rem; font-weight: 700; }
+.briefing-value { margin: 2px 0; font-family: var(--display); font-size: 2.5rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+.briefing.blog .briefing-value { color: #1d4ed8; }
+.briefing.insta .briefing-value { color: #be123c; }
+.briefing.field .briefing-value { color: #047857; }
+.briefing-value.text { font-size: 1.75rem; line-height: 1.3; }
+.briefing-sub { color: var(--muted); font-size: 0.875rem; font-weight: 650; }
+.briefing-text { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); color: #3d4354; font-size: 0.875rem; line-height: 1.65; }
 .num { text-align: right !important; }
 .summary-funnels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
 
