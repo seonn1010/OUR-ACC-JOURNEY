@@ -29,7 +29,6 @@ function notices(data) {
   if (!coverage.utmColumns || !coverage.utmFrom) list.push('UTM 기록(‘이벤트’ 탭 또는 ‘방문’ 탭의 utm 열)이 아직 없어 게시물·방식별 표는 ‘(UTM 기록 없음)’으로 묶입니다. 지금은 ?src=insta로 들어온 방문만 인스타로 셉니다.');
   if (!insights.tab) list.push('‘인스타 인사이트’ 탭이 없어 도달·프로필 방문·링크 탭이 비어 있습니다. 열: 날짜 · 게시물 · 방식 · 도달 · 프로필 방문 · 링크 탭');
   if (!coverage.surveyColumn) list.push('‘추천+설문’ 탭에서 ‘기대’가 들어간 열을 찾지 못해 설문 제출 단계가 기록 전입니다.');
-  if (!coverage.friendColumn) list.push('‘추천+설문’ 탭에서 ‘친구’가 들어간 열을 찾지 못해 추천 의향 단계가 기록 전입니다.');
   return list;
 }
 

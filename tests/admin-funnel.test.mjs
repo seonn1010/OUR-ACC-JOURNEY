@@ -18,7 +18,7 @@ test('today: only visits, results and survey answers are recorded', () => {
   ]);
   const data = instagramFunnel(tables, now, 14);
   assert.deepEqual(counts(data), {
-    visit: 3, start: null, answer: null, submit: null, result: 2, survey_open: null, survey: 1, friend: 1,
+    visit: 3, start: null, answer: null, submit: null, result: 2, survey_open: null, survey: 1,
   });
   assert.equal(data.questions, null);
   assert.equal(data.coverage.surveyColumn, '기대에 맞았나요');
@@ -45,7 +45,7 @@ test('events, UTM and insights fill every step and group by post', () => {
   ]);
   const data = instagramFunnel(tables, now, 7);
   assert.deepEqual(counts(data), {
-    visit: 3, start: 3, answer: 2, submit: 1, result: 1, survey_open: 1, survey: 1, friend: 0,
+    visit: 3, start: 3, answer: 2, submit: 1, result: 1, survey_open: 1, survey: 1,
   });
   assert.deepEqual(data.insights, { reach: 1500, profile: 80, link: 42, tab: true });
   assert.deepEqual(data.questions.items.map(({ count }) => count), [1, 0, 0, 1]);
