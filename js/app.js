@@ -436,7 +436,8 @@
     b.setAttribute("aria-label", v.place + " 가는 길 보기");
     b.appendChild(svgIcon(ICON.pin));
     b.appendChild(el("span", "fact-label", "장소"));
-    b.appendChild(el("span", "fact-val", v.place));
+    // 건물 이름과 전시실을 항상 두 줄로 (예: 아시아문화박물관 / 상설전시실 1). 띄어쓰기가 없으면 한 줄
+    b.appendChild(el("span", "fact-val", v.place.replace(" ", "\n")));
     b.appendChild(el("span", "place-cta", "길 안내 ↗"));
     b.addEventListener("click", () => openPlace(v, b));
     return b;
