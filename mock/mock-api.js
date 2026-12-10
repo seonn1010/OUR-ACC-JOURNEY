@@ -81,7 +81,6 @@
       }
       if (p.type === "survey") {
         if (!(p.expect >= 1 && p.expect <= 5)) return { rid: p.rid, error: "invalid", message: "1번(기대에 잘 맞았나요?)에 답해 주세요" };
-        if (!(p.friend >= 1 && p.friend <= 5)) return { rid: p.rid, error: "invalid", message: "3번(친구에게 권할 생각)에 답해 주세요" };
         if (!Array.isArray(p.why) || !p.why.length) return { rid: p.rid, error: "invalid", message: "2번에서 하나 이상 골라 주세요" };
         Object.assign(sheet[p.rid] || (sheet[p.rid] = {}), { survey: p });
         console.log("[mock] 같은 줄에 사후 설문 저장", sheet[p.rid]);

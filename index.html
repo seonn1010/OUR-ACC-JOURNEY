@@ -7,7 +7,7 @@
   <meta name="format-detection" content="telephone=no">
   <title>OUR ACC JOURNEY</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-  <link rel="stylesheet" href="css/style.css?v=35">
+  <link rel="stylesheet" href="css/style.css?v=36">
 </head>
 <body>
 <main class="app">
@@ -125,41 +125,50 @@
 
     <div class="bottom result-bottom">
       <button class="btn-secondary" id="btn-redo" type="button">다시 고를래요</button>
-      <button class="btn-primary btn-2line btn-pill" id="btn-survey" type="button">설문하고 마치기 →<small>질문 3개 · 약 20초</small></button>
     </div>
   </section>
 
-  <!-- 사후 설문 (팀 설문 화면과 같은 질문 · Code.gs submitResponse) -->
-  <section class="screen screen-form" id="screen-post" hidden>
-    <button class="text-link" type="button" data-back="result">← 추천 결과 다시 보기</button>
-    <div class="form-head">
-      <h1 class="result-title">추천 결과 평가</h1>
-      <p class="summary">질문 3개만 답하면 끝나요. 더 좋은 추천을 만드는 데 써요.</p>
+  <!-- 사후 설문 (2026-12-10 B안): 결과 화면 아래 점수 바가 떠 있고, 점수를 누르면 설문이 바텀 시트로 올라온다.
+       '설문하고 마치기' 버튼은 없앰. 질문 2개 (친구 추천 문항 삭제). 저장은 그대로 Code.gs submitResponse -->
+  <div class="score-bar" id="score-bar" role="region" aria-label="추천 결과 평가">
+    <div class="score-bar-top"><h2 class="q-title">추천 결과가 기대에 잘 맞았나요?</h2><span class="score-bar-hint">질문 2개 · 약 15초</span></div>
+    <div class="opts cols-5" id="score-bar-opts">
+      <button class="opt" type="button" data-value="1">1</button><button class="opt" type="button" data-value="2">2</button><button class="opt" type="button" data-value="3">3</button><button class="opt" type="button" data-value="4">4</button><button class="opt" type="button" data-value="5">5</button>
     </div>
-    <div class="card q">
-      <h2 class="q-title">추천 결과가 기대에 잘 맞았나요?</h2>
-      <div class="opts cols-5" data-group="expect">
-        <button class="opt" type="button" data-value="1">1</button><button class="opt" type="button" data-value="2">2</button><button class="opt" type="button" data-value="3">3</button><button class="opt" type="button" data-value="4">4</button><button class="opt" type="button" data-value="5">5</button>
+  </div>
+  <div class="sheet-dim" id="sheet-dim"></div>
+  <div class="sheet" id="sheet-post" role="dialog" aria-modal="true" aria-labelledby="sheet-title" aria-hidden="true">
+    <div class="sheet-grab" id="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-form" id="sheet-form">
+      <div class="sheet-head">
+        <div class="form-head">
+          <h1 class="result-title" id="sheet-title">추천 결과 평가</h1>
+          <p class="summary">질문 2개만 답하면 끝나요. 더 좋은 추천을 만드는 데 써요.</p>
+        </div>
+        <button class="sheet-close" id="sheet-close" type="button" aria-label="닫기">×</button>
       </div>
-      <div class="ends"><span>전혀 안 맞아요</span><span>아주 잘 맞아요</span></div>
-    </div>
-    <div class="card q" id="why-card" hidden>
-      <h2 class="q-title" id="why-q"></h2>
-      <div class="opts chips" id="why-opts"></div>
-      <input class="etc-input" id="why-etc" type="text" maxlength="200" hidden aria-label="기타 직접 입력" placeholder="직접 적어 주세요 (개인 정보는 적지 말아 주세요)">
-    </div>
-    <div class="card q">
-      <h2 class="q-title">친구에게 이 추천을 권할 생각이 있나요?</h2>
-      <div class="opts cols-5" data-group="friend">
-        <button class="opt" type="button" data-value="1">1</button><button class="opt" type="button" data-value="2">2</button><button class="opt" type="button" data-value="3">3</button><button class="opt" type="button" data-value="4">4</button><button class="opt" type="button" data-value="5">5</button>
+      <div class="sheet-body">
+        <div class="card q">
+          <h2 class="q-title">추천 결과가 기대에 잘 맞았나요?</h2>
+          <div class="opts cols-5" data-group="expect">
+            <button class="opt" type="button" data-value="1">1</button><button class="opt" type="button" data-value="2">2</button><button class="opt" type="button" data-value="3">3</button><button class="opt" type="button" data-value="4">4</button><button class="opt" type="button" data-value="5">5</button>
+          </div>
+          <div class="ends"><span>전혀 안 맞아요</span><span>아주 잘 맞아요</span></div>
+        </div>
+        <div class="card q" id="why-card" hidden>
+          <h2 class="q-title" id="why-q"></h2>
+          <div class="opts lines" id="why-opts"></div>
+          <input class="etc-input" id="why-etc" type="text" maxlength="200" hidden aria-label="기타 직접 입력" placeholder="직접 적어 주세요 (개인 정보는 적지 말아 주세요)">
+        </div>
+        <p class="msg" id="post-msg" role="alert"></p>
       </div>
-      <div class="ends"><span>전혀 없어요</span><span>꼭 권할래요</span></div>
+      <div class="sheet-foot"><button class="btn-primary" id="btn-post-send" type="button">제출하고 마치기</button></div>
     </div>
-    <p class="msg" id="post-msg" role="alert"></p>
-    <div class="bottom">
-      <button class="btn-primary" id="btn-post-send" type="button">제출하고 마치기</button>
+    <div class="sheet-done" id="sheet-done" hidden>
+      <p class="msg-text">응답 고마워요!</p>
+      <button class="btn-secondary" id="sheet-done-close" type="button">추천 결과 다시 보기</button>
     </div>
-  </section>
+  </div>
 
   <!-- 다시 고를래요: 아쉬운 점 (팀 설문 화면과 같은 보기 · Code.gs submitRetry) -->
   <section class="screen screen-form" id="screen-retry" hidden>
@@ -177,13 +186,6 @@
   </section>
 
   <!-- 설문 끝 -->
-  <section class="screen screen-center" id="screen-done" hidden>
-    <div class="card msg-card">
-      <p class="msg-text">응답 고마워요!</p>
-      <button class="text-link center" type="button" data-back="result">추천 결과 다시 보기</button>
-    </div>
-  </section>
-
   <!-- 오류·빈 결과 -->
   <section class="screen screen-center" id="screen-error" hidden>
     <div class="card msg-card">
@@ -199,6 +201,6 @@
 <script src="js/config.js?v=35"></script>
 <script src="js/api.js?v=35"></script>
 <script src="js/reasons.js?v=33"></script>
-<script src="js/app.js?v=35"></script>
+<script src="js/app.js?v=36"></script>
 </body>
 </html>

@@ -383,3 +383,46 @@ button:disabled { cursor: default; }
 .cards.car.peek .ex-group { animation: car-peek 1s ease-in-out; }
 @keyframes car-peek { 0%, 100% { transform: translateX(0); } 45% { transform: translateX(-64px); } }
 @media (prefers-reduced-motion: reduce) { .car-hint, .cards.car.peek .ex-group { animation: none; } }
+
+/* ---------- 사후 설문 B안 (2026-12-10): 결과 화면 아래 점수 바 → 바텀 시트 ---------- */
+/* .peek는 카드 넘기기 애니메이션(.cards.car.peek)이 쓰고 있어서 이름을 score-bar로 */
+.score-bar {
+  position: fixed; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); z-index: 15; width: calc(100% - 20px); max-width: 460px;
+  background: #fff; border-radius: 22px; padding: 12px 14px 14px; border: 1.5px solid var(--light);
+  box-shadow: 0 6px 20px rgba(9, 48, 118, .12);
+  transform: translate(-50%, 140%); visibility: hidden;
+  transition: transform .35s cubic-bezier(.2, .8, .2, 1), visibility 0s .35s;
+}
+.score-bar.on { transform: translate(-50%, 0); visibility: visible; transition: transform .35s cubic-bezier(.2, .8, .2, 1), visibility 0s; }
+.score-bar-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.score-bar-top .q-title { margin: 0; }
+.score-bar-hint { font-size: 12px; font-weight: 500; color: var(--sub); white-space: nowrap; margin-left: 8px; }
+body.score-mode .result-bottom { padding-bottom: 104px; }
+.sheet-dim { position: fixed; inset: 0; background: rgba(9, 48, 118, .38); opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 20; }
+.sheet-dim.on { opacity: 1; pointer-events: auto; }
+.sheet {
+  position: fixed; left: 50%; bottom: 0; z-index: 21; width: 100%; max-width: 480px;
+  max-height: 88dvh; display: flex; flex-direction: column;
+  background: var(--bg); border-radius: 24px 24px 0 0;
+  transform: translate(-50%, 105%); visibility: hidden;
+  transition: transform .3s cubic-bezier(.2, .8, .2, 1), visibility 0s .3s;
+}
+.sheet.on { transform: translate(-50%, 0); visibility: visible; transition: transform .3s cubic-bezier(.2, .8, .2, 1), visibility 0s; }
+.sheet.dragging { transition: none; }
+.sheet-grab { padding: 10px 0 4px; display: flex; justify-content: center; cursor: grab; touch-action: none; }
+.sheet-grab::before { content: ""; width: 40px; height: 4px; border-radius: 2px; background: #C7CEDB; }
+.sheet-form { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
+.sheet-form[hidden] { display: none; }
+.sheet-head { display: flex; align-items: flex-start; gap: 8px; padding: 2px var(--side) 8px; }
+.sheet-head .form-head { flex: 1; }
+.sheet-close { width: 36px; height: 36px; border: 0; border-radius: 999px; background: #fff; color: var(--navy); font: inherit; font-size: 18px; font-weight: 700; flex: none; cursor: pointer; }
+.sheet-body { overflow-y: auto; min-height: 0; flex: 1 1 auto; padding: 0 var(--side); display: flex; flex-direction: column; gap: 8px; overscroll-behavior: contain; }
+.sheet-foot { padding: 12px var(--side) calc(16px + env(safe-area-inset-bottom)); background: var(--bg); }
+.sheet-done { padding: 28px var(--side) calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.sheet-done[hidden] { display: none; }
+body.sheet-open { overflow: hidden; }
+/* 좋았던·아쉬웠던 점 보기: 한 줄에 하나씩 */
+.opts.lines { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.lines .opt { height: auto; min-height: 40px; padding: 9px 16px; font-size: 13px; line-height: 1.35; white-space: normal; text-align: left; }
+@media (max-height: 760px) { .lines .opt { min-height: 36px; padding: 8px 14px; } }
+@media (prefers-reduced-motion: reduce) { .score-bar, .sheet, .sheet-dim { transition: none; } }

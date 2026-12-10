@@ -13,7 +13,7 @@
     inputAt: 0,
     result: null,
     resultAt: 0,
-    expect: "", friend: "",
+    expect: "",
     why: [], rwhy: [],
     surveyDone: false,
   };
@@ -30,6 +30,8 @@
     document.querySelectorAll(".screen").forEach((s) => { s.hidden = s.id !== "screen-" + name; });
     window.scrollTo(0, 0);
     if (name === "start") Slider.start(); else Slider.stop();
+    if (name !== "result") closeSheet(true);
+    scoreBar(name === "result");
   }
 
   function el(tag, cls, text) {
@@ -203,7 +205,7 @@
         } else {
           state[name] = v;
           setPressed(name, [v]);
-          if (name === "expect") { state.why.length = 0; renderWhy(); }
+          if (name === "expect") setExpect(v);
         }
         renderSubmit();
       });
@@ -241,6 +243,7 @@
     state.result = res;
     state.resultAt = Date.now();
     state.surveyDone = false;
+    resetPost();
     renderResult();
     show("result");
   }
@@ -610,15 +613,69 @@
     checkList($("why-opts"), good ? ch.good : ch.bad, state.why, $("why-etc"));
   }
 
-  function openPost() {
-    if (state.surveyDone) return show("done");
-    Api.event("survey_open");
-    state.expect = ""; state.friend = ""; state.why = [];
-    setPressed("expect", []); setPressed("friend", []);
+  // ---------- 사후 설문 B안 (2026-12-10): 결과 화면 아래 점수 바 → 바텀 시트 ----------
+  // 점수 바의 점수를 누르면 그 점수가 들어간 채 시트가 열린다. 다 내기 전에 닫으면 점수 바가 다시 떠서 이어서 답할 수 있다
+  let sheetOn = false, sheetOpened = false, lastExpect = "";
+  function scorePressed() {
+    document.querySelectorAll("#score-bar-opts .opt").forEach((b) => b.setAttribute("aria-pressed", b.dataset.value === state.expect ? "true" : "false"));
+  }
+  // 점수 바: 결과 화면이고, 이번 결과의 설문을 아직 안 냈고, 시트가 닫혀 있을 때만
+  function scoreBar(onResult) {
+    const on = onResult && !state.surveyDone;
+    $("score-bar").classList.toggle("on", on && !sheetOn);
+    document.body.classList.toggle("score-mode", on);
+  }
+  function resetPost() {
+    state.expect = ""; state.why = []; sheetOpened = false; lastExpect = "";
+    setPressed("expect", []); scorePressed();
     $("why-etc").value = ""; $("post-msg").textContent = "";
     $("btn-post-send").disabled = false; $("btn-post-send").textContent = "제출하고 마치기";
+    $("sheet-form").hidden = false; $("sheet-done").hidden = true;
     renderWhy();
-    show("post");
+  }
+  // 좋았던 점 ↔ 아쉬웠던 점이 바뀔 때만 고른 보기를 비운다 (bindOptions가 state.expect를 먼저 바꾸므로 직전 점수는 따로 기억)
+  function setExpect(v) {
+    if (lastExpect && (Number(lastExpect) >= 4) !== (Number(v) >= 4)) state.why.length = 0;
+    lastExpect = v; state.expect = v;
+    setPressed("expect", [v]); scorePressed(); renderWhy();
+  }
+  function openSheet() {
+    if (!sheetOpened) { sheetOpened = true; Api.event("survey_open"); }
+    sheetOn = true;
+    $("score-bar").classList.remove("on");
+    $("sheet-form").hidden = state.surveyDone; $("sheet-done").hidden = !state.surveyDone;
+    const sh = $("sheet-post");
+    sh.style.transform = ""; sh.setAttribute("aria-hidden", "false");
+    $("sheet-dim").classList.add("on"); sh.classList.add("on");
+    document.body.classList.add("sheet-open");
+  }
+  function closeSheet(silent) {
+    if (!sheetOn) return;
+    sheetOn = false;
+    const sh = $("sheet-post");
+    $("sheet-dim").classList.remove("on"); sh.classList.remove("on");
+    sh.style.transform = ""; sh.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("sheet-open");
+    if (!silent) setTimeout(() => { if (!sheetOn) scoreBar(!$("screen-result").hidden); }, 250);
+  }
+  function bindSheet() {
+    $("score-bar-opts").addEventListener("click", (e) => {
+      const b = e.target.closest(".opt");
+      if (!b || state.surveyDone) return;
+      setExpect(b.dataset.value);
+      openSheet();
+    });
+    $("sheet-close").addEventListener("click", () => closeSheet());
+    $("sheet-dim").addEventListener("click", () => closeSheet());
+    $("sheet-done-close").addEventListener("click", () => closeSheet());
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && sheetOn) closeSheet(); });
+    // 위쪽 손잡이를 아래로 90px 넘게 끌면 닫힘
+    const sh = $("sheet-post"), grab = $("sheet-grab");
+    let y0 = null, dy = 0;
+    grab.addEventListener("pointerdown", (e) => { y0 = e.clientY; dy = 0; sh.classList.add("dragging"); grab.setPointerCapture(e.pointerId); });
+    grab.addEventListener("pointermove", (e) => { if (y0 === null) return; dy = Math.max(0, e.clientY - y0); sh.style.transform = "translate(-50%, " + dy + "px)"; });
+    const up = () => { if (y0 === null) return; sh.classList.remove("dragging"); y0 = null; if (dy > 90) closeSheet(); else sh.style.transform = ""; };
+    grab.addEventListener("pointerup", up); grab.addEventListener("pointercancel", up);
   }
 
   function answers() {
@@ -631,20 +688,20 @@
     if (!state.expect) return (msg.textContent = "1번(기대에 잘 맞았나요?)에 답해 주세요");
     if (!state.why.length) return (msg.textContent = "2번에서 하나 이상 골라 주세요");
     if (state.why.includes(ETC) && !etc) return (msg.textContent = "'기타'를 골랐다면 내용을 적어 주세요");
-    if (!state.friend) return (msg.textContent = "3번(친구에게 권할 생각)에 답해 주세요");
     msg.textContent = "";
     const btn = $("btn-post-send");
     btn.disabled = true; btn.textContent = "보내는 중…";
     const payload = Object.assign(answers(), {
       type: "survey", expect: Number(state.expect), why: state.why.slice(), whyEtc: state.why.includes(ETC) ? etc : "",
-      friend: Number(state.friend), seconds: state.lastPayload.seconds,
+      seconds: state.lastPayload.seconds,
       seconds2: state.inputAt ? Math.round((Date.now() - state.inputAt) / 1000) : "",
     });
     try {
       const res = await Api.post(payload);
       if (res && res.error) throw new Error(res.message || "저장하지 못했어요");
       state.surveyDone = true;
-      show("done");
+      $("sheet-form").hidden = true; $("sheet-done").hidden = false;
+      scoreBar(!$("screen-result").hidden);
     } catch (err) {
       msg.textContent = "보내지 못했어요: " + err.message;
       btn.disabled = false; btn.textContent = "다시 보내기";
@@ -732,7 +789,7 @@
     $("btn-start").addEventListener("click", () => { state.inputAt = Date.now(); Api.event("start"); show("input"); });
     $("btn-recommend").addEventListener("click", () => { if (canSubmit()) { Api.event("submit"); sendRecommend(buildPayload()); } });
     $("btn-redo").addEventListener("click", openRetry);
-    $("btn-survey").addEventListener("click", openPost);
+    bindSheet();
     $("btn-post-send").addEventListener("click", sendPost);
     $("btn-retry-send").addEventListener("click", sendRetry);
     $("btn-retry-skip").addEventListener("click", () => backToInput(false));
