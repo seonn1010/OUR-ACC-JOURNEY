@@ -441,7 +441,11 @@
     // 줄마다 끊기지 않게 두고, 칸보다 넓으면 fitPlaces()가 글자 크기를 줄인다
     const val = el("span", "fact-val place-name");
     const cut = v.place.indexOf(" ");
-    (cut > 0 ? [v.place.slice(0, cut), v.place.slice(cut + 1)] : [v.place]).forEach((t) => val.appendChild(el("span", "place-line", t)));
+    const lines = cut > 0 ? [v.place.slice(0, cut), v.place.slice(cut + 1)] : [v.place];
+    // 끝에 붙은 괄호 층수 (예: 아시아이야기지도(B3))는 항상 다음 줄로
+    const floor = lines[lines.length - 1].match(/^(.+?)\s*(\([^)]*\))$/);
+    if (floor) lines.splice(-1, 1, floor[1], floor[2]);
+    lines.forEach((t) => val.appendChild(el("span", "place-line", t)));
     b.appendChild(val);
     b.appendChild(el("span", "place-cta", "길 안내 ↗"));
     b.addEventListener("click", () => openPlace(v, b));
