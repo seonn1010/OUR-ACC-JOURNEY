@@ -30,7 +30,7 @@
     document.querySelectorAll(".screen").forEach((s) => { s.hidden = s.id !== "screen-" + name; });
     window.scrollTo(0, 0);
     if (name === "start") Slider.start(); else Slider.stop();
-    if (name !== "result") closeSheet(true);
+    if (name !== "result") { closeSheet(true); closePlace(); }
     scoreBar(name === "result");
   }
 
@@ -375,6 +375,9 @@
       posterOffset: d.posterOffset != null ? d.posterOffset : (POSTER_OFFSET[it.id] != null ? POSTER_OFFSET[it.id] : 8),
       officialUrl: d.url || "",
       place: parts[0] || "",
+      // 입구 안내 (js/places.js). 장소 이름으로 찾고, 없으면 임시 그림·준비 중 문장
+      entranceImage: ((window.PLACES || {})[parts[0]] || {}).entranceImage || "",
+      directionTip: ((window.PLACES || {})[parts[0]] || {}).directionTip || "",
       price: free ? "무료" : (fee ? "유료\n" + fee : "유료"),
       minutes: x.minutes || (min ? parseInt(min, 10) : 0),
       closing: hoursBadge(d, w),
@@ -426,6 +429,50 @@
     return f;
   }
 
+  // '장소' 칸: 누르면 입구 사진·길 안내 팝업 (2026-12-10). 관람료·관람 시간 칸과 같은 자리·크기
+  function placeButton(v) {
+    const b = el("button", "fact fact-place");
+    b.type = "button";
+    b.setAttribute("aria-label", v.place + " 가는 길 보기");
+    b.appendChild(svgIcon(ICON.pin));
+    b.appendChild(el("span", "fact-label", "장소"));
+    b.appendChild(el("span", "fact-val", v.place));
+    b.appendChild(el("span", "place-cta", "길 안내 ↗"));
+    b.addEventListener("click", () => openPlace(v, b));
+    return b;
+  }
+
+  // 입구 안내 팝업: 화면 가운데 카드. X·바깥 누르기·Esc로 닫히고, 닫으면 누른 버튼으로 초점이 돌아간다
+  let placeFrom = null;
+  function openPlace(v, from) {
+    Api.event("place_guide", v.place);
+    placeFrom = from || null;
+    $("place-title").textContent = v.place + " 가는 길";
+    const img = $("place-img");
+    img.onerror = () => { img.onerror = null; img.src = window.PLACE_PLACEHOLDER; };
+    img.src = v.entranceImage || window.PLACE_PLACEHOLDER;
+    img.alt = v.entranceImage ? v.place + " 입구 사진" : "입구 사진 준비 중";
+    $("place-tip").textContent = v.directionTip || window.PLACE_TIP_PENDING;
+    $("place-modal").hidden = false;
+    document.body.classList.add("modal-open");
+    requestAnimationFrame(() => $("place-modal").classList.add("on"));
+    $("place-close").focus();
+  }
+  function closePlace() {
+    const m = $("place-modal");
+    if (m.hidden) return;
+    m.classList.remove("on");
+    m.hidden = true;
+    document.body.classList.remove("modal-open");
+    if (placeFrom) placeFrom.focus();
+    placeFrom = null;
+  }
+  function bindPlace() {
+    $("place-close").addEventListener("click", closePlace);
+    $("place-modal").addEventListener("click", (e) => { if (e.target === $("place-modal")) closePlace(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePlace(); });
+  }
+
   // 여러 개를 하나씩 보여 주는 상자: 자동(ROTATE_MS)으로 넘어가고, 누르면 바로 다음. 누른 뒤엔 한 번 쉬었다 다시 자동
   function rotator(box, n, label, show) {
     let at = 0;
@@ -446,7 +493,7 @@
     g.appendChild(banner(v, idx, total));
 
     const facts = el("div", "facts");
-    facts.appendChild(fact("pin", "장소", v.place || "-"));
+    facts.appendChild(v.place ? placeButton(v) : fact("pin", "장소", "-"));
     facts.appendChild(fact("ticket", "관람료", v.price));
     facts.appendChild(fact("clock", "관람 시간", v.minutes ? "약 " + v.minutes + "분" : "-", v.closing));
     g.appendChild(facts);
@@ -790,6 +837,7 @@
     $("btn-recommend").addEventListener("click", () => { if (canSubmit()) { Api.event("submit"); sendRecommend(buildPayload()); } });
     $("btn-redo").addEventListener("click", openRetry);
     bindSheet();
+    bindPlace();
     $("btn-post-send").addEventListener("click", sendPost);
     $("btn-retry-send").addEventListener("click", sendRetry);
     $("btn-retry-skip").addEventListener("click", () => backToInput(false));

@@ -426,3 +426,43 @@ body.sheet-open { overflow: hidden; }
 .lines .opt { height: auto; min-height: 40px; padding: 9px 16px; font-size: 13px; line-height: 1.35; white-space: normal; text-align: left; }
 @media (max-height: 760px) { .lines .opt { min-height: 36px; padding: 8px 14px; } }
 @media (prefers-reduced-motion: reduce) { .score-bar, .sheet, .sheet-dim { transition: none; } }
+
+/* ---------- 결과 카드 '장소' 버튼 + 입구 안내 팝업 (2026-12-10) ---------- */
+/* 장소 칸만 연한 하늘색 버튼. 3칸 자리·크기는 그대로, 세로가 늘지 않게 간격을 줄인다 */
+.fact-place {
+  margin: -6px 0; padding: 6px 4px; gap: 2px; justify-content: flex-start;
+  background: #F2F6FF; border: 1px solid #C9D8FF; border-radius: 12px;
+  font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: background .15s, transform .1s;
+}
+.fact + .fact-place, .fact-place + .fact { border-left: 0; }
+.fact-place + .fact { border-left: 1px solid transparent; }
+.fact-place .fact-val { color: var(--blue); }
+.fact-place .ico { color: var(--blue); }
+.fact-place:hover { background: #E6EEFF; }
+.fact-place:active { background: #DCE7FF; transform: scale(.97); }
+.place-cta {
+  margin-top: 2px; padding: 1px 8px; border-radius: 999px; background: #fff; border: 1px solid #C9D8FF;
+  font-size: 11px; font-weight: 700; line-height: 1.5; color: var(--blue); white-space: nowrap;
+}
+
+/* 입구 안내 팝업: 어두운 바탕 위 화면 가운데 카드 (바텀 시트 아님) */
+.modal-dim {
+  position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center;
+  padding: 20px; background: rgba(9, 48, 118, .45); opacity: 0; transition: opacity .2s;
+}
+.modal-dim[hidden] { display: none; }
+.modal-dim.on { opacity: 1; }
+.modal-card {
+  width: 100%; max-width: 400px; max-height: calc(100dvh - 40px); overflow-y: auto;
+  background: var(--card); border-radius: 24px; padding: 16px 16px 18px;
+  transform: scale(.96); transition: transform .2s;
+}
+.modal-dim.on .modal-card { transform: none; }
+.modal-head { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 12px; }
+.modal-title { flex: 1; font-size: 17px; font-weight: 800; color: var(--navy); line-height: 1.35; padding-top: 6px; }
+.modal-close { width: 36px; height: 36px; border: 0; border-radius: 999px; background: var(--bg); color: var(--navy); font: inherit; font-size: 18px; font-weight: 700; flex: none; cursor: pointer; }
+.modal-img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 16px; background: var(--mist); }
+.modal-tip { margin-top: 12px; font-size: 14px; font-weight: 600; color: var(--text); line-height: 1.5; }
+body.modal-open { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .modal-dim, .modal-card, .fact-place { transition: none; } }

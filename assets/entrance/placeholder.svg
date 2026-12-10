@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <rect width="400" height="300" fill="#EEF3FF"/>
+  <g fill="none" stroke="#B5CDFB" stroke-width="6" stroke-linejoin="round">
+    <rect x="150" y="96" width="100" height="84" rx="8"/>
+    <circle cx="200" cy="138" r="22"/>
+    <path d="M176 96l10-14h28l10 14"/>
+  </g>
+  <text x="200" y="222" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="20" font-weight="700" fill="#8A93A6">입구 사진 준비 중</text>
+</svg>
