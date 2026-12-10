@@ -437,8 +437,10 @@ body.sheet-open { overflow: hidden; }
 }
 .fact + .fact-place, .fact-place + .fact { border-left: 0; }
 .fact-place + .fact { border-left: 1px solid transparent; }
-/* 좁은 폰(375px 미만)에서는 장소 글자를 폭에 맞춰 조금 줄여 '아시아문화박물관'이 한 줄에 들어가게 (320px에서 약 11px) */
-.fact-place .fact-val { color: var(--blue); font-size: min(13px, 3.5vw); letter-spacing: -0.02em; }
+/* 장소 이름: 건물 / 전시실 두 줄, 줄마다 끊지 않음. 칸보다 넓으면 js fitPlaces()가 글자를 줄인다 (최소 10px) */
+.fact-place .fact-val { color: var(--blue); font-size: min(13px, 3.5vw); letter-spacing: -0.02em; white-space: normal; }
+.place-line { display: block; width: max-content; margin: 0 auto; white-space: nowrap; }
+.place-name.wrap .place-line { width: auto; white-space: normal; }
 .fact-place .ico { color: var(--blue); }
 .fact-place:hover { background: #E6EEFF; }
 .fact-place:active { background: #DCE7FF; transform: scale(.97); }

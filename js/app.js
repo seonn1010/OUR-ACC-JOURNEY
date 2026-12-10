@@ -32,6 +32,7 @@
     if (name === "start") Slider.start(); else Slider.stop();
     if (name !== "result") { closeSheet(true); closePlace(); }
     scoreBar(name === "result");
+    if (name === "result") requestAnimationFrame(fitPlaces);
   }
 
   function el(tag, cls, text) {
@@ -437,11 +438,35 @@
     b.appendChild(svgIcon(ICON.pin));
     b.appendChild(el("span", "fact-label", "장소"));
     // 건물 이름과 전시실을 항상 두 줄로 (예: 아시아문화박물관 / 상설전시실 1). 띄어쓰기가 없으면 한 줄
-    b.appendChild(el("span", "fact-val", v.place.replace(" ", "\n")));
+    // 줄마다 끊기지 않게 두고, 칸보다 넓으면 fitPlaces()가 글자 크기를 줄인다
+    const val = el("span", "fact-val place-name");
+    const cut = v.place.indexOf(" ");
+    (cut > 0 ? [v.place.slice(0, cut), v.place.slice(cut + 1)] : [v.place]).forEach((t) => val.appendChild(el("span", "place-line", t)));
+    b.appendChild(val);
     b.appendChild(el("span", "place-cta", "길 안내 ↗"));
     b.addEventListener("click", () => openPlace(v, b));
     return b;
   }
+
+  // 장소 이름 맞추기: 폰마다 글꼴·글자 크기 설정이 달라 미리 정한 크기로는 안 맞을 수 있어서,
+  // 화면에 그린 뒤 가장 긴 줄의 실제 폭을 재고 칸에 들어가게 글자를 줄인다 (최소 10px). 그래도 넘치면 그 줄만 줄바꿈
+  function fitPlaces() {
+    document.querySelectorAll(".fact-place .place-name").forEach((val) => {
+      const btn = val.closest(".fact-place");
+      val.style.fontSize = ""; val.classList.remove("wrap");
+      const cs = getComputedStyle(btn);
+      const room = btn.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 2;
+      const lines = [...val.children];
+      const widest = Math.max(...lines.map((l) => l.getBoundingClientRect().width));
+      if (!room || !widest || widest <= room) return;
+      const base = parseFloat(getComputedStyle(val).fontSize);
+      const size = Math.floor(base * room / widest * 2) / 2;
+      val.style.fontSize = Math.max(10, size) + "px";
+      if (size < 10) val.classList.add("wrap");
+    });
+  }
+  window.addEventListener("resize", () => { if (!$("screen-result").hidden) fitPlaces(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!$("screen-result").hidden) fitPlaces(); });
 
   // 입구 안내 팝업: 화면 가운데 카드. X·바깥 누르기·Esc로 닫히고, 닫으면 누른 버튼으로 초점이 돌아간다
   let placeFrom = null;
