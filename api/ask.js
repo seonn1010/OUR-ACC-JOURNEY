@@ -161,4 +161,25 @@ function createAskHandler(env = process.env, fetchImpl = fetch) {
 }
 
 const handler = createAskHandler();
-module.exports = { POST: handler, createAskHandler, check, pickCount };
+
+// Vercel용: 이 저장소엔 package.json이 없어 .js가 CommonJS로 읽힌다.
+// CommonJS에서 확실히 되는 (req, res) 함수를 기본으로 내보내고, 안에서 위 handler(Request → Response)를 부른다
+async function vercel(req, res) {
+  let body;
+  if (req.method === 'POST') {
+    if (typeof req.body === 'string') body = req.body;
+    else if (req.body && typeof req.body === 'object' && !Buffer.isBuffer(req.body)) body = JSON.stringify(req.body);
+    else if (Buffer.isBuffer(req.body)) body = req.body.toString('utf8');
+    else { const chunks = []; for await (const c of req) chunks.push(c); body = Buffer.concat(chunks).toString('utf8'); }
+  }
+  const out = await handler(new Request(`https://local${req.url || '/api/ask'}`, { method: req.method, body }));
+  res.statusCode = out.status;
+  out.headers.forEach((v, k) => res.setHeader(k, v));
+  res.end(await out.text());
+}
+
+module.exports = vercel;
+module.exports.POST = handler;
+module.exports.createAskHandler = createAskHandler;
+module.exports.check = check;
+module.exports.pickCount = pickCount;

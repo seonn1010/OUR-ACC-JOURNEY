@@ -583,7 +583,7 @@
     box.innerHTML = "";
     r.items.forEach((it, i, arr) => box.appendChild(renderExhibit(it, i, arr.length)));
     carSetup(r.items.length);
-    // [시안] ?ai=1 일 때만 있다 (ai-demo/ai-hook.js): 추천 이유 첫 칸을 AI 문장으로 바꾼다
+    // [시안] ai-demo/ai-hook.js가 있을 때만 (?ai=0이면 꺼짐): 추천 이유 첫 칸을 AI 문장으로 바꾼다
     if (window.AIReason) window.AIReason.fill(r.items, { who: state.who, time: state.time, tastes: state.tastes.slice(), paid: state.paid });
     // 후기 숫자가 하나라도 보이면 맨 아래에 후기 출처 한 줄
     $("r-review-credit").hidden = !r.items.some((it) => reasonsOf(it).some((x) => /후기/.test(x.ev)));
