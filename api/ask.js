@@ -10,8 +10,9 @@
 // 환경 변수: GEMINI_API_KEY (필수, 코드·화면에 적지 않는다), GEMINI_MODEL (선택)
 const DATA = require('../ai-demo/reason-data.json');
 
-// gemini-2.5-flash는 새 사용자에게 막혀 있음 (2026-12-15 확인, 404). 바꾸려면 GEMINI_MODEL 환경 변수
-const DEFAULT_MODEL = 'gemini-3.5-flash';
+// 2026-12-15 확인: gemini-2.5-flash는 새 사용자에게 막힘(404). gemini-3.5-flash는 무료 하루 20번이라
+// 매번 부르기엔 모자람 → flash-lite (같은 8개 조합 8/8 통과, 1~4초). 바꾸려면 GEMINI_MODEL 환경 변수
+const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 const WHO = { '혼자': '혼자', '커플·친구': '친구·커플', '가족': '가족' };
 const TOPICS = ['명화·그림', '체험', '미디어·사운드', '역사·문화', '포토존·인증'];
 const PAID = { '괜찮음': '괜찮음', '무료만': '무료만' };
