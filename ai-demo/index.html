@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>[시안] AI 추천 이유 한 줄</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="../css/style.css?v=40">
+  <link rel="stylesheet" href="demo.css">
+</head>
+<body>
+  <main class="demo screen-result">
+    <header class="demo-head">
+      <p class="demo-tag">시안 · 서비스에 아직 안 붙임</p>
+      <h1>추천 이유 칸을 AI가 채우면 이렇게 보여요</h1>
+      <p class="demo-sub">지시문: ADS_team4/정선아/ai/my-feature.md · 서버 함수: api/ask.js (Gemini)</p>
+    </header>
+
+    <section class="demo-input" aria-label="입력 화면 조건">
+      <label>전시 <select id="d-ex"></select></label>
+      <div class="demo-row" data-group="who">
+        <span>누구와</span>
+        <button class="opt" type="button" data-value="혼자">혼자</button>
+        <button class="opt" type="button" data-value="커플·친구">친구·커플</button>
+        <button class="opt" type="button" data-value="가족">가족</button>
+      </div>
+      <div class="demo-row" data-group="time">
+        <span>머물 시간</span>
+        <button class="opt" type="button" data-value="60">1시간</button>
+        <button class="opt" type="button" data-value="120">2시간</button>
+      </div>
+      <div class="demo-row" data-group="topics" data-multi="2">
+        <span>관심사 (0~2개)</span>
+        <button class="opt" type="button" data-value="명화·그림">명화·그림</button>
+        <button class="opt" type="button" data-value="체험">체험</button>
+        <button class="opt" type="button" data-value="미디어·사운드">미디어·사운드</button>
+        <button class="opt" type="button" data-value="역사·문화">역사·문화</button>
+        <button class="opt" type="button" data-value="포토존·인증">포토존·인증</button>
+      </div>
+      <div class="demo-row" data-group="paid">
+        <span>유료 전시</span>
+        <button class="opt" type="button" data-value="괜찮음">유료도 OK</button>
+        <button class="opt" type="button" data-value="무료만">무료만</button>
+      </div>
+      <button class="demo-go" id="d-go" type="button">전시 추천 받기</button>
+    </section>
+
+    <section class="demo-compare" aria-label="추천 이유 비교">
+      <div>
+        <p class="demo-col">지금 서비스 (js/reasons.js 고정 문장)</p>
+        <div class="reason" id="d-now"></div>
+      </div>
+      <div>
+        <p class="demo-col">AI 시안 (api/ask.js)</p>
+        <div class="reason" id="d-ai"></div>
+        <p class="demo-meta" id="d-meta"></p>
+      </div>
+    </section>
+  </main>
+  <script src="../js/reasons.js"></script>
+  <script src="demo.js"></script>
+</body>
+</html>

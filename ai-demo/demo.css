@@ -1,0 +1,19 @@
+/* 시안 화면 전용. 추천 이유 칸(.reason ...)은 css/style.css 것을 그대로 쓴다 */
+body { background: var(--bg); }
+.demo { max-width: 760px; margin: 0 auto; padding: 24px var(--side) 48px; display: flex; flex-direction: column; gap: 16px; }
+.demo-head h1 { font-size: 22px; font-weight: 800; color: var(--navy); margin: 4px 0; }
+.demo-tag { display: inline-block; font-size: 12px; font-weight: 700; color: var(--warn); border: 1px solid var(--warn); border-radius: 999px; padding: 2px 10px; }
+.demo-sub, .demo-meta, .demo-col { font-size: 12px; color: var(--sub2); }
+.demo-col { font-weight: 700; margin-bottom: 6px; }
+.demo-input { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.demo-input label { font-size: 13px; font-weight: 700; color: var(--text); display: flex; gap: 8px; align-items: center; }
+.demo-input select { font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); flex: 1; }
+.demo-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.demo-row > span { font-size: 13px; font-weight: 700; color: var(--text); width: 110px; }
+.demo-row .opt { width: auto; height: 34px; padding: 0 12px; font-size: 13px; }
+.demo-go { margin-top: 4px; padding: 12px; border: 0; border-radius: 12px; background: var(--blue); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.demo-go:disabled { background: var(--empty); color: var(--sub); cursor: default; }
+.demo-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.demo-compare .reason { min-height: 110px; }
+.demo-compare .reason.wait { opacity: .5; }
+@media (max-width: 600px) { .demo-compare { grid-template-columns: 1fr; } }
