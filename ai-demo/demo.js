@@ -8,6 +8,8 @@
     no_count: "이 조건에 맞는 후기 숫자가 없어서",
     no_reviews: "이 전시 후기가 없어서",
     no_key: "GEMINI_API_KEY가 없어서",
+    gemini_429: "Gemini 무료 사용량 한도(분당 호출 수)에 걸려서", gemini_timeout: "Gemini 답이 30초 안에 안 와서",
+    gemini_max_tokens: "Gemini 답이 길이 제한에 잘려서", gemini_error: "Gemini 답을 읽지 못해서",
     model_fallback: "AI가 근거가 부족하다고 답해서",
     evidence_changed: "AI가 후기 숫자를 바꿔 써서",
     bad_source: "AI가 넘겨준 후기 번호 밖을 근거로 들어서",
@@ -91,7 +93,8 @@
       } else {
         if (fixed) fill(box, fixed.head, fixed.ev, fixed.ev ? "네이버 블로그 후기 기준" : "");
         else box.replaceChildren(p("reason-basis", "고정 문장 없음"));
-        $("d-meta").textContent = "fallback: " + (FALLBACK_WHY[r.why] || r.why || r.error) + " → 고정 문장을 보여 줘요";
+        $("d-meta").textContent = "fallback: " + (FALLBACK_WHY[r.why] || r.why || r.error) + " → 고정 문장을 보여 줘요"
+          + (r.draft && r.draft.reason ? " · 막힌 AI 문장: \"" + r.draft.reason + "\"" : "");
       }
     } catch (e) {
       box.replaceChildren(p("reason-basis", "서버에 연결하지 못했어요 (ai-demo/serve.mjs로 열었는지 확인)"));

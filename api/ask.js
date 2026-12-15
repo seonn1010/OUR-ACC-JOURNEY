@@ -10,7 +10,8 @@
 // 환경 변수: GEMINI_API_KEY (필수, 코드·화면에 적지 않는다), GEMINI_MODEL (선택)
 const DATA = require('../ai-demo/reason-data.json');
 
-const DEFAULT_MODEL = 'gemini-2.5-flash';
+// gemini-2.5-flash는 새 사용자에게 막혀 있음 (2026-12-15 확인, 404). 바꾸려면 GEMINI_MODEL 환경 변수
+const DEFAULT_MODEL = 'gemini-3.5-flash';
 const WHO = { '혼자': '혼자', '커플·친구': '친구·커플', '가족': '가족' };
 const TOPICS = ['명화·그림', '체험', '미디어·사운드', '역사·문화', '포토존·인증'];
 const PAID = { '괜찮음': '괜찮음', '무료만': '무료만' };
@@ -90,7 +91,8 @@ function check(answer, input, evidence) {
   if (reason === 'fallback') return 'model_fallback';
   if (typeof reason !== 'string' || !reason.trim()) return 'no_reason';
   if ([...reason].length > 40) return 'too_long';
-  if (!/예요\.?$/.test(reason.trim())) return 'not_yeyo';
+  // 지시문은 "~예요". 받침 뒤에는 "~이에요"가 맞춤법이라 둘 다 받는다
+  if (!/(예요|에요)\.?$/.test(reason.trim())) return 'not_yeyo';
   if (/\p{Extended_Pictographic}/u.test(reason)) return 'emoji';
   if (BANNED.some((w) => reason.includes(w))) return 'banned_word';
   const conditions = [...input.whoLabel.split('·'), '아이', '둘이', `${input.minutes / 60}시간`, ...input.topics.flatMap((t) => t.split('·'))];
@@ -129,19 +131,26 @@ function createAskHandler(env = process.env, fetchImpl = fetch) {
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: SYSTEM }] },
           contents: [{ role: 'user', parts: [{ text: prompt.text }] }],
-          generationConfig: { temperature: 0.3, maxOutputTokens: 300, responseMimeType: 'application/json' },
+          // 3.x 모델은 답하기 전에 '생각'에 토큰을 먼저 쓴다. 300이면 생각만 하다 답이 잘렸다 (2026-12-15 확인)
+          generationConfig: {
+            temperature: 0.3, maxOutputTokens: 2048, responseMimeType: 'application/json',
+            thinkingConfig: { thinkingLevel: 'low' },
+          },
         }),
-        signal: AbortSignal.timeout(15000),
+        signal: AbortSignal.timeout(30000),
       });
       if (!res.ok) return json({ fallback: true, why: `gemini_${res.status}` });
       const data = await res.json();
-      const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';
+      const cand = data?.candidates?.[0];
+      if (cand?.finishReason && cand.finishReason !== 'STOP') return json({ fallback: true, why: `gemini_${cand.finishReason.toLowerCase()}` });
+      const text = cand?.content?.parts?.filter((p) => !p.thought).map((p) => p.text || '').join('') || '';
       answer = JSON.parse(text.replace(/^```(?:json)?\s*|\s*```$/g, ''));
-    } catch {
-      return json({ fallback: true, why: 'gemini_error' });
+    } catch (error) {
+      return json({ fallback: true, why: error?.name === 'TimeoutError' ? 'gemini_timeout' : 'gemini_error' });
     }
     const why = check(answer, input, prompt.evidence);
-    if (why) return json({ fallback: true, why });
+    // draft: 막힌 AI 답 (시안 화면에서 왜 막혔는지 보려고. 서비스에 붙일 때는 빼도 된다)
+    if (why) return json({ fallback: true, why, ...(why === 'model_fallback' ? {} : { draft: answer }) });
     return json({ reason: answer.reason.trim(), evidence: prompt.evidence, source_ids: answer.source_ids, model });
   };
 }

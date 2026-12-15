@@ -46,8 +46,12 @@ test('규칙을 어긴 답은 fallback', async () => {
   ];
   for (const [answer, why] of cases) {
     const r = await ask(base, answer);
-    assert.deepEqual(r.body, { fallback: true, why }, why);
+    assert.equal(r.body.fallback, true, why);
+    assert.equal(r.body.why, why);
+    assert.equal(r.body.reason, undefined, '막힌 문장은 reason 칸으로 나가지 않는다');
   }
+  const ok = await ask(base, { reason: '혼자 1시간, 원화 앞에서 머물기 좋은 그림이에요', evidence: EVIDENCE, source_ids: [2] });
+  assert.equal(ok.body.reason, '혼자 1시간, 원화 앞에서 머물기 좋은 그림이에요', '"~이에요"도 받는다');
 });
 
 test('근거 숫자가 없거나 키가 없으면 Gemini를 부르지 않는다', async () => {
