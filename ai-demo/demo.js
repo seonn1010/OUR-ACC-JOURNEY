@@ -8,7 +8,7 @@
     no_count: "이 조건에 맞는 후기 숫자가 없어서",
     no_reviews: "이 전시 후기가 없어서",
     no_key: "GEMINI_API_KEY가 없어서",
-    gemini_429: "Gemini 무료 사용량 한도(분당 호출 수)에 걸려서", gemini_timeout: "Gemini 답이 30초 안에 안 와서",
+    gemini_429: "Gemini 무료 사용량 한도(하루 20번)에 걸려서", gemini_timeout: "Gemini 답이 30초 안에 안 와서",
     gemini_max_tokens: "Gemini 답이 길이 제한에 잘려서", gemini_error: "Gemini 답을 읽지 못해서",
     model_fallback: "AI가 근거가 부족하다고 답해서",
     evidence_changed: "AI가 후기 숫자를 바꿔 써서",
