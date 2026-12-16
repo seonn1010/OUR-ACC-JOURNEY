@@ -359,7 +359,7 @@ body{background:#E4E9F2;color:#16213A;padding:0;margin:0;font-family:"Noto Sans 
 #ans .dt{margin:12px 0 0}#ans .rvw{background:#F5F6F8;font-size:14px;margin:10px 0 0}#ans .hint{margin:8px 4px 0}#ans .chs{margin:0}
 .toex{display:inline-flex;align-items:center;min-height:40px;margin:6px 0 0;padding:0 4px;font:inherit;font-size:14px;font-weight:700;color:#1A5CFA;background:none;border:0;cursor:pointer}
 .toex:focus-visible{outline:2px solid #1A5CFA;outline-offset:2px}
-#qh{margin:8px 4px 0}
+#qh{margin:8px 4px 0;display:none}.q:focus-within #qh{display:block}
 .bs .st{background:#F5F6F8}
 .bs .mc{text-align:left;margin:8px 4px 0}
 @media(max-width:819px){
@@ -377,6 +377,11 @@ body{background:#E4E9F2;color:#16213A;padding:0;margin:0;font-family:"Noto Sans 
 }
 @media(prefers-reduced-motion:reduce){.bs{transition:none}}
 @media(min-width:820px){.bs{border-radius:22px;padding:16px}.bs .eat:first-child{margin-top:0}}
+/* 2026-12-16 모바일: 좁은 폰(~360px)은 사진 칸을 줄여 글씨 줄바꿈을 줄임 */
+@media(max-width:360px){.fpic{width:76px;height:88px}.bs .s{grid-template-columns:76px minmax(0,1fr);gap:10px;padding:8px}.car .s{flex-basis:90%}}
+/* 2026-12-16 모바일: 키가 작은 폰(~740px, 아이폰 SE 등)은 지도가 보이도록 부제·여백·사진을 줄이고 후기 근거는 펼쳤을 때만 */
+@media(max-width:819px) and (max-height:740px){#es{display:none}#p2 .top h1{font-size:20px;margin-bottom:6px}.fpic{width:76px;height:88px}.bs .s{grid-template-columns:76px minmax(0,1fr);gap:10px;padding:8px}
+  .q{margin:12px 0 8px}.q label{font-size:16px;margin-bottom:8px}.q input,.q button{min-height:46px}#ans .say{margin-bottom:8px}.bs:not(.open) #ans .rvw,.bs:not(.open) #ans .hint,.bs:not(.open) #ans .cr{display:none}}
 .rc{font-size:12px;font-weight:400;color:#8A93A6;margin-left:6px;white-space:nowrap}
 body,button,input,#map,.mk{font-family:Pretendard,"Malgun Gothic",sans-serif}
 </style></head><body>
@@ -393,9 +398,8 @@ body,button,input,#map,.mk{font-family:Pretendard,"Malgun Gothic",sans-serif}
     <div class="bsb" id="bsb">
       <div id="eb"><div class="car" id="eat" role="group" aria-label="전시와 어울리는 가게"></div><div class="dots" id="dots"></div></div>
       <div id="ans" aria-live="polite" hidden></div>
-      <form class="q" id="qf"><label for="qq">어떤 곳에 가고 싶으세요?</label><div class="af"><input id="qq" type="text" maxlength="100" autocomplete="off" enterkeyhint="search" placeholder="예) 분위기 좋은 한옥 카페, 조용한 디저트 맛집"><button id="qb">찾기</button></div></form>
+      <form class="q" id="qf"><label for="qq">어떤 곳에 가고 싶으세요?</label><div class="af"><input id="qq" type="text" maxlength="100" autocomplete="off" enterkeyhint="search" placeholder="예) 분위기 좋은 한옥 카페, 조용한 디저트 맛집"><button id="qb">찾기</button></div><p class="hint" id="qh">적은 말은 AI가 읽고 가게를 찾는 데 써요. 이름이나 연락처는 적지 마세요.</p></form>
       <div class="tabs qt" id="qt" role="group" aria-label="예시로 찾기"></div>
-      <p class="hint" id="qh">적은 말은 AI가 읽고 가게를 찾는 데 써요. 이름이나 연락처는 적지 마세요.</p>
       <p class="cr" id="cr"></p>
       <p class="mc">지도 <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> · 자료 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></p>
     </div>
@@ -487,7 +491,7 @@ var peekH=0;
 function sheet(on){var b=$id("bs"),g=$id("grab");if(b.classList.contains("open")===on)return;b.classList.toggle("open",on);g.setAttribute("aria-expanded",on);g.setAttribute("aria-label",on?"가게 목록 접기":"가게 목록 펼치기");if(!on)$id("bsb").scrollTop=0}
 function fixed(){return getComputedStyle($id("bs")).position==="fixed"}
 function peek(){var b=$id("bs");if(!fixed()||b.classList.contains("open")||$id("p2").classList.contains("off"))return;
-  var h=$id("qh").getBoundingClientRect().bottom-b.getBoundingClientRect().top+16;peekH=Math.round(Math.min(h,innerHeight*.62));b.style.setProperty("--peek",peekH+"px")}
+  var h=$id("qt").getBoundingClientRect().bottom-b.getBoundingClientRect().top+16;peekH=Math.round(Math.min(h,innerHeight*.62));b.style.setProperty("--peek",peekH+"px")}
 // 지도 아래쪽은 바텀시트에 덮이므로 그만큼 띄워서 맞춤
 function under(){if(!fixed())return 0;return Math.max(0,$id("map").getBoundingClientRect().bottom-(innerHeight-peekH))}
 (function(){var g=$id("grab"),b=$id("bs"),y0=0,h0=0,on=false,moved=false;
@@ -546,6 +550,9 @@ $id("back").onclick=function(){if(host2)parent.postMessage({accFood:"back",n:dep
 addEventListener("popstate",page);
 history.scrollRestoration="manual";
 $id("all").onclick=function(){cur=null;detail();draw()};addEventListener("resize",function(){peek();view()});if(document.fonts)document.fonts.ready.then(peek);
+if(window.ResizeObserver){var ro=new ResizeObserver(function(){peek()});["eb","ans","qf","qt"].forEach(function(id){ro.observe($id(id))})}
+// 찾기 칸을 누르면 시트를 펼쳐 안내 문구와 태그까지 보이게 (폰 키보드가 올라와도 가려지지 않게)
+$id("qq").addEventListener("focus",function(){if(fixed())sheet(true)});
 // 결과 화면(index.html)이 추천받은 전시를 넘기며 부름
 var last="";
 window.openFood=function(items){var k=JSON.stringify(items.map(function(x){return x.name}));if(k!==last){last=k;showEx(items)}page()};
