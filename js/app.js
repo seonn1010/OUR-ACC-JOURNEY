@@ -266,11 +266,9 @@
   }
 
   // ---------- 문장 조합 (여기 글자만 바꾸면 화면 문장이 바뀐다) ----------
-  // 맨 위: "혼자 1시간 · 무료만이면". 관심 주제를 골랐으면 "혼자 1시간 · 무료만 · 명화·그림, 체험 좋아하면" (2026-12-16)
+  // 맨 위: "혼자 1시간 · 무료만이면" (관심 주제는 길어져서 넣지 않음, 2026-12-16)
   function situationText() {
-    const base = whoWith() + " " + label("time", state.time) + " · " + label("paid", state.paid);
-    if (!state.tastes.length) return withMyeon(base);
-    return base + " · " + state.tastes.map((t) => label("tastes", t)).join(", ") + " 좋아하면";
+    return withMyeon(whoWith() + " " + label("time", state.time) + " · " + label("paid", state.paid));
   }
   // 추천 이유 첫 줄 (안 1, 2026-12-04): 아래 큰 글씨와 한 문장으로 이어지게 "~라면," 꼴로 만든다
   //   주제 "명화·그림을 좋아한다면," / 동행 "친구·커플과 왔다면," / 그 밖의 좋은 점 "다녀온 분들 말로는," / 새 전시·곧 끝남 "일정을 보면,"

@@ -329,7 +329,7 @@ body{background:#E4E9F2;color:#16213A;padding:0;margin:0;font-family:"Noto Sans 
 .af{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:0 0 10px}.af input{min-width:0;min-height:52px;padding:0 16px;font:inherit;font-size:16px;color:#16213A;background:#fff;border:1.5px solid #8593AB;border-radius:14px;box-sizing:border-box}.af input::placeholder{color:#66718A}
 .af button{min-height:52px;padding:0 18px;font:inherit;font-size:16px;font-weight:700;color:#fff;background:#1A5CFA;border:0;border-radius:14px;white-space:nowrap;cursor:pointer}.af button:disabled{background:#66718A;cursor:default}
 #p3 .tabs{flex-wrap:wrap;margin:0;padding:2px 0}.hint{word-break:keep-all;font-size:12px;color:#4B5565;line-height:1.5;margin:10px 4px 0}
-.say{font-size:17px;font-weight:700;color:#093076;line-height:1.5;margin:0 4px 12px;word-break:keep-all}#ans{margin:24px 0 0}#ans:empty{margin:0}
+.say{font-size:17px;font-weight:700;color:#093076;line-height:1.5;margin:0 4px 12px;word-break:keep-all}#ans{margin:0}#ans:empty{margin:0}
 .chs{display:grid;gap:8px;margin:0 0 20px}.chs button{min-height:52px;padding:8px 16px;font:inherit;font-size:16px;font-weight:700;text-align:left;color:#093076;background:#fff;border:1.5px solid #B9CEFB;border-radius:14px;cursor:pointer}.chs button[aria-pressed=true]{background:#093076;border-color:#093076;color:#fff}
 .rvw{font-size:15px;line-height:1.55;color:#16213A;background:#fff;border-radius:16px;padding:12px 16px;margin:0 0 10px;word-break:keep-all}
 @media(min-width:820px){#p3{width:480px}#p2{width:860px;display:grid;grid-template-columns:minmax(0,1fr) 380px;column-gap:24px;align-items:start;padding:24px}#p2 .top{grid-column:1/-1}#p2 .stick{top:20px;padding:0}.mapb{height:min(620px,calc(100vh - 80px))}.s,.l{scroll-margin-top:20px}#p2 .lists .eat:first-child,#p2 .lists .eat[hidden]+.eat,#p2 .lists .eat[hidden]+.eat[hidden]+.go3{margin-top:0}}
@@ -350,10 +350,8 @@ body{background:#E4E9F2;color:#16213A;padding:0;margin:0;font-family:"Noto Sans 
 .dots button[aria-current=true]::before{background:#6B7688}
 .dots button:focus-visible,.grab:focus-visible{outline:2px solid #1A5CFA;outline-offset:2px}
 #eb .dt{margin:12px 0 0}
-.q{margin:20px 0 10px}.q label{display:block;font-size:17px;font-weight:800;color:#093076;line-height:1.4;margin:0 4px 10px}.q .af{margin:0}
+.q{margin:4px 0 16px}.q label{display:block;font-size:17px;font-weight:800;color:#093076;line-height:1.4;margin:0 4px 10px}.q .af{margin:0}
 .q input{border-color:#C6D0E0}
-.qt{flex-wrap:wrap;margin:0;padding:2px 0;overflow:visible}
-.qt button{font-weight:500;min-height:34px;padding:0 12px;color:#4B5565;background:#EEF1F6;border-color:#EEF1F6}
 #ans .say{font-size:15px;margin:0 4px 10px}
 #ans .s{margin:0;align-items:center;border:1.5px solid #E6EAF1;box-shadow:none}#ans .s[aria-pressed=true]{border-color:#C6D0E0;background:#fff}
 #ans .dt{margin:12px 0 0}#ans .rvw{background:#F5F6F8;font-size:14px;margin:10px 0 0}#ans .hint{margin:8px 4px 0}#ans .chs{margin:0}
@@ -384,7 +382,7 @@ body{background:#E4E9F2;color:#16213A;padding:0;margin:0;font-family:"Noto Sans 
 @media(max-width:360px){.fpic{width:76px;height:88px}.bs .s{grid-template-columns:76px minmax(0,1fr);gap:10px;padding:8px}.car .s{flex-basis:90%}}
 /* 2026-12-16 모바일: 키가 작은 폰(~740px, 아이폰 SE 등)은 지도가 보이도록 부제·여백·사진을 줄이고 후기 근거는 펼쳤을 때만 */
 @media(max-width:819px) and (max-height:740px){#es{display:none}#p2 .top h1{font-size:20px;margin-bottom:6px}.fpic{width:76px;height:88px}.bs .s{grid-template-columns:76px minmax(0,1fr);gap:10px;padding:8px}
-  .q{margin:12px 0 8px}.q label{font-size:16px;margin-bottom:8px}.q input,.q button{min-height:46px}#ans .say{margin-bottom:8px}.bs:not(.open) #ans .rvw,.bs:not(.open) #ans .hint,.bs:not(.open) #ans .cr{display:none}}
+  .q{margin:2px 0 12px}.q label{font-size:16px;margin-bottom:8px}.q input,.q button{min-height:46px}#ans .say{margin-bottom:8px}.bs:not(.open) #ans .rvw,.bs:not(.open) #ans .hint,.bs:not(.open) #ans .cr{display:none}}
 .rc{font-size:12px;font-weight:400;color:#8A93A6;margin-left:6px;white-space:nowrap}
 body,button,input,#map,.mk{font-family:Pretendard,"Malgun Gothic",sans-serif}
 </style></head><body>
@@ -399,10 +397,9 @@ body,button,input,#map,.mk{font-family:Pretendard,"Malgun Gothic",sans-serif}
   <div class="bs" id="bs">
     <button type="button" class="grab" id="grab" aria-controls="bsb" aria-expanded="false" aria-label="가게 목록 펼치기"><span class="gl">가게 카드 보기</span></button>
     <div class="bsb" id="bsb">
+      <form class="q" id="qf"><label for="qq">어떤 곳에 가고 싶으세요?</label><div class="af"><input id="qq" type="text" maxlength="100" autocomplete="off" enterkeyhint="search" placeholder="예) 분위기 좋은 한옥 카페, 조용한 디저트 맛집"><button id="qb">찾기</button></div><p class="hint" id="qh">적은 말은 AI가 읽고 가게를 찾는 데 써요. 이름이나 연락처는 적지 마세요.</p></form>
       <div id="eb"><div class="car" id="eat" role="group" aria-label="전시와 어울리는 가게"></div><div class="dots" id="dots"></div></div>
       <div id="ans" aria-live="polite" hidden></div>
-      <form class="q" id="qf"><label for="qq">어떤 곳에 가고 싶으세요?</label><div class="af"><input id="qq" type="text" maxlength="100" autocomplete="off" enterkeyhint="search" placeholder="예) 분위기 좋은 한옥 카페, 조용한 디저트 맛집"><button id="qb">찾기</button></div><p class="hint" id="qh">적은 말은 AI가 읽고 가게를 찾는 데 써요. 이름이나 연락처는 적지 마세요.</p></form>
-      <div class="tabs qt" id="qt" role="group" aria-label="예시로 찾기"></div>
       <p class="cr" id="cr"></p>
       <p class="mc">지도 <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> · 자료 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></p>
     </div>
@@ -505,7 +502,7 @@ function gl(){var s=cur,e=document.querySelector("#grab .gl");if(!e)return;if(!s
 function isMin(){return $id("bs").classList.contains("min")}
 function fixed(){return getComputedStyle($id("bs")).position==="fixed"}
 function peek(){var b=$id("bs");if(!fixed()||b.classList.contains("open")||$id("p2").classList.contains("off"))return;
-  var h=$id("qt").getBoundingClientRect().bottom-b.getBoundingClientRect().top+16;peekH=Math.round(Math.min(h,innerHeight*.62));b.style.setProperty("--peek",peekH+"px")}
+  var e=$id("eb").hidden?$id("ans"):$id("eb"),h=e.getBoundingClientRect().bottom-b.getBoundingClientRect().top+16;peekH=Math.round(Math.min(h,innerHeight*.62));b.style.setProperty("--peek",peekH+"px")}
 // 지도 아래쪽은 바텀시트에 덮이므로 그만큼 띄워서 맞춤
 function under(){if(!fixed())return 0;return Math.max(0,$id("map").getBoundingClientRect().bottom-(innerHeight-(isMin()?MINH:peekH)))}
 (function(){var g=$id("grab"),b=$id("bs"),y0=0,h0=0,on=false,moved=false;
@@ -553,8 +550,6 @@ function show(q,d,pk){var ch=d.choices||[],s=d.store&&ST.filter(function(x){retu
   var p=PIC[s.id],un=d.unknown||[];
   ansHtml('<p class="say">'+esc(say)+'</p><button type="button" class="s" data-id="'+s.id+'"><span class="fpic">'+(p?'<img src="'+p.img+'" alt="'+esc(s.n+" "+p.menu)+'">':"사진<br>준비 중")+'</span><span><span class="n">'+esc(s.n)+rc(s)+'</span><span class="i">'+esc(kindOf(s))+"<br>광장에서 걸어서 "+mins(s)+((d.tags||[]).length?"<br>"+d.tags.map(function(g){return"#"+esc(g)}).join(" "):"")+"</span></span></button>"+(d.review?'<p class="rvw">'+esc(d.review)+"</p>":"")+(un.length?'<p class="hint">후기 자료로 확인하지 못한 조건: '+esc(un.join(", "))+"</p>":"")+(p?'<p class="cr">사진: <a href="'+p.cr[2]+'" target="_blank" rel="noopener">'+p.cr[0]+"</a> ("+p.cr[1]+")</p>":""));
   cur=s;host="ans";detail();draw()}
-$id("qt").innerHTML=[["조용한","조용한"],["부모님과","부모님과"],["디저트맛집","디저트 맛집"]].map(function(t){return'<button type="button" data-v="'+esc(t[1])+'">#'+esc(t[0])+"</button>"}).join("");
-$id("qt").onclick=function(e){var b=e.target.closest("button");if(b){$id("qq").value=b.dataset.v;ask(b.dataset.v)}};
 $id("qf").onsubmit=function(e){e.preventDefault();if($id("qb").disabled)return;$id("qq").blur();ask($id("qq").value)};
 // ── 1 추천 카드 → 2 지도와 맛집 (폰의 뒤로 가기로도 돌아옴). d = 추천 카드에서 몇 번 넘어왔는지 ──
 function depth(){return history.state&&history.state.d||0}
@@ -564,7 +559,7 @@ $id("back").onclick=function(){if(host2)parent.postMessage({accFood:"back",n:dep
 addEventListener("popstate",page);
 history.scrollRestoration="manual";
 $id("all").onclick=function(){cur=null;detail();draw()};addEventListener("resize",function(){peek();view()});if(document.fonts)document.fonts.ready.then(peek);
-if(window.ResizeObserver){var ro=new ResizeObserver(function(){peek()});["eb","ans","qf","qt"].forEach(function(id){ro.observe($id(id))})}
+if(window.ResizeObserver){var ro=new ResizeObserver(function(){peek()});["eb","ans","qf"].forEach(function(id){ro.observe($id(id))})}
 // 찾기 칸을 누르면 시트를 펼쳐 안내 문구와 태그까지 보이게 (폰 키보드가 올라와도 가려지지 않게)
 $id("qq").addEventListener("focus",function(){if(fixed())sheet(true)});
 // 결과 화면(index.html)이 추천받은 전시를 넘기며 부름
