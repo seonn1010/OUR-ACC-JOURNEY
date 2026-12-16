@@ -15,6 +15,7 @@ window.PLACES = {
   "아시아문화박물관 아시아이야기지도(B3)": { entranceImage: "", directionTip: "" },
   "어린이문화원 다목적홀": { entranceImage: "", directionTip: "" },
   "문화정보원 대나무정원": { entranceImage: "", directionTip: "" },
+  "문화정보원 도서관 이벤트홀(B3)": { entranceImage: "", directionTip: "" },   // 《아시아의 겨울과 새해》 (웹앱 v40, 2026-12-16)
 };
 window.PLACE_PLACEHOLDER = "assets/entrance/placeholder.svg";
 window.PLACE_TIP_PENDING = "입구 사진과 길 안내를 준비하고 있어요. 지금은 ACC 안내데스크에 물어봐 주세요.";
