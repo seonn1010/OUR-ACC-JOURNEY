@@ -357,11 +357,6 @@ button:disabled { cursor: default; }
 .car-dots button { width: 22px; height: 28px; border: 0; background: none; padding: 0; display: grid; place-items: center; cursor: pointer; }
 .car-dots button::before { content: ""; width: 8px; height: 8px; border-radius: 999px; background: #C5CCD8; transition: width .2s, background .2s; }
 .car-dots button.on::before { width: 20px; background: var(--blue); }
-.car-arrow {
-  width: 36px; height: 36px; border-radius: 999px; border: 1px solid #DCE3F0; background: #fff; color: var(--navy);
-  font-size: 18px; font-weight: 700; display: grid; place-items: center; cursor: pointer; padding: 0;
-}
-.car-arrow:disabled { opacity: .35; cursor: default; }
 .cards-wrap { position: relative; }
 /* 카드 하나가 92% 폭(2026-12-10, 86%에서 넓힘), 오른쪽에 다음 카드가 살짝 보인다. 화면 양옆 여백까지 써서 끝까지 밀린다 */
 .cards.car {
@@ -378,12 +373,16 @@ button:disabled { cursor: default; }
 
 /* ---------- 사후 설문 B안 (2026-12-10): 결과 화면 아래 점수 바 → 바텀 시트 ---------- */
 /* .peek는 카드 넘기기 애니메이션(.cards.car.peek)이 쓰고 있어서 이름을 score-bar로 */
-/* 2026-12-16: 떠 있는 바 → 결과 화면 맨 끝의 상자 (버튼·출처 아래) */
+/* 2026-12-16: 결과 화면을 맨 끝까지 내렸을 때만 떠오른다 (js scoreBar). 끝에 바 높이만큼 빈 자리를 둬서 버튼·출처를 가리지 않음 */
 .score-bar {
-  display: none; margin-top: 20px; margin-bottom: env(safe-area-inset-bottom);
+  position: fixed; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); z-index: 15; width: calc(100% - 20px); max-width: 460px;
   background: #fff; border-radius: 22px; padding: 12px 14px 14px; border: 1.5px solid var(--light);
+  box-shadow: 0 6px 20px rgba(9, 48, 118, .12);
+  transform: translate(-50%, 140%); visibility: hidden;
+  transition: transform .35s cubic-bezier(.2, .8, .2, 1), visibility 0s .35s;
 }
-.score-bar.on { display: block; }
+.score-bar.on { transform: translate(-50%, 0); visibility: visible; transition: transform .35s cubic-bezier(.2, .8, .2, 1), visibility 0s; }
+body.score-mode #screen-result::after { content: ""; display: block; flex: none; height: 112px; }
 .score-bar-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
 .score-bar-top .q-title { margin: 0; }
 .score-bar-hint { font-size: 12px; font-weight: 500; color: var(--sub); white-space: nowrap; margin-left: 8px; }

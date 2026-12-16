@@ -566,8 +566,6 @@
     const n = carCards().length;
     $("r-pos").textContent = i + 1 + " / " + n;
     [...$("r-dots").children].forEach((d, k) => { d.classList.toggle("on", k === i); d.setAttribute("aria-current", k === i ? "true" : "false"); });
-    $("r-prev").disabled = i === 0;
-    $("r-next").disabled = i === n - 1;
   }
   function carHintOff() { car.seen = true; }
   function carGo(i) {
@@ -609,8 +607,6 @@
     if (i > 0) { carHintOff(); Api.event("card_next"); }
   }, { passive: true });
   $("r-cards").addEventListener("animationend", (e) => { if (e.animationName === "car-peek") $("r-cards").classList.remove("peek"); });
-  $("r-prev").addEventListener("click", () => carGo(carIndex() - 1));
-  $("r-next").addEventListener("click", () => carGo(carIndex() + 1));
 
   // 추천 이유·관람 팁 자동 넘김: 결과 화면이 보일 때만, 여러 개인 상자마다 같은 타이머로 같이 넘어간다
   const ROTATE_MS = 4000;
@@ -658,12 +654,15 @@
   function scorePressed() {
     document.querySelectorAll("#score-bar-opts .opt").forEach((b) => b.setAttribute("aria-pressed", b.dataset.value === state.expect ? "true" : "false"));
   }
-  // 점수 바: 결과 화면이고, 이번 결과의 설문을 아직 안 냈고, 시트가 닫혀 있을 때만
+  // 점수 바: 결과 화면이고, 이번 결과의 설문을 아직 안 냈고, 시트가 닫혀 있고, 맨 끝까지 내렸을 때만 (2026-12-16)
+  //   다시 위로 올리면 내려가서 맛집 추천받기 버튼을 가리지 않는다
+  function atEnd() { return window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 60; }
   function scoreBar(onResult) {
     const on = onResult && !state.surveyDone;
-    $("score-bar").classList.toggle("on", on && !sheetOn);
     document.body.classList.toggle("score-mode", on);
+    $("score-bar").classList.toggle("on", on && atEnd() && !sheetOn);
   }
+  window.addEventListener("scroll", () => { if (!sheetOn && !$("screen-result").hidden) scoreBar(true); }, { passive: true });
   function resetPost() {
     state.expect = ""; state.why = []; sheetOpened = false; lastExpect = "";
     setPressed("expect", []); scorePressed();
