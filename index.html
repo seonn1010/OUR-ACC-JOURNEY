@@ -7,7 +7,7 @@
   <meta name="format-detection" content="telephone=no">
   <title>OUR ACC JOURNEY</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-  <link rel="stylesheet" href="css/style.css?v=40">
+  <link rel="stylesheet" href="css/style.css?v=41">
 </head>
 <body>
 <main class="app">
@@ -123,8 +123,9 @@
     <p class="source" id="r-credit">포스터 출처: ACC 국립아시아문화전당 공식 누리집</p>
     <p class="source" id="r-review-credit" hidden>관람 후기 출처: 네이버 블로그</p>
 
-    <div class="bottom result-bottom">
+    <div class="bottom result-bottom two">
       <button class="btn-secondary" id="btn-redo" type="button">다시 고를래요</button>
+      <button class="btn-primary" id="btn-food" type="button">맛집 추천받기</button>
     </div>
   </section>
 
@@ -207,6 +208,9 @@
     </div>
   </div>
 
+  <!-- 맛집·카페 추천: 추천 결과 위에 덮는 화면 (food.html) -->
+  <iframe class="food-frame" id="food-frame" title="맛집·카페 추천" hidden></iframe>
+
   <div class="toast" id="toast" role="status" hidden></div>
 </main>
 
@@ -214,6 +218,6 @@
 <script src="js/api.js?v=35"></script>
 <script src="js/reasons.js?v=33"></script>
 <script src="js/places.js?v=37"></script>
-<script src="js/app.js?v=40"></script>
+<script src="js/app.js?v=41"></script>
 </body>
 </html>

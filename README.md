@@ -9,6 +9,7 @@
 - `js/config.js` — **Apps Script 주소 한 줄** (`window.API_URL`)
 - `js/api.js` — 주고받기 (POST는 `Content-Type: text/plain`으로 JSON 문자열)
 - `js/app.js` — 화면 동작 + 결과 문장 조합 (문장 글자는 여기서 바꾼다)
+- `food.html` — 맛집·카페 추천 (지도·가게 목록·말로 찾기). 결과 화면의 `맛집 추천받기`를 누르면 iframe으로 덮어서 연다. 직접 고치지 말고 팀 저장소 `박대식/ACC전시별_맛집동선_시안.html`에서 다시 만든다. 문장으로 찾기는 `dongmyeong-matjip.vercel.app/api/ask`를 부르며, 그쪽 `ALLOWED_ORIGINS`에 이 주소가 있어야 동작한다
 - `mock/` — 가짜 서버와 가짜 포스터. `API_URL`이 비어 있을 때만 불러온다
 
 ## 서버 연결
