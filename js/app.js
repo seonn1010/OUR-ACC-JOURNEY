@@ -808,6 +808,31 @@
   }
 
 
+  // ---------- 맛집 추천: 추천받은 전시를 food.html에 넘긴다. 폰의 뒤로 가기로도 결과로 돌아온다 ----------
+  let foodReady = null;
+  function foodFrame() {
+    if (!foodReady) foodReady = new Promise((ok) => {
+      const f = $("food-frame");
+      f.addEventListener("load", () => ok(f.contentWindow), { once: true });
+      f.src = "food.html";
+    });
+    return foodReady;
+  }
+  function showFood(on) {
+    const f = $("food-frame");
+    if (f.hidden === !on) return;
+    f.hidden = !on;
+    document.body.classList.toggle("food-open", on);
+    if (!on) return $("btn-food").focus({ preventScroll: true });
+    const items = state.result.items.map((it) => ({ name: it.name, card: it.card || {} }));
+    foodFrame().then((w) => { if (!f.hidden) w.openFood(items); });
+  }
+  function bindFood() {
+    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+    $("btn-food").addEventListener("click", () => { history.pushState({ food: 1 }, "", "#food"); showFood(true); });
+    window.addEventListener("popstate", () => showFood(location.hash === "#food" && !!state.result && !$("screen-result").hidden));
+  }
+
   // ---------- 오류·빈 결과 ----------
   function showError(code) {
     Api.event("error", code);
@@ -868,6 +893,7 @@
     $("btn-redo").addEventListener("click", openRetry);
     bindSheet();
     bindPlace();
+    bindFood();
     $("btn-post-send").addEventListener("click", sendPost);
     $("btn-retry-send").addEventListener("click", sendRetry);
     $("btn-retry-skip").addEventListener("click", () => backToInput(false));
