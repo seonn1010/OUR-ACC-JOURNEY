@@ -54,9 +54,13 @@
     const pool = EXHIBITS.filter((e) => paidOk || !e.data.paid);
     const score = (e) => inp.topics.reduce((s, t) => s + (e.data.tags[t] || 0) * 10, 0);
     pool.sort((a, b) => score(b) - score(a));
-    const picks = pool.slice(0, inp.minutes === 120 ? 2 : 1);
+    const one = inp.minutes !== 120, seen = one && Array.isArray(p.seen) ? p.seen : [];
+    let rest = pool.filter((e) => !seen.includes(e.name));
+    if (!rest.length) rest = pool;
+    const picks = rest.slice(0, one ? 1 : 2);
     const result = { date, route: picks.map((e) => e.name), totalMin: picks.reduce((t, e) => t + e.data.minutes, 0),
-      intro: !inp.topics.length, blurbs: picks.map((e) => e.blurb), reasons: picks.map(() => ""), fee: "", logged: true };
+      intro: !inp.topics.length, blurbs: picks.map((e) => e.blurb), reasons: picks.map(() => ""), fee: "", logged: true,
+      rank: one ? pool.length - rest.length + 1 : 1, left: one ? Math.max(0, rest.length - 1) : 0 };
     const out = { rid: p.rid, result, choices: CHOICES, items: picks.map((e, i) => ({ ...e, rank: i + 1, reasons: "" })) };
     if (!picks.length) out.error = "no_match";
     return out;

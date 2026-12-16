@@ -435,6 +435,11 @@ body.sheet-open { overflow: hidden; }
 /* ---------- 맛집 추천 ---------- */
 .result-bottom.two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .result-bottom.two button { min-width: 0; padding: 0 8px; margin: 0; height: 52px; white-space: nowrap; font-size: 16px; font-weight: 700; }
+.result-bottom.two button[hidden] { display: none; }
+.result-bottom.two.solo #btn-food { grid-column: 1 / -1; }
+.other-line { grid-column: 1 / -1; text-align: center; font-size: 13px; color: var(--sub); }
+.other-line[hidden] { display: none; }
+.result-bottom.two .other-line button { height: auto; min-height: 36px; padding: 0 12px; font-size: 13px; font-weight: 500; }
 .food-frame { position: fixed; inset: 0; z-index: 60; width: 100%; height: 100%; border: 0; background: var(--bg); }
 .food-frame[hidden] { display: none; }
 body.food-open { overflow: hidden; }

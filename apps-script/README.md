@@ -20,7 +20,7 @@
 
 ## 주고받기 (모두 POST, Content-Type: text/plain, 본문은 JSON 문자열)
 - `type: "posters"` → `{ posters: [{ id, image }] }` (오늘 열려 있는 전시)
-- `type: "recommend"` → `{ rid, date, intro, totalMin, fee, logged, choices, items[] }` / 맞는 전시가 없으면 `error: "no_match"`
+- `type: "recommend"` (1시간은 `seen: [이미 보여 준 전시 이름]`을 함께 보내면 다음 순위 전시를 준다. `result.rank` = 몇 번째 추천인지, `result.left` = 더 보여 줄 수 있는 수, 웹앱 v42~) → `{ rid, date, intro, totalMin, fee, logged, choices, items[] }` / 맞는 전시가 없으면 `error: "no_match"`
   - `choices`: 사후 설문·다시 고르기 보기 `{ good: GOOD, bad: BAD }` (Code.gs 목록 그대로)
   - 보기 글자는 설문 값(`커플·친구`, `60/120`, `괜찮음/무료만`)과 페이지 버튼 글자(`친구·커플`, `1시간/2시간`, `유료도 OK`) 둘 다 받음 (`API_ALIAS`)
   - `items[]` (설문 결과 카드와 같은 내용)
