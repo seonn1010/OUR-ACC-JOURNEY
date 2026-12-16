@@ -304,7 +304,7 @@
   }
 
   // ---------- 문장 조합 (여기 글자만 바꾸면 화면 문장이 바뀐다) ----------
-  // 맨 위: "혼자 1시간 · 무료만이면"
+  // 맨 위: "혼자 1시간 · 무료만이면" (관심 주제는 길어져서 넣지 않음, 2026-12-16)
   function situationText() {
     return withMyeon(whoWith() + " " + label("time", state.time) + " · " + label("paid", state.paid));
   }
@@ -595,7 +595,7 @@
   }
 
   // ---------- 결과 옆으로 넘기기 (전시 2개 이상, 2026-12-04) ----------
-  //   몇 번째인지 + 점 + ‹ › 버튼, 오른쪽에 다음 카드가 살짝 보임, "다음 전시 ›" 안내(한 번 넘기면 사라짐), 1.2초 뒤 한 번 살짝 밀어 보여 줌
+  //   몇 번째인지 + 점 + ‹ › 버튼, 오른쪽에 다음 카드가 살짝 보임, 1.2초 뒤 한 번 살짝 밀어 보여 줌
   const car = { seen: false, timer: 0, go: 0 };
   function carCards() { return $("r-cards").querySelectorAll(".ex-group"); }
   function carIndex() {
@@ -609,10 +609,8 @@
     const n = carCards().length;
     $("r-pos").textContent = i + 1 + " / " + n;
     [...$("r-dots").children].forEach((d, k) => { d.classList.toggle("on", k === i); d.setAttribute("aria-current", k === i ? "true" : "false"); });
-    $("r-prev").disabled = i === 0;
-    $("r-next").disabled = i === n - 1;
   }
-  function carHintOff() { car.seen = true; $("r-hint").classList.add("gone"); }
+  function carHintOff() { car.seen = true; }
   function carGo(i) {
     const cards = carCards();
     if (!cards[i]) return;
@@ -631,8 +629,6 @@
     box.classList.remove("peek");
     box.classList.toggle("car", on);
     $("r-nav").hidden = !on;
-    $("r-hint").hidden = !on;
-    $("r-hint").classList.remove("gone");
     car.seen = false;
     if (!on) return;
     $("r-dots").innerHTML = "";
@@ -654,8 +650,6 @@
     if (i > 0) { carHintOff(); Api.event("card_next"); }
   }, { passive: true });
   $("r-cards").addEventListener("animationend", (e) => { if (e.animationName === "car-peek") $("r-cards").classList.remove("peek"); });
-  $("r-prev").addEventListener("click", () => carGo(carIndex() - 1));
-  $("r-next").addEventListener("click", () => carGo(carIndex() + 1));
 
   // 추천 이유·관람 팁 자동 넘김: 결과 화면이 보일 때만, 여러 개인 상자마다 같은 타이머로 같이 넘어간다
   const ROTATE_MS = 4000;
@@ -703,12 +697,15 @@
   function scorePressed() {
     document.querySelectorAll("#score-bar-opts .opt").forEach((b) => b.setAttribute("aria-pressed", b.dataset.value === state.expect ? "true" : "false"));
   }
-  // 점수 바: 결과 화면이고, 이번 결과의 설문을 아직 안 냈고, 시트가 닫혀 있을 때만
+  // 점수 바: 결과 화면이고, 이번 결과의 설문을 아직 안 냈고, 시트가 닫혀 있고, 맨 끝까지 내렸을 때만 (2026-12-16)
+  //   다시 위로 올리면 내려가서 맛집 추천받기 버튼을 가리지 않는다
+  function atEnd() { return window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 60; }
   function scoreBar(onResult) {
     const on = onResult && !state.surveyDone;
-    $("score-bar").classList.toggle("on", on && !sheetOn);
     document.body.classList.toggle("score-mode", on);
+    $("score-bar").classList.toggle("on", on && atEnd() && !sheetOn);
   }
+  window.addEventListener("scroll", () => { if (!sheetOn && !$("screen-result").hidden) scoreBar(true); }, { passive: true });
   function resetPost() {
     state.expect = ""; state.why = []; sheetOpened = false; lastExpect = "";
     setPressed("expect", []); scorePressed();
