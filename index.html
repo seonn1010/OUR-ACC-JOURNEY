@@ -7,7 +7,7 @@
   <meta name="format-detection" content="telephone=no">
   <title>OUR ACC JOURNEY</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-  <link rel="stylesheet" href="css/style.css?v=45">
+  <link rel="stylesheet" href="css/style.css?v=46">
 </head>
 <body>
 <main class="app">
@@ -118,8 +118,14 @@
       <div class="cards" id="r-cards"></div>
     </div>
     <div class="bottom result-bottom two">
+      <button class="btn-secondary" id="btn-other" type="button" hidden>다른 전시 볼래요</button>
       <button class="btn-secondary" id="btn-redo" type="button">다시 고를래요</button>
       <button class="btn-primary" id="btn-food" type="button">맛집 추천받기</button>
+      <!-- 1시간(전시 1개) 결과에서만 (2026-12-16) -->
+      <div class="other-line" id="other-line" hidden>
+        <p id="other-end" hidden>이 조건에 맞는 전시는 여기까지예요</p>
+        <button class="text-link" id="btn-cond" type="button">조건 바꾸기</button>
+      </div>
     </div>
     <p class="source" id="r-credit">포스터 출처: ACC 국립아시아문화전당 공식 누리집</p>
     <p class="source" id="r-review-credit" hidden>관람 후기 출처: 네이버 블로그</p>
@@ -202,6 +208,6 @@
 <script src="js/config.js?v=35"></script>
 <script src="js/api.js?v=35"></script>
 <script src="js/reasons.js?v=33"></script>
-<script src="js/app.js?v=46"></script>
+<script src="js/app.js?v=47"></script>
 </body>
 </html>

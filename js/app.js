@@ -10,6 +10,7 @@
     tastes: [],
     agree: false,
     lastPayload: null,
+    shown: null,   // 지금 화면에 보이는 결과를 받은 요청 (2026-12-16)
     inputAt: 0,
     result: null,
     resultAt: 0,
@@ -229,6 +230,48 @@
     };
   }
 
+  // ---------- 다른 전시 볼래요 (1시간만, 2026-12-16) ----------
+  // 본 전시 이름(seen)을 함께 보내면 서버(Code.gs recommend)가 그 전시를 빼고 다음 순위를 준다. 점수 계산은 그대로다
+  function leftCount() { const r = state.result && state.result.result; return (r && r.left) || 0; }
+  function shownNames() { return (state.shown.seen || []).concat(state.result.items.map((it) => it.name)); }
+  function sameAnswers(a, b) {
+    const key = (p) => JSON.stringify([p.companion, p.minutes, p.topics.slice().sort(), p.paid, p.date]);
+    return !!a && !!b && key(a) === key(b);
+  }
+  // 조건을 똑같이 다시 넣어도 다음 전시가 나온다. 조건이 바뀌었거나 끝까지 봤으면 1등부터
+  function withSeen(payload) {
+    if (payload.minutes === 60 && leftCount() && sameAnswers(payload, state.shown)) payload.seen = shownNames();
+    return payload;
+  }
+  let otherBusy = false;
+  async function otherShow() {
+    if (otherBusy || !leftCount()) return;
+    otherBusy = true;
+    const payload = Object.assign({}, state.shown, { rid: newRequestId(), seen: shownNames() });
+    show("loading");
+    try {
+      const res = await Api.post(payload);
+      if (!res || res.error || !Array.isArray(res.items) || !res.items.length) throw new Error((res && res.error) || "empty");
+      state.lastPayload = payload;
+      applyResult(res);
+    } catch (err) {
+      console.warn(err);
+      show("result");   // 보던 전시는 그대로 둔다
+      toast("다른 전시를 불러오지 못했어요. 다시 눌러 주세요");
+    } finally {
+      otherBusy = false;
+    }
+  }
+  function applyResult(res) {
+    state.result = res;
+    state.shown = state.lastPayload;
+    state.resultAt = Date.now();
+    state.surveyDone = false;
+    resetPost();
+    renderResult();
+    show("result");
+  }
+
   async function sendRecommend(payload) {
     state.lastPayload = payload;
     show("loading");
@@ -241,12 +284,7 @@
     }
     if (!res || res.error) return showError(res ? res.error : "fail");
     if (!Array.isArray(res.items) || !res.items.length) return showError("no_match");
-    state.result = res;
-    state.resultAt = Date.now();
-    state.surveyDone = false;
-    resetPost();
-    renderResult();
-    show("result");
+    applyResult(res);
   }
 
   // ---------- 결과 화면 ----------
@@ -534,7 +572,7 @@
 
   function renderResult() {
     const r = state.result;
-    const note = noteText(r.items);
+    const note = state.shown.seen ? "" : noteText(r.items);   // 다음 순위 전시에는 안 맞는 말이라 첫 추천에서만
     $("r-situation").textContent = situationText();
     $("r-title").textContent = r.items.length > 1 ? "이 전시들이에요" : "이 전시예요";
     if (r.items.length > 1) $("r-title").appendChild(el("span", "result-count", r.items.length + "개"));
@@ -545,6 +583,13 @@
     box.innerHTML = "";
     r.items.forEach((it, i, arr) => box.appendChild(renderExhibit(it, i, arr.length)));
     carSetup(r.items.length);
+    // 1시간이면 '다시 고를래요' 자리에 '다른 전시 볼래요', 조건 바꾸기는 아래 작은 글씨로
+    const one = state.shown.minutes === 60, more = leftCount() > 0;
+    $("btn-redo").hidden = one;
+    $("btn-other").hidden = !one || !more;
+    $("other-line").hidden = !one;
+    $("other-end").hidden = more;
+    $("btn-food").parentElement.classList.toggle("solo", one && !more);
     // 후기 숫자가 하나라도 보이면 맨 아래에 후기 출처 한 줄
     $("r-review-credit").hidden = !r.items.some((it) => reasonsOf(it).some((x) => /후기/.test(x.ev)));
   }
@@ -848,8 +893,10 @@
     $("agree").addEventListener("change", (e) => { state.agree = e.target.checked; renderSubmit(); });
 
     $("btn-start").addEventListener("click", () => { state.inputAt = Date.now(); Api.event("start"); show("input"); });
-    $("btn-recommend").addEventListener("click", () => { if (canSubmit()) { Api.event("submit"); sendRecommend(buildPayload()); } });
+    $("btn-recommend").addEventListener("click", () => { if (canSubmit()) { Api.event("submit"); sendRecommend(withSeen(buildPayload())); } });
     $("btn-redo").addEventListener("click", openRetry);
+    $("btn-cond").addEventListener("click", openRetry);
+    $("btn-other").addEventListener("click", otherShow);
     bindSheet();
     bindFood();
     $("btn-post-send").addEventListener("click", sendPost);
