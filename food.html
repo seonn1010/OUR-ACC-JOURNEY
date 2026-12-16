@@ -364,7 +364,7 @@ body{background:#E4E9F2;color:#16213A;padding:0;margin:0;font-family:"Noto Sans 
 .bs .mc{text-align:left;margin:8px 4px 0}
 @media(max-width:819px){
   #p2{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
-  #p2 .top{flex:none}#p2 .top h1{margin-top:12px}
+  #p2 .top{flex:none}#p2 .top .back{margin:0}#p2 .top h1{margin-top:0}
   #p2 .stick{position:relative;flex:1 1 auto;min-height:0;padding:4px 0 0;background:none}
   #p2 .mapb{height:100%;border-radius:22px 22px 0 0}
   .bs{position:fixed;left:0;right:0;bottom:0;z-index:6;max-width:430px;margin:0 auto;height:calc(var(--peek,340px) + env(safe-area-inset-bottom));display:flex;flex-direction:column;border-radius:24px 24px 0 0;box-shadow:0 -4px 16px rgba(9,48,118,.08);transition:height .3s cubic-bezier(.2,.8,.2,1)}
@@ -382,7 +382,7 @@ body,button,input,#map,.mk{font-family:Pretendard,"Malgun Gothic",sans-serif}
 <main class="duo">
 <section class="ph" id="p2">
   <div class="top"><button type="button" class="back" id="back"><svg width="20" height="20" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4L6 9l5 5"/></svg>추천 결과로</button>
-  <h1 id="eh" tabindex="-1">전시와 어울리는 곳</h1><p id="es">전시에서 본 이야기와 이어지는 가게예요.</p></div>
+  <h1 id="eh" tabindex="-1"></h1><p id="es">전시에서 본 이야기와 이어지는 가게예요.</p></div>
   <div class="stick">
     <div class="mapb"><div id="map" role="region" aria-label="맛집·카페 지도"></div><p class="fail" id="fail" hidden>지도를 불러오지 못했어요.<br>가게를 누르면 네이버 지도로 볼 수 있어요.</p><button type="button" class="all" id="all" hidden>가게 전체 보기</button></div>
   </div>
@@ -415,7 +415,7 @@ function btn(c,v,t,on){return'<button type="button" class="'+c+'" data-v="'+esc(
 // 2026-12-16 시안: 가게는 바텀시트 안 가로 카드 (여러 전시면 카드마다 전시 이름). 첫 가게를 골라 둔 채로 엶
 function showEx(items){rt=items.map(function(it){D[it.name]=it.card;return Object.assign({s:it.card.t||it.name,st:[]},byN[it.name],{n:it.name})});var n=rt.length;
   S=[];rt.forEach(function(x){x.st.forEach(function(p){if(!S.some(function(q){return q.id===p.id}))S.push(Object.assign({},byId[p.id],p,{x:x.s}))})});
-  $id("eh").textContent=S.length?"전시와 어울리는 곳":"맛집·카페 찾기";
+  $id("eh").textContent=(n>1?"전시":rt[0].s)+" 보고 갈 만한 맛집·카페";
   $id("es").textContent=S.length?"전시에서 본 이야기와 이어지는 가게예요.":"아래에 가고 싶은 곳을 적으면 한 곳을 골라 줘요.";
   $id("eat").innerHTML=S.map(function(s,k){return'<button type="button" class="s" data-id="'+s.id+'"><span class="fpic">'+(s.img?'<img src="'+s.img+'" alt="'+esc(s.n+" "+s.menu)+'">':"사진<br>준비 중")+'</span><span>'+(n>1?'<span class="x">'+esc(s.x)+"</span>":"")+'<span class="ep">'+esc(s.ep)+'</span><span class="w">'+esc(s.why)+'</span><span class="n"><span class="num">'+(k+1)+"</span>"+esc(s.n)+'</span><span class="i">'+esc(s.menu)+"<br>광장에서 걸어서 "+mins(s)+"</span></span></button>"}).join("");
   $id("dots").innerHTML=S.length>1?S.map(function(s,k){return'<button type="button" data-k="'+k+'" aria-label="'+(k+1)+"번 "+esc(s.n)+'" aria-current="'+!k+'"></button>'}).join(""):"";
