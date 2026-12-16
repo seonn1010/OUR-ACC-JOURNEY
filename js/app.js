@@ -266,9 +266,11 @@
   }
 
   // ---------- 문장 조합 (여기 글자만 바꾸면 화면 문장이 바뀐다) ----------
-  // 맨 위: "혼자 1시간 · 무료만이면"
+  // 맨 위: "혼자 1시간 · 무료만이면". 관심 주제를 골랐으면 "혼자 1시간 · 무료만 · 명화·그림, 체험 좋아하면" (2026-12-16)
   function situationText() {
-    return withMyeon(whoWith() + " " + label("time", state.time) + " · " + label("paid", state.paid));
+    const base = whoWith() + " " + label("time", state.time) + " · " + label("paid", state.paid);
+    if (!state.tastes.length) return withMyeon(base);
+    return base + " · " + state.tastes.map((t) => label("tastes", t)).join(", ") + " 좋아하면";
   }
   // 추천 이유 첫 줄 (안 1, 2026-12-04): 아래 큰 글씨와 한 문장으로 이어지게 "~라면," 꼴로 만든다
   //   주제 "명화·그림을 좋아한다면," / 동행 "친구·커플과 왔다면," / 그 밖의 좋은 점 "다녀온 분들 말로는," / 새 전시·곧 끝남 "일정을 보면,"
@@ -550,7 +552,7 @@
   }
 
   // ---------- 결과 옆으로 넘기기 (전시 2개 이상, 2026-12-04) ----------
-  //   몇 번째인지 + 점 + ‹ › 버튼, 오른쪽에 다음 카드가 살짝 보임, "다음 전시 ›" 안내(한 번 넘기면 사라짐), 1.2초 뒤 한 번 살짝 밀어 보여 줌
+  //   몇 번째인지 + 점 + ‹ › 버튼, 오른쪽에 다음 카드가 살짝 보임, 1.2초 뒤 한 번 살짝 밀어 보여 줌
   const car = { seen: false, timer: 0, go: 0 };
   function carCards() { return $("r-cards").querySelectorAll(".ex-group"); }
   function carIndex() {
@@ -567,7 +569,7 @@
     $("r-prev").disabled = i === 0;
     $("r-next").disabled = i === n - 1;
   }
-  function carHintOff() { car.seen = true; $("r-hint").classList.add("gone"); }
+  function carHintOff() { car.seen = true; }
   function carGo(i) {
     const cards = carCards();
     if (!cards[i]) return;
@@ -586,8 +588,6 @@
     box.classList.remove("peek");
     box.classList.toggle("car", on);
     $("r-nav").hidden = !on;
-    $("r-hint").hidden = !on;
-    $("r-hint").classList.remove("gone");
     car.seen = false;
     if (!on) return;
     $("r-dots").innerHTML = "";

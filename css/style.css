@@ -371,33 +371,22 @@ button:disabled { cursor: default; }
 }
 .cards.car::-webkit-scrollbar { display: none; }
 .cards.car .ex-group { flex: 0 0 92%; scroll-snap-align: start; min-width: 0; }
-.car-hint {
-  position: absolute; top: 92px; right: calc(-1 * var(--side)); z-index: 3; display: flex; align-items: center;
-  height: 36px; padding: 0 12px 0 14px; border-radius: 999px 0 0 999px; background: var(--navy); color: #fff;
-  font-size: 13px; font-weight: 700; box-shadow: 0 4px 12px rgba(9, 48, 118, .3); pointer-events: none;
-  animation: car-nudge 1.6s ease-in-out infinite;
-}
-.car-hint.gone { opacity: 0; transition: opacity .3s; animation: none; }
-@keyframes car-nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-8px); } }
 /* 결과가 뜨고 한 번 살짝 밀렸다 돌아와서 옆에 더 있다는 걸 보여 준다 */
 .cards.car.peek .ex-group { animation: car-peek 1s ease-in-out; }
 @keyframes car-peek { 0%, 100% { transform: translateX(0); } 45% { transform: translateX(-64px); } }
-@media (prefers-reduced-motion: reduce) { .car-hint, .cards.car.peek .ex-group { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .cards.car.peek .ex-group { animation: none; } }
 
 /* ---------- 사후 설문 B안 (2026-12-10): 결과 화면 아래 점수 바 → 바텀 시트 ---------- */
 /* .peek는 카드 넘기기 애니메이션(.cards.car.peek)이 쓰고 있어서 이름을 score-bar로 */
+/* 2026-12-16: 떠 있는 바 → 결과 화면 맨 끝의 상자 (버튼·출처 아래) */
 .score-bar {
-  position: fixed; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); z-index: 15; width: calc(100% - 20px); max-width: 460px;
+  display: none; margin-top: 20px; margin-bottom: env(safe-area-inset-bottom);
   background: #fff; border-radius: 22px; padding: 12px 14px 14px; border: 1.5px solid var(--light);
-  box-shadow: 0 6px 20px rgba(9, 48, 118, .12);
-  transform: translate(-50%, 140%); visibility: hidden;
-  transition: transform .35s cubic-bezier(.2, .8, .2, 1), visibility 0s .35s;
 }
-.score-bar.on { transform: translate(-50%, 0); visibility: visible; transition: transform .35s cubic-bezier(.2, .8, .2, 1), visibility 0s; }
+.score-bar.on { display: block; }
 .score-bar-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
 .score-bar-top .q-title { margin: 0; }
 .score-bar-hint { font-size: 12px; font-weight: 500; color: var(--sub); white-space: nowrap; margin-left: 8px; }
-body.score-mode .result-bottom { padding-bottom: 104px; }
 .sheet-dim { position: fixed; inset: 0; background: rgba(9, 48, 118, .38); opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 20; }
 .sheet-dim.on { opacity: 1; pointer-events: auto; }
 .sheet {
