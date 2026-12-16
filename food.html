@@ -369,6 +369,9 @@ body{background:#E4E9F2;color:#16213A;padding:0;margin:0;font-family:"Noto Sans 
   #p2 .mapb{height:100%;border-radius:22px 22px 0 0}
   .bs{position:fixed;left:0;right:0;bottom:0;z-index:6;max-width:430px;margin:0 auto;height:calc(var(--peek,340px) + env(safe-area-inset-bottom));display:flex;flex-direction:column;border-radius:24px 24px 0 0;box-shadow:0 -4px 16px rgba(9,48,118,.08);transition:height .3s cubic-bezier(.2,.8,.2,1)}
   .bs.open{height:88vh;height:88dvh}.bs.drag{transition:none}
+  /* 2026-12-16: 내린 상태 — 손잡이와 '가게 카드 보기'만 남기고 지도를 크게 */
+  .grab{flex-direction:column;align-items:center;gap:8px}.gl{display:none;width:100%;padding:0 20px;text-align:left;font-size:14px;font-weight:700;color:#093076;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gl small{display:block;font-size:12px;font-weight:400;color:#4B5565;overflow:hidden;text-overflow:ellipsis}.gl .rc{display:inline}
+  .bs.min{height:calc(84px + env(safe-area-inset-bottom))}.bs.min .grab{height:84px;justify-content:flex-start;padding-top:10px}.bs.min .gl{display:block}.bs.min .bsb{visibility:hidden}
   .grab{display:flex;justify-content:center;flex:none;width:100%;height:30px;padding:12px 0 0;border:0;border-radius:24px 24px 0 0;background:none;cursor:grab;touch-action:none}
   .grab::before{content:"";width:40px;height:4px;border-radius:2px;background:#C7CEDB}
   .bsb{flex:1 1 auto;min-height:0;overflow:hidden;scrollbar-gutter:stable;padding:2px 16px calc(16px + env(safe-area-inset-bottom))}
@@ -394,7 +397,7 @@ body,button,input,#map,.mk{font-family:Pretendard,"Malgun Gothic",sans-serif}
   </div>
   <!-- 2026-12-16 시안: 가게는 바텀시트 안 가로 카드, 그 아래 말로 찾기. 찾은 가게도 화면 이동 없이 카드 자리에 띄움 -->
   <div class="bs" id="bs">
-    <button type="button" class="grab" id="grab" aria-controls="bsb" aria-expanded="false" aria-label="가게 목록 펼치기"></button>
+    <button type="button" class="grab" id="grab" aria-controls="bsb" aria-expanded="false" aria-label="가게 목록 펼치기"><span class="gl">가게 카드 보기</span></button>
     <div class="bsb" id="bsb">
       <div id="eb"><div class="car" id="eat" role="group" aria-label="전시와 어울리는 가게"></div><div class="dots" id="dots"></div></div>
       <div id="ans" aria-live="polite" hidden></div>
@@ -438,7 +441,7 @@ function mark(cls,html,at,anchor,off){var e=document.createElement("div");e.clas
 function pins(){return S}
 function end(s){return s.r[s.r.length-1]}
 function view(){if(!map||$id("p2").classList.contains("off"))return;map.resize();var w=cur?Math.min(105,Math.max(68,cur.n.length*7+22)):0,b=new maplibregl.LngLatBounds();(cur?cur.r:pins().map(end)).concat([PLAZA]).forEach(function(p){b.extend(p)});map.fitBounds(b,{padding:cur?{top:74,bottom:40+under(),left:w,right:w}:{top:56,bottom:40+under(),left:62,right:62},maxZoom:17,animate:false})}
-function draw(){if(!map)return;var s=cur,a=$id("all");a.hidden=!s;marks.forEach(function(m){m.remove()});marks=[];
+function draw(){gl();if(!map)return;var s=cur,a=$id("all");a.hidden=!s;marks.forEach(function(m){m.remove()});marks=[];
   mark("","<i></i><b>5·18민주광장</b>",PLAZA,"top",[0,-8]);
   pins().forEach(function(q,k){if(s&&q.id===s.id)return;var e=document.createElement("button");e.type="button";e.className="pin"+(s?" dim":"");e.textContent=k+1;e.setAttribute("aria-label",(k+1)+"번 "+q.n);e.onclick=function(v){v.stopPropagation();pick(q,"eat")};marks.push(new maplibregl.Marker({element:e}).setLngLat(end(q)).addTo(map))});
   if(s)mark("end","<b>"+esc(s.n)+'</b><svg width="26" height="33" viewBox="0 0 26 33" aria-hidden="true"><path d="M13 32C13 32 25 20 25 12.5a12 12 0 0 0-24 0C1 20 13 32 13 32z" fill="#D6336C" stroke="#fff" stroke-width="1.5"/><circle cx="13" cy="12.5" r="4.5" fill="#fff"/></svg>',end(s),"bottom");
@@ -459,7 +462,7 @@ function start(){
       else if(/^(highway|bridge|tunnel)-(primary|trunk|secondary|trunk-primary|secondary-tertiary)$/.test(l.id))p["line-color"]="#FFEFB8"});
     map=new maplibregl.Map({container:"map",style:st,center:PLAZA,zoom:15.5,minZoom:13,maxZoom:19,dragRotate:false,pitchWithRotate:false,touchPitch:false,attributionControl:false,
       locale:{"NavigationControl.ZoomIn":"확대","NavigationControl.ZoomOut":"축소","Map.Title":"지도"}});
-    map.touchZoomRotate.disableRotation();map.keyboard.disableRotation();map.on("click",function(){sheet(false)});
+    map.touchZoomRotate.disableRotation();map.keyboard.disableRotation();map.on("click",function(){if($id("bs").classList.contains("open"))sheet(false)});
     map.addControl(new maplibregl.NavigationControl({showCompass:false}),"top-right");
     map.on("load",function(){
       var rd={"line-cap":"round","line-join":"round"};
@@ -488,18 +491,29 @@ var cs=0;$id("eat").addEventListener("scroll",function(){clearTimeout(cs);cs=set
 $id("dots").onclick=function(e){var b=e.target.closest("button");if(b)carTo(+b.dataset.k)};
 // ── 바텀시트: 접으면 카드와 찾기 칸까지, 펼치면 가는 길까지. 손잡이를 끌거나 눌러서 여닫음 ──
 var peekH=0;
-function sheet(on){var b=$id("bs"),g=$id("grab");if(b.classList.contains("open")===on)return;b.classList.toggle("open",on);g.setAttribute("aria-expanded",on);g.setAttribute("aria-label",on?"가게 목록 접기":"가게 목록 펼치기");if(!on)$id("bsb").scrollTop=0}
+// 바텀시트 세 단계: 내림(min, 지도 크게) · 기본(카드와 찾기 칸) · 펼침(open, 가는 길까지)
+// sheet(true) = 펼침, sheet(false) = 기본, mini() = 내림
+var MINH=84;
+function setSheet(st){var b=$id("bs"),g=$id("grab"),was=b.classList.contains("min");if(b.classList.contains(st)||(st==="mid"&&!was&&!b.classList.contains("open")))return;
+  b.classList.toggle("open",st==="open");b.classList.toggle("min",st==="min");g.setAttribute("aria-expanded",st==="open");
+  g.setAttribute("aria-label",st==="open"?"가게 목록 접기":st==="min"?"가게 카드 보기":"가게 목록 펼치기");if(st!=="open")$id("bsb").scrollTop=0;
+  if(st==="min"||was)setTimeout(view,320)}   // 내리거나 올리면 지도를 새 크기에 맞춤
+function sheet(on){setSheet(on?"open":"mid")}
+function mini(){setSheet("min")}
+function gl(){var s=cur,e=document.querySelector("#grab .gl");if(!e)return;if(!s){e.textContent="가게 카드 보기";return}var k=host==="eat"?S.indexOf(s):-1;
+  e.innerHTML=(k>=0?(k+1)+". ":"")+esc(s.n)+rc(s)+"<small>"+esc(s.menu||kindOf(s))+" · 광장에서 걸어서 "+mins(s)+" · 눌러서 카드 보기</small>"}
+function isMin(){return $id("bs").classList.contains("min")}
 function fixed(){return getComputedStyle($id("bs")).position==="fixed"}
 function peek(){var b=$id("bs");if(!fixed()||b.classList.contains("open")||$id("p2").classList.contains("off"))return;
   var h=$id("qt").getBoundingClientRect().bottom-b.getBoundingClientRect().top+16;peekH=Math.round(Math.min(h,innerHeight*.62));b.style.setProperty("--peek",peekH+"px")}
 // 지도 아래쪽은 바텀시트에 덮이므로 그만큼 띄워서 맞춤
-function under(){if(!fixed())return 0;return Math.max(0,$id("map").getBoundingClientRect().bottom-(innerHeight-peekH))}
+function under(){if(!fixed())return 0;return Math.max(0,$id("map").getBoundingClientRect().bottom-(innerHeight-(isMin()?MINH:peekH)))}
 (function(){var g=$id("grab"),b=$id("bs"),y0=0,h0=0,on=false,moved=false;
   g.addEventListener("pointerdown",function(e){on=true;moved=false;y0=e.clientY;h0=b.getBoundingClientRect().height;b.classList.add("drag");g.setPointerCapture(e.pointerId)});
-  g.addEventListener("pointermove",function(e){if(!on)return;var dy=e.clientY-y0;if(Math.abs(dy)>6)moved=true;if(moved)b.style.height=Math.max(peekH,Math.min(innerHeight*.88,h0-dy))+"px"});
-  function up(e){if(!on)return;on=false;b.classList.remove("drag");b.style.height="";if(moved)sheet(b.classList.contains("open")?e.clientY-y0<60:e.clientY-y0<-40);setTimeout(function(){moved=false},0)}
+  g.addEventListener("pointermove",function(e){if(!on)return;var dy=e.clientY-y0;if(Math.abs(dy)>6)moved=true;if(moved)b.style.height=Math.max(MINH,Math.min(innerHeight*.88,h0-dy))+"px"});
+  function up(e){if(!on)return;on=false;b.classList.remove("drag");b.style.height="";var dy=e.clientY-y0;if(moved){if(b.classList.contains("open"))sheet(dy<60);else if(isMin()){if(dy<-40)setSheet(h0-dy>peekH+80?"open":"mid")}else if(dy<-40)sheet(true);else if(dy>40)mini()}setTimeout(function(){moved=false},0)}
   g.addEventListener("pointerup",up);g.addEventListener("pointercancel",up);
-  g.onclick=function(){if(!moved)sheet(!b.classList.contains("open"))}})();
+  g.onclick=function(){if(!moved){if(isMin())sheet(false);else sheet(!b.classList.contains("open"))}}})();
 function find(id){return S.filter(function(s){return s.id===id})[0]||byId[id]}
 $id("eat").onclick=$id("ans").onclick=function(e){var b=e.target.closest("button[data-id]");if(b)pick(find(b.dataset.id),e.currentTarget.id,true)};
 // ── 말로 찾기 ──
