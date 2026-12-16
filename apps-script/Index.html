@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACC 전시 추천 설문</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@700;900&display=swap">
+<style>
+/* 결과 카드는 ACC결과카드_최종시안.html 디자인 그대로 */
+:root{color-scheme:light dark;--bg:light-dark(#e9ecf1,#0f1218);--ink:light-dark(#151922,#e8ebf0);--muted:light-dark(#5a6170,#9aa2b1);--frame:light-dark(#ffffff,#1a1f29);--line:light-dark(#d4d9e2,#2a3140);--acc:light-dark(#1f4fd1,#8fb3ff);--accbg:light-dark(#e7eeff,#1d2a4a);--err:light-dark(#c0362c,#ff9f9f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{padding:clamp(20px,4vw,48px) 12px;display:flex;flex-direction:column;align-items:center;gap:16px}
+h1{font-size:20px;font-weight:700;margin:0;text-align:center}
+.sub{font-size:14px;color:var(--muted);margin:-8px 0 0;text-align:center}
+.phone{width:min(380px,100%);background:var(--frame);border:1px solid var(--line);border-radius:28px;padding:18px 14px 16px}
+fieldset{border:0;margin:0 0 18px;padding:0}
+legend{font-size:15px;font-weight:700;margin-bottom:8px;padding:0}
+legend small{font-weight:400;color:var(--muted);font-size:13px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;font-size:15px;text-align:center;user-select:none}
+.opts input{position:absolute;opacity:0;pointer-events:none}
+.opts label:has(input:checked){border-color:var(--acc);background:var(--accbg);color:var(--acc);font-weight:700}
+.opts label:has(input:focus-visible){outline:2px solid var(--acc);outline-offset:2px}
+.opts label:has(input:disabled){cursor:default;opacity:.7}
+textarea{width:100%;min-height:90px;font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px}
+.btn{display:block;width:100%;min-height:48px;border:0;border-radius:14px;background:var(--acc);color:light-dark(#fff,#0f1218);font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:transparent;color:var(--acc);border:1px solid var(--line);margin-top:8px}
+.msg{color:var(--err);font-size:14px;margin:8px 0 0;min-height:1px}
+.hidden{display:none!important}
+.sum{font-size:14px;margin:0 4px 12px;color:var(--ink)}
+.sum b{font-weight:700}
+.fee{font-size:13px;color:var(--muted);margin:0 4px 12px;white-space:pre-line}
+.why{font-size:13px;color:var(--muted);margin:0 4px 6px}
+.why b{color:var(--ink)}
+.hint{font-size:12px;color:var(--muted);margin:-4px 4px 12px}
+/* 카드 */
+.card{position:relative;border-radius:14px;overflow:hidden;margin-bottom:16px;color:#fff;background:#222 top center/cover no-repeat;aspect-ratio:445/630;display:flex;flex-direction:column;justify-content:flex-end}
+.go{position:absolute;top:10px;right:10px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(8,10,16,.7);color:#fff;cursor:pointer;z-index:2}
+.go:focus-visible{outline:3px solid var(--acc);outline-offset:2px}   /* 2026-12-02: 포스터 말고 ACC 안내 배지를 눌러야 공식 안내 */
+.ov{position:relative;background:linear-gradient(to bottom,rgba(8,10,16,0),rgba(8,10,16,.78) 28px);padding:34px 16px 14px}
+.t{font-family:"Noto Serif KR",serif;font-size:22px;line-height:1.3;font-weight:900;letter-spacing:-.01em;margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.m{font-size:13px;color:rgba(255,255,255,.82);margin:0 0 10px}
+.h{font-size:13px;font-weight:500;color:#fff;margin:2px 0 10px}
+.r{font-size:14px;line-height:1.6;margin:0;display:flex;gap:8px}
+.r::before{content:"";flex:none;width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.7);margin-top:9px}
+.q{color:rgba(255,255,255,.6)}
+.b{font-family:"Noto Sans KR",system-ui,sans-serif;letter-spacing:0;font-size:11px;font-weight:500;padding:2px 8px;border-radius:6px;background:#ffd36b;color:#3d2a00;white-space:nowrap}
+.rv{background:rgba(255,255,255,.14);border-radius:8px;padding:8px 10px;margin-top:10px}
+.rl{font-size:13px;line-height:1.55;margin:0;display:flex;gap:8px}
+.rl span{flex:none;width:44px;font-weight:700}
+.p span{color:#a5e07a}.n span{color:#ff9f9f}.z{color:rgba(255,255,255,.6)}.z span{color:rgba(255,255,255,.6)}
+details{margin-top:8px;font-size:13px;color:rgba(255,255,255,.85);cursor:auto}
+summary{cursor:pointer;font-size:13px;color:#a9d2ff;min-height:28px;display:flex;align-items:center}
+.mo{margin:4px 0 0}
+.tg{display:flex;flex-wrap:wrap;gap:4px 6px;margin:6px 0 6px}.tg span{font-size:12px;font-weight:500;color:#cfe6ff;background:rgba(255,255,255,.12);padding:2px 8px;border-radius:999px}
+.rb{font-size:13px;line-height:1.55;margin:0}.rb b{font-weight:700;margin-right:2px}   /* 2026-11-30 추천 이유·방문자 리뷰 박스 */
+.rv+.rv{margin-top:6px}
+.rvx{transition:opacity .25s}.rvx.fade{opacity:0}
+.rvn{font-size:11px;color:rgba(255,255,255,.6);margin-left:auto;padding-left:8px;flex:none}
+/* 2026-12-02 상세정보 한 줄씩 */
+.rr{cursor:pointer;min-height:44px;align-items:center;margin:0 -4px;padding:0 4px;border-radius:8px}
+.rr::before{margin-top:0}
+.rr .rvx{flex:1 1 auto;line-height:1.45;padding:4px 0}   /* 긴 정보는 두 줄로 접혀도 다 보이게 */
+.rr:focus-visible{outline:2px solid #fff;outline-offset:1px}
+@media (prefers-reduced-motion:reduce){.rvx{transition:none}}
+/* 2026-12-02 좌상단: 입장 마감 배지 (+새 전시) */
+.tl{position:absolute;top:10px;left:10px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.hb{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:#ffd36b;color:#2b1d00}
+.hb.off{background:#ff5a4e;color:#fff}
+.new{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:#ff5a4e;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+.note{font-size:13px;color:var(--muted);text-align:center;max-width:380px;margin:0}
+.load{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px}
+.load .note{position:absolute;left:16px;right:16px;bottom:max(20px,env(safe-area-inset-bottom));margin:0 auto}
+.lt{font-size:16px;font-weight:700;margin:0}
+.spin{width:36px;height:36px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--acc);animation:sp 0.9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:2.5s}}
+.done{text-align:center;padding:24px 8px}
+.done p{margin:6px 0}
+.opts.col label{flex:1 1 100%}
+.notice{font-size:14px;background:var(--accbg);border-radius:12px;padding:10px 12px;margin:0 0 16px}
+.notice p{margin:0 0 8px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+/* 2026-11-30 결과 평가: 1~5점 · 진행 표시 · 아래 고정 버튼 */
+.steps{display:flex;align-items:center;gap:8px;font-size:13px;margin:0 0 8px;color:var(--muted)}
+.steps .on{color:var(--acc);font-weight:700}
+.steps .ok{color:var(--ink)}
+.bar2{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin:0 0 12px}
+.bar2 i{display:block;height:100%;width:0;background:var(--acc);transition:width .25s}
+.fbh{font-size:17px;font-weight:700;margin:4px 0 4px}
+.fbs{font-size:13px;color:var(--muted);margin:0 0 16px}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.scale label{min-height:48px;padding:0;font-size:17px}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px}
+.etc{width:100%;margin-top:8px;font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:44px}
+.float{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(356px,calc(100% - 24px));min-height:52px;border:0;border-radius:16px;background:var(--acc);color:light-dark(#fff,#0f1218);font:inherit;font-weight:700;font-size:16px;box-shadow:0 6px 20px rgba(0,0,0,.28);cursor:pointer;z-index:20}
+.float small{display:block;font-size:12px;font-weight:500;opacity:.9}
+#result.pad{padding-bottom:72px}
+/* 2026-12-02 질문 ↔ 결과 옆으로 넘기기 */
+.slider{overflow:clip;margin:0 -14px;padding:0}
+.track{display:flex;align-items:flex-start;width:200%;transition:transform .35s ease}
+.track.at2{transform:translateX(-50%)}
+.pane{width:50%;flex:none;padding:0 14px}
+.pane.off{height:0;overflow:hidden;visibility:hidden}
+#pane1,#pane2{touch-action:pan-y}
+.card{-webkit-user-select:none;user-select:none}   /* 밀 때 글자 선택 안 되게 */
+.rv.top{margin:0 0 10px}
+.rh{font-size:15px;font-weight:700;line-height:1.4;margin:0}.re{font-size:13px;line-height:1.5;margin:3px 0 0}.rs{font-size:11px;opacity:.7;margin:4px 0 0}   /* 2026-12-03 추천 이유 3줄 */
+.rz{position:relative;cursor:pointer}.rz .rvn{position:absolute;top:8px;right:10px;padding:0}.rz .rh{padding-right:30px}.rz:focus-visible{outline:2px solid #fff;outline-offset:1px}   /* 2026-12-03 v21 추천 이유 슬라이드 (관람 Tip과 같은 타이머, v23부터 4초) */
+@media (prefers-reduced-motion:reduce){.track{transition:none}}
+
+/* ══ 2026-12-02 OUR ACC JOURNEY 디자인 (팀 저장소 CI/design_spec.md) — 위 규칙을 덮어씀. 밝은 화면만 ══ */
+:root{color-scheme:light;--bg:#F5F6F8;--ink:#2B3550;--muted:#8A93A6;--frame:#fff;--line:#DCE3F0;--acc:#1A5CFA;--accbg:#EEF3FF;--err:#D93025;--navy:#093076;--light:#B5CDFB}
+body{background:var(--bg);color:var(--ink)}
+.wrap{padding:16px 16px 24px;gap:12px}
+.phone{width:min(420px,100%);background:none;border:0;border-radius:0;padding:0}
+.slider{margin:0 -16px}.pane{padding:0 16px}
+.logo-s{display:block;width:72px;height:auto;margin:0 auto 12px}
+/* 질문 카드 */
+#survey fieldset,#feedback fieldset,#retryForm fieldset{background:#fff;border-radius:24px;padding:14px 16px;margin:0 0 8px}
+#survey legend,#feedback legend,#retryForm legend{float:left;width:100%;color:var(--navy);font-size:15px;font-weight:700;margin-bottom:8px}
+fieldset>*:not(legend){clear:both}
+legend small{color:var(--muted);font-size:12px}
+.opts label{border:0;border-radius:999px;background:var(--accbg);color:var(--navy);min-height:42px;font-weight:500}
+.opts label:has(input:checked){background:var(--acc);color:#fff;font-weight:700}
+.opts.col label{justify-content:flex-start;text-align:left;padding:10px 16px}
+.opts.tp{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.opts.tp label{grid-column:span 2;white-space:nowrap;padding:8px 4px;font-size:14px}
+.opts.tp label:nth-child(n+4){grid-column:span 3}
+.scale label{border-radius:999px}
+.btn{min-height:52px;border-radius:999px;background:var(--acc);color:#fff}
+.btn.ghost{background:#fff;border:1.5px solid var(--acc);color:var(--acc)}
+.etc,textarea{border:0;background:var(--bg);border-radius:18px;padding:10px 14px}
+.notice{background:var(--accbg);border-radius:20px;color:var(--navy);padding:12px 14px}
+/* 방문 날짜 줄 */
+.vd{background:#fff;border-radius:24px;margin:0 0 12px}
+.vdh{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:0 18px;border:0;background:none;font:inherit;font-size:15px;font-weight:500;color:var(--navy);cursor:pointer;border-radius:24px}
+.vdh svg{flex:none}
+.vdt{margin-left:auto;font-size:13px;font-weight:700;color:var(--acc);white-space:nowrap}
+.vdh:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.vdh:disabled{cursor:default;opacity:.7}
+.vdb{padding:0 14px 14px}
+.vdo{display:flex;gap:6px}
+.vdo button{flex:1 1 auto;min-height:38px;padding:0 10px;border:0;border-radius:999px;background:var(--accbg);color:var(--navy);font:inherit;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap}
+.vdo button.on{background:var(--acc);color:#fff;font-weight:700}
+.vdo button:disabled{cursor:default;opacity:.7}
+.vdb input[type=date]{display:block;width:100%;margin-top:8px;min-height:42px;border:0;border-radius:18px;background:var(--bg);padding:0 14px;font:inherit;font-size:15px;color:var(--navy)}
+/* 로딩 */
+.load{background:var(--bg)}
+.spin{border-color:#DCE3F0;border-top-color:var(--acc)}
+.lt{color:var(--navy)}
+/* 결과 */
+.sum{font-size:13px;color:var(--muted)}.sum b{color:var(--navy)}
+.card{border-radius:28px;margin-bottom:14px}
+.ov{background:linear-gradient(to bottom,rgba(6,22,56,0),rgba(6,22,56,.82) 28px,rgba(6,22,56,.95))}
+.hb{background:#fff;color:var(--navy)}
+.hb.off{background:#ff5a4e;color:#fff}
+.go{background:rgba(9,48,118,.72);color:#fff}
+.tg span{background:rgba(255,255,255,.18);color:#fff}
+.rv{border-radius:16px}
+.float{border-radius:999px;background:var(--acc);color:#fff;box-shadow:0 8px 22px rgba(26,92,250,.3)}
+/* 결과 평가 · 다시 고를래요 · 완료 */
+.steps .on{color:var(--acc)}.steps .ok{color:var(--navy)}
+.bar2{background:#DCE3F0}
+.fbh{font-size:18px;color:var(--navy)}
+.done{background:#fff;border-radius:28px;padding:28px 20px}
+.done b{color:var(--navy)}
+/* 첫 화면: 로고 · 서비스 소개 · 포스터 · 출처 → 2.5초 뒤 질문 화면 */
+.intro{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px 0 calc(16px + env(safe-area-inset-bottom));overflow:hidden;transition:opacity .45s;cursor:pointer}
+.intro.out{opacity:0;pointer-events:none}
+.logo-l{width:150px;height:auto}
+.intro h1{font-size:27px;line-height:1.35;font-weight:700;color:var(--navy);margin:0;text-align:center;letter-spacing:-.01em}
+.fan{display:flex;justify-content:center;align-items:center;gap:10px;width:100%}
+.fan img{flex:none;width:62vw;max-width:250px;aspect-ratio:445/630;object-fit:cover;border-radius:20px;background:#dfe5f0;box-shadow:0 10px 28px rgba(9,48,118,.18)}
+.fan img.side{transform:scale(.88);filter:blur(2px);opacity:.7;box-shadow:none}
+.intro .note{font-size:12px;color:var(--muted);margin:0;padding:0 16px}
+@media (prefers-reduced-motion:reduce){.intro{transition:none}}
+/* 2026-12-02: 관람 Tip 박스 (제목 + 아래 내용) */
+.tipbox{display:block;margin:10px 0 0;padding:8px 12px 10px;min-height:0;border:1px solid rgba(255,255,255,.38);border-radius:16px;background:rgba(255,255,255,.08)}
+.tiph{display:flex;align-items:center;gap:4px;margin:0 0 2px;font-size:12px;font-weight:700;color:#B5CDFB}
+.tiph .rvn{margin-left:auto}
+.tipbox .rvx{margin:0;padding:0;font-size:14px;line-height:1.5;color:#fff}
+/* ── 2026-12-03 v22: 팀원 페이지 모양 (첫 화면 문구·시작하기, 저장 안내, 결과 맨 위, 결과 카드) ── */
+.intro h1{font-size:min(28px,7.7vw);font-weight:800;line-height:1.3}.intro h1 .accent{color:#1A5CFA}
+.intro .start{width:calc(100% - 48px);max-width:400px;flex:none}
+.agree{display:flex;gap:10px;align-items:center;min-height:40px;font-size:14px;font-weight:500;color:#2B3550;padding:0 4px;margin:4px 0 8px;cursor:pointer}
+.agree input{position:absolute;opacity:0;width:1px;height:1px}
+.agree-box{flex:none;width:20px;height:20px;border-radius:5px;border:1.5px solid #C5CCD8;background:#fff;display:grid;place-items:center}
+.agree-box svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.agree input:checked+.agree-box{background:#1A5CFA;border-color:#1A5CFA}.agree input:checked+.agree-box svg{opacity:1}
+.agree input:focus-visible+.agree-box{outline:2px solid #1A5CFA;outline-offset:2px}
+.xhead{padding:4px 4px 2px;margin:0 0 10px}.xsit{font-size:14px;font-weight:600;color:#4B5565;margin:0}.xh{font-size:24px;font-weight:800;color:#093076;line-height:1.3;margin:2px 0 0}
+.xnote{display:flex;gap:8px;align-items:center;background:#EEF3FF;border-radius:16px;padding:12px 14px;font-size:13px;font-weight:500;color:#093076;margin:0 0 12px}
+.xi{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.xg{display:flex;flex-direction:column;gap:8px;background:#fff;border-radius:24px;padding:8px 8px 10px;margin:0 0 16px;box-shadow:0 1px 3px rgba(9,48,118,.06)}
+.xg[class*="tone-"]{box-shadow:0 6px 18px rgba(9,48,118,.12),0 1px 3px rgba(9,48,118,.08)}
+.xg.tone-1{background:#FCEAF3}.xg.tone-2{background:#FFF3D6}.xg.tone-3{background:#E3F4F2}
+.xb{position:relative;top:0;right:0;display:block;height:220px;border-radius:18px;overflow:hidden;background:#E3E7EE;cursor:pointer;-webkit-user-select:none;user-select:none}
+.xb-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(6px) brightness(.85);transform:scale(1.08)}
+.xb-p{position:absolute;top:8px;left:50%;width:170px;height:auto;transform:translateX(-50%);border-radius:6px;box-shadow:0 4px 16px rgba(9,48,118,.25)}
+.xb .tl{z-index:2}
+.xchip{position:absolute;top:12px;right:12px;height:26px;padding:0 10px;border-radius:999px;background:#093076;color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;z-index:2}
+.xband{position:absolute;left:0;right:0;bottom:0;padding:56px 16px 16px;background:linear-gradient(to bottom,rgba(9,48,118,0) 0%,rgba(9,48,118,.7) 45%,rgba(9,48,118,.88) 100%);display:flex;flex-direction:column;gap:8px}
+.xtitle{font-size:21px;font-weight:800;color:#fff;line-height:1.3}
+.xtags{display:flex;gap:6px;flex-wrap:wrap}.xtag{height:24px;padding:0 10px;border-radius:999px;background:#fff;color:#093076;font-size:12px;font-weight:700;display:inline-flex;align-items:center}
+.xfacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#F5F6F8;border-radius:16px;padding:12px 4px}
+.xg[class*="tone-"] .xfacts,.xg[class*="tone-"] .xt{background:#fff}
+.xf{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:0 6px}.xf+.xf{border-left:1px solid #DDE2EA}
+.xf .xi{color:#1A5CFA}.xfl{font-size:11px;font-weight:500;color:#4B5565}
+.xfv{font-size:13px;font-weight:700;color:#093076;line-height:1.35;white-space:pre-line}.xw{display:block;color:#B4410E}
+.xr{position:relative;background:#EEF3FF;border-radius:16px;padding:16px;margin:0}
+.xr .rh{font-size:20px;font-weight:800;color:#093076;line-height:1.4;margin:0}.xr .re{font-size:14px;font-weight:500;color:#2B3550;line-height:1.5;margin:6px 0 0}
+.xr.rz .rvn{top:10px;right:12px;color:#4B5565}
+.xt{display:flex;gap:10px;align-items:center;background:#F5F6F8;border-radius:14px;padding:12px 14px;margin:0}
+.xt[role="button"]{cursor:pointer}.xt .xi{color:#1A5CFA}.xt .rvx{flex:1;margin:0;font-size:14px;font-weight:500;line-height:1.45;color:#2B3550}
+.xt .rvn{flex:none;color:#4B5565;padding-left:4px}
+.xt:focus-visible,.xb:focus-visible{outline:2px solid #1A5CFA;outline-offset:2px}
+/* 2026-12-04 v24: 여러 전시면 옆으로 넘기기 */
+.xcnt{display:inline-flex;align-items:center;height:26px;padding:0 10px;margin-left:8px;border-radius:999px;background:#1A5CFA;color:#fff;font-size:13px;font-weight:700;vertical-align:4px}
+.xnav{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+.xnc{font-size:13px;font-weight:700;color:#093076;min-width:34px}
+.xdots{display:flex;align-items:center;gap:2px;flex:1}
+.xdots button{width:22px;height:28px;border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer}
+.xdots button::before{content:"";width:8px;height:8px;border-radius:999px;background:#C5CCD8;transition:width .2s,background .2s}
+.xdots button.on::before{width:20px;background:#1A5CFA}
+.xarr{width:36px;height:36px;border-radius:999px;border:1px solid #DCE3F0;background:#fff;color:#093076;font-size:18px;font-weight:700;display:grid;place-items:center;cursor:pointer;padding:0}
+.xarr:disabled{opacity:.35;cursor:default}
+.xcw{position:relative}
+#list.car{display:flex;align-items:flex-start;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;margin:0 -16px;padding:2px 16px 14px;scrollbar-width:none;overscroll-behavior-x:contain}
+#list.car::-webkit-scrollbar{display:none}
+#list.car .xg{flex:0 0 86%;scroll-snap-align:start;margin:0}
+.xhint{position:absolute;top:92px;right:-16px;z-index:3;display:flex;align-items:center;gap:4px;height:36px;padding:0 12px 0 14px;border-radius:999px 0 0 999px;background:#093076;color:#fff;font-size:13px;font-weight:700;box-shadow:0 4px 12px rgba(9,48,118,.3);pointer-events:none;animation:xnudge 1.4s ease-in-out infinite}
+.xhint.gone{opacity:0;transition:opacity .3s;animation:none}
+@keyframes xnudge{0%,100%{transform:translateX(0)}50%{transform:translateX(-8px)}}
+#list.car.nudge .xg{animation:xpeek 1s ease-in-out}
+@keyframes xpeek{0%,100%{transform:translateX(0)}45%{transform:translateX(-64px)}}
+@media (prefers-reduced-motion:reduce){.xhint,#list.car.nudge .xg{animation:none}}
+/* 2026-12-04 v24: 추천 이유 위 종류 표시 (Code.gs reasonSlides type·topic) */
+.rk{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:700;margin:0 0 8px}
+.rk.k-주제{background:#1A5CFA;color:#fff}.rk.k-동행{background:#FCEAF3;color:#A3165E}.rk.k-일정{background:#FFF3D6;color:#8A5300}.rk.k-후기{background:#fff;color:#093076;border:1px solid #B5CDFB}
+
+/* 2026-12-10 B안: 결과 화면 아래 점수 바 → 점수를 누르면 사후 설문이 바텀 시트로 올라옴 ('설문하고 마치기' 버튼 없앰) */
+.btn2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.btn2 .btn{margin:0;padding:0 8px;white-space:nowrap}.btn2 .btn.hidden{display:none}.btn2.one{grid-template-columns:1fr}
+/* 2026-12-16: 1시간 결과 = '다른 전시 볼래요' + 작은 '조건 바꾸기' */
+.other{text-align:center;margin:10px 0 0}.other.hidden{display:none}.other p{margin:0 0 2px;font-size:13px;color:#5B6475}.other p.hidden{display:none}
+.lnk{border:0;background:none;padding:10px 14px;font:inherit;font-size:14px;color:var(--navy);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.food{position:fixed;inset:0;z-index:25;width:100%;height:100%;border:0;background:var(--bg)}.food.hidden{display:none}body.food-open{overflow:hidden}
+.peek{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));z-index:15;width:calc(100% - 20px);max-width:460px;background:#fff;border-radius:22px;padding:12px 14px 14px;border:1.5px solid var(--light);box-shadow:0 6px 20px rgba(9,48,118,.12);transform:translate(-50%,140%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility 0s .35s}
+.peek.on{transform:translate(-50%,0);visibility:visible;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.peek-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.peek-q{margin:0;color:var(--navy);font-size:15px;font-weight:700}
+.peek-hint{font-size:12px;color:var(--muted);white-space:nowrap;margin-left:8px}
+#result.pad{padding-bottom:124px}
+.sheet-dim{position:fixed;inset:0;background:rgba(9,48,118,.38);opacity:0;pointer-events:none;transition:opacity .25s;z-index:20}
+.sheet-dim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:50%;bottom:0;z-index:21;width:100%;max-width:480px;max-height:88dvh;display:flex;flex-direction:column;background:var(--bg);border-radius:24px 24px 0 0;transform:translate(-50%,105%);visibility:hidden;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s .3s}
+.sheet.on{transform:translate(-50%,0);visibility:visible;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.sheet.dragging{transition:none}
+.sheet-grab{padding:10px 0 4px;display:flex;justify-content:center;cursor:grab;touch-action:none}
+.sheet-grab::before{content:"";width:40px;height:4px;border-radius:2px;background:#C7CEDB}
+#sheetForm{display:flex;flex-direction:column;min-height:0;flex:1 1 auto}
+.sheet-head{display:flex;align-items:flex-start;gap:8px;padding:2px 16px 8px}
+.sheet-head>div{flex:1}
+.sheet-head .fbs{margin:0}
+.sheet-close{width:36px;height:36px;border:0;border-radius:999px;background:#fff;color:var(--navy);font:inherit;font-size:18px;font-weight:700;flex:none;cursor:pointer}
+#feedback{display:flex;flex-direction:column;min-height:0;flex:1 1 auto}
+.sheet-body{overflow-y:auto;min-height:0;flex:1 1 auto;padding:0 16px;overscroll-behavior:contain}
+.sheet-foot{padding:12px 16px calc(16px + env(safe-area-inset-bottom));background:var(--bg)}
+.sheet-done{padding:28px 16px calc(24px + env(safe-area-inset-bottom));text-align:center}
+.sheet-done p{margin:0 0 12px}
+body.sheet-open{overflow:hidden}
+@media (prefers-reduced-motion: reduce){.peek,.sheet,.sheet-dim{transition:none}}
+</style>
+</head>
+<body>
+<!-- 2026-12-02: OUR ACC JOURNEY 로고 (CI/logo.webp를 보고 SVG로 다시 그림 → 비공개 저장소 주소 없이 화면 안에 들어 있음) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="oaj" viewBox="190 80 1400 770">
+  <path fill="#093076" d="M789.4 306.7A295 295 0 1 0 604.1 670.6Z"/>
+  <path fill="#1A5CFA" d="M927 97H1245L948 684H628Z"/>
+  <path fill="#B5CDFB" d="M1357 97H1555V430A245 257 0 0 1 1310 687A222 212 0 0 1 1088 475L1100 449H1270A87 94 0 0 0 1357 355Z"/>
+  <text x="207" y="818" textLength="1360" lengthAdjust="spacing" fill="#093076" font-family="Noto Sans KR,system-ui,sans-serif" font-weight="700" font-size="98">OUR ACC JOURNEY</text>
+</symbol></svg>
+
+<!-- 2026-12-02: 첫 화면 (2.5초 보이고 질문 화면으로. 누르면 바로 넘어감) -->
+<div class="intro" id="intro" role="region" aria-label="OUR ACC JOURNEY 시작 화면">
+  <svg class="logo-l" viewBox="0 0 1400 770" role="img" aria-label="OUR ACC JOURNEY"><use href="#oaj" width="1400" height="770"/></svg>
+  <h1>후기 검색하느라 썼던 시간을,<br><span class="accent">나에게 맞는 ACC 전시</span>로<br>채워 드려요</h1>   <!-- 2026-12-03 v22: 팀원 페이지 첫 화면 문구 -->
+  <div class="fan" id="fan" aria-hidden="true"></div>
+  <p class="note">포스터 출처: ACC 국립아시아문화전당 공식 누리집</p>
+  <button type="button" class="btn start" id="startBtn">시작하기</button>   <!-- 2026-12-03 v22: 시작하기 버튼 (자동으로 안 넘어감) -->
+</div>
+
+<div class="wrap">
+<div class="phone">
+
+<div class="notice hidden" id="pending">
+  <p>지난번에 보내지 못한 응답이 있어요.</p>
+  <button type="button" class="btn" id="pendingBtn">지난 응답 보내기</button>
+  <p class="msg" id="msg0" role="alert"></p>
+</div>
+
+<div class="slider" id="slider"><div class="track" id="track">
+<div class="pane" id="pane1">
+<form id="survey" novalidate>
+  <svg class="logo-s" viewBox="0 0 1400 770" role="img" aria-label="OUR ACC JOURNEY"><use href="#oaj" width="1400" height="770"/></svg>
+  <fieldset><legend>누구와 왔어요?</legend>
+    <div class="opts"><label><input type="radio" name="companion" value="혼자">혼자</label><label><input type="radio" name="companion" value="커플·친구">커플·친구</label><label><input type="radio" name="companion" value="가족">가족</label></div></fieldset>
+  <fieldset><legend>관람 시간은요?</legend>
+    <div class="opts"><label><input type="radio" name="minutes" value="60">1시간</label><label><input type="radio" name="minutes" value="120">2시간</label></div></fieldset>
+  <fieldset><legend>관심 주제는요? <small>(최대 2개)</small></legend>
+    <div class="opts tp"><label><input type="checkbox" name="topics" value="명화·그림">명화·그림</label><label><input type="checkbox" name="topics" value="체험">체험</label><label><input type="checkbox" name="topics" value="미디어·사운드">미디어·사운드</label><label><input type="checkbox" name="topics" value="역사·문화">역사·문화</label><label><input type="checkbox" name="topics" value="포토존·인증">포토존·인증</label></div></fieldset>
+  <fieldset><legend>유료 전시도 괜찮아요?</legend>
+    <div class="opts"><label><input type="radio" name="paid" value="괜찮음">유료+무료</label><label><input type="radio" name="paid" value="무료만">무료만</label></div></fieldset>
+  <!-- 2026-12-02: 방문 날짜 (기본 오늘, 서울 기준). 펼치면 오늘 · 내일 · 날짜 직접 선택 -->
+  <div class="vd" id="vd">
+    <button type="button" class="vdh" id="vdBtn" aria-expanded="false" aria-controls="vdBody"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1A5CFA" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="vdTxt">방문 날짜: 오늘</span><span class="vdt" id="vdTog">바꾸기 ▾</span></button>
+    <div class="vdb hidden" id="vdBody">
+      <div class="vdo"><button type="button" data-d="0" class="on">오늘</button><button type="button" data-d="1">내일</button><button type="button" data-d="pick">날짜 직접 선택</button></div>
+      <input type="date" id="vdDate" class="hidden" aria-label="방문 날짜 고르기">
+    </div>
+  </div>
+  <label class="agree"><input type="checkbox" id="agree"><span class="agree-box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></span><span>고른 답은 더 나은 추천을 위해 저장돼요.</span></label>   <!-- 2026-12-03 v22: 팀원 페이지 저장 안내 -->
+  <button type="submit" class="btn" id="showBtn">전시 추천 받기</button>
+  <p class="msg" id="msg1" role="alert"></p>
+</form>
+
+</div>
+<div class="pane off" id="pane2">
+<section id="result" class="hidden" aria-live="polite">
+  <header class="xhead"><p class="xsit" id="sit"></p><h2 class="xh" id="rtitle"></h2></header>   <!-- 2026-12-03 v22: 팀원 페이지 결과 맨 위 -->
+  <div class="xnote hidden" id="rnote"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span id="rnoteText"></span></div>
+  <p class="sum" id="sum"></p>
+  <div class="xnav hidden" id="xnav"><span class="xnc" id="xnc"></span><div class="xdots" id="xdots"></div><button type="button" class="xarr" id="xprev" aria-label="이전 전시">‹</button><button type="button" class="xarr" id="xnext" aria-label="다음 전시">›</button></div>
+  <div class="xcw"><div id="list"></div><div class="xhint hidden" id="xhint" aria-hidden="true">다음 전시 ›</div></div>
+  <div class="btn2" id="resBtns"><button type="button" class="btn ghost hidden" id="otherBtn">다른 전시 볼래요</button><button type="button" class="btn ghost" id="backBtn">다시 고를래요</button><button type="button" class="btn" id="foodBtn">맛집 추천받기</button></div>   <!-- 2026-12-16 v41: 맛집 추천 -->
+  <p class="msg" id="msgFood" role="alert"></p>
+  <div class="other hidden" id="other"><p class="hidden" id="otherEnd">이 조건에 맞는 전시는 여기까지예요</p><button type="button" class="lnk" id="condBtn">조건 바꾸기</button></div>   <!-- 2026-12-16: 1시간만 -->
+</section>
+
+
+
+
+<!-- 2026-12-02: '다시 고를래요' → 아쉬운 점 (사후 설문 1~3점 때와 같은 보기) → 질문 화면으로 -->
+<section id="retry" class="hidden" aria-live="polite">
+  <button type="button" class="btn ghost" id="retryBack" style="margin:0 0 16px">← 추천 결과 다시 보기</button>
+  <form id="retryForm" novalidate>
+    <fieldset><legend>어떤 점이 아쉬웠나요? <small>(여러 개 가능)</small></legend>
+      <div class="opts col" id="retryOpts"></div>
+      <input type="text" class="etc hidden" name="retryEtc" maxlength="200" aria-label="기타 직접 입력" placeholder="직접 적어 주세요 (개인 정보는 적지 말아 주세요)"></fieldset>
+    <button type="submit" class="btn" id="retrySend">보내고 다시 고르기</button>
+    <button type="button" class="btn ghost" id="retrySkip">그냥 다시 고르기</button>
+    <p class="msg" id="msg3" role="alert"></p>
+  </form>
+</section>
+
+</div>
+</div></div>
+
+</div>
+<!-- 2026-12-10 B안: 결과 화면 아래 점수 바. 점수를 누르면 사후 설문 바텀 시트가 그 점수로 열림 -->
+<div class="peek" id="peek" role="region" aria-label="추천 결과 평가">
+  <div class="peek-top"><p class="peek-q">추천 결과가 기대에 잘 맞았나요?</p><span class="peek-hint">질문 2개 · 약 15초</span></div>
+  <div class="opts scale" id="peekScore"><label><input type="radio" name="peekExpect" value="1">1</label><label><input type="radio" name="peekExpect" value="2">2</label><label><input type="radio" name="peekExpect" value="3">3</label><label><input type="radio" name="peekExpect" value="4">4</label><label><input type="radio" name="peekExpect" value="5">5</label></div>
+</div>
+<div class="sheet-dim" id="sheetDim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" aria-hidden="true">
+  <div class="sheet-grab" id="sheetGrab" aria-hidden="true"></div>
+  <div id="sheetForm">
+    <div class="sheet-head"><div><p class="fbh" id="sheetTitle">추천 결과 평가</p><p class="fbs">질문 2개만 답하면 끝나요. 더 좋은 추천을 만드는 데 써요.</p></div>
+      <button type="button" class="sheet-close" id="sheetClose" aria-label="닫기">×</button></div>
+    <form id="feedback" novalidate>
+      <div class="sheet-body">
+    <fieldset><legend>추천 결과가 기대에 잘 맞았나요?</legend>
+      <div class="opts scale"><label><input type="radio" name="expect" value="1">1</label><label><input type="radio" name="expect" value="2">2</label><label><input type="radio" name="expect" value="3">3</label><label><input type="radio" name="expect" value="4">4</label><label><input type="radio" name="expect" value="5">5</label></div>
+      <div class="ends"><span>전혀 안 맞아요</span><span>아주 잘 맞아요</span></div></fieldset>
+    <fieldset id="whyBox" class="hidden"><legend id="whyQ"></legend>
+      <div class="opts col" id="whyOpts"></div>
+      <input type="text" class="etc hidden" name="whyEtc" maxlength="200" aria-label="기타 직접 입력" placeholder="직접 적어 주세요 (개인 정보는 적지 말아 주세요)"></fieldset>
+    <div class="hp" aria-hidden="true"><label>홈페이지 <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <p class="msg" id="msg2" role="alert"></p>
+      </div>
+      <div class="sheet-foot"><button type="submit" class="btn" id="sendBtn">제출하고 마치기</button></div>
+    </form>
+  </div>
+  <div class="sheet-done hidden" id="sheetDone"><p><b>응답 고마워요!</b></p><button type="button" class="btn ghost" id="doneResult">추천 결과 다시 보기</button></div>
+</div>
+<!-- 2026-12-02: 포스터 출처는 결과 불러오는 로딩 화면에만 -->
+<!-- 2026-12-16 v41: 맛집·카페 추천. 팀 페이지의 food.html을 결과 위에 덮어서 엶 (가게는 그쪽만 고치면 됨) -->
+<iframe class="food hidden" id="food" title="맛집·카페 추천"></iframe>
+<div class="load hidden" id="load" role="status" aria-live="polite"><div class="spin" aria-hidden="true"></div><p class="lt">추천 전시를 찾고 있어요</p><p class="note">포스터 출처: ACC 국립아시아문화전당 공식 누리집 현재전시 (2026-11-25)</p></div>
+</div>
+
+<script>
+// 포스터 이미지 위치 (깃허브 공개 저장소 daesik의 acc_posters/)
+var POSTER_BASE = "https://raw.githubusercontent.com/denispark2/daesik/main/acc_posters/";
+var ACC = "https://www.acc.go.kr/main/exhibition.do?PID=0202&action=Read&bnkey=";
+// 카드 내용: ACC결과카드_최종시안.html 그대로. key = Code.gs EXHIBITIONS 이름
+var D = {
+"인상파, 찬란한 순간들":{img:"impressionism_card.jpg",url:ACC+"EM_0000009913",t:"인상파, 찬란한 순간들",tags:["명화·원화","사진·포토존","굿즈·쇼핑"],start:"2026-09-23",m:"문화창조원 복합전시 6·7관 · 60분 · 성인 13,000원",close:[18,20],entry:-60,tips:["무료 도슨트 강연 11·14·16시, B3 대나무정원 (선착순 70명)","주말 매표 대기, 사전 예매 권장","QR 오디오 해설, 개인 이어폰 필요"],pos:"모네·고흐 원화를 직접 봄",neg:"작품 수가 적어 금방 끝남",more:"청소년·어린이 10,000원 · 도슨트 강연 11:00·14:00·16:00 · 메인 3점: 모네 수련, 고흐 양귀비, 르누아르 장미"},
+"길 위의 노마드":{img:"nomad_card.jpg",url:ACC+"EM_0000009132",t:"길 위의 노마드",tags:["체험형","전통공예·문양","몰입·미디어아트"],start:"2025-11-25",m:"아시아문화박물관 상설전시실 1 · 60분 · 무료",close:[18,20],tips:["넓은 규모, 구역 순서대로 관람","의복 체험 대기 있음"],q:"입구 위치 (확인 필요)",pos:"체험이 많아 지루하지 않음",neg:"붐비면 천천히 보기 어려움",more:"카라반사라이 → 바자르 → 초원 → 360도 영상"},
+"몬순으로 열린 세계":{img:"monsoon_card.jpg",url:ACC+"EM_0000007015",t:"몬순으로 열린 세계",tags:["역사·문명교류","체험형","자연·환경"],start:"2024-01-30",end:"2026-12-31",closed:["2026-11-30","2026-12-09"],m:"아시아문화박물관 상설전시실 2 · 45분 · 무료",close:[18,20],tips:["새 주제전시 《생활에 깃든 솜씨》도 같은 전시실","대나무 상자·부채 등 한국 공예품 66점","예상보다 긴 관람 시간","VR 대기 있음"],pos:"영상·VR·향 체험이 다양함",neg:"붐빌 때 차분히 보기 어려움",more:"노마드와 이어진 전시실. 항해 → 향신료 → 체험존 → VR"},
+"식객: 맛의 뒤편":{img:"sikgaek_card.jpg",url:ACC+"EM_0000009927",t:"식객: 맛의 뒤편",tags:["만화·음식","데이트·커플","굿즈·쇼핑"],start:"2026-09-17",end:"2026-12-13",m:"어린이문화원 다목적홀 · 45분 · 일반 10,000원",close:[18,18],entry:"17:30",tips:["한 방향 동선","할인 다수 (문화패스 5,000원)"],pos:"만화를 몰라도 쉽게 즐김",neg:"전시 규모가 작음",more:"만 6세 이하 무료 · 할인 중복 불가 · 흑백 원화 → 염전 미니어처 → QR 메뉴 추천 → 작업실"},
+"2026 ACC 미래상: 김영은":{img:"kimyoungeun_card.jpg",url:ACC+"EM_0000009929",t:"김영은 《이동하는 소리》",tags:["소리·청각","현대미술·기술","데이트·커플"],start:"2026-09-03",m:"문화창조원 복합전시 1관 · 60분 · 무료",close:[18,20],tips:["매시 정각 시작","리플렛 사전 확인 권장"],q:"입구 위치 (확인 필요)",pos:"스피커에 둘러싸인 소리 몰입",neg:"주제가 어렵게 느껴짐",more:"헤드폰 시 낭송 → 스피커 공간. 자리마다 다른 소리"},
+"미틸라 회화":{img:"mithila_card.jpg",url:ACC+"EM_0000009948",t:"미틸라 회화",tags:["여성·삶의이야기","체험형","전통공예·문양"],start:"2026-08-20",m:"아시아문화박물관 기획전시실 2 · 20분 · 무료",close:[18,20],tips:["안내 영상 먼저 관람 권장","그리기 체험 대기 있음"],pos:"촘촘한 문양과 선명한 색채",neg:null,negNone:"뚜렷한 불만 후기 없음",more:"노마드·몬순과 같은 건물"},
+"사변적 공동체":{img:"speculative_card.jpg",url:ACC+"EM_0000010284",t:"사변적 공동체",tags:["현대미술·기술","무료","재미·신기"],start:"2026-11-19",end:"2026-11-29",m:"문화창조원 창제작 스튜디오 · 40분 · 무료",close:[18,20],tips:[],pos:"제목보다 쉬운 전시",neg:null,negNone:"부정 후기 없음"},
+"샤나메의 길":{img:"shahnameh_card.jpg",url:ACC+"EM_0000010355",t:"샤나메의 길",tags:["역사·문명교류","전통공예·문양","무료"],start:"2026-12-01",m:"아시아문화박물관 아시아이야기지도(B3) · 30분 · 무료",close:[18,20],tips:["색칠하는 자리와 인터랙티브 영상이 있어요","페르시아 대서사시 〈샤나메〉 필사본과 그림","노마드·미틸라와 같은 건물"],pos:null,neg:null,negNone:"아직 후기 없음 (2026-12-01 개막)"},
+"동행: 마음으로 보는 풍경":{img:"donghaeng_card.jpg",url:ACC+"EM_0000010352",t:"동행: 마음으로 보는 풍경",tags:["사진전","공존·희망","무료"],start:"2026-12-04",end:"2026-12-13",m:"문화정보원 대나무정원 · 20분 · 무료",close:[18,20],tips:["예약 없이 자유 관람","시각장애인과 자원봉사자가 짝을 이뤄 찍은 사진","영광 불갑사·나주 영산강 정원 등에서 찍은 사진"],pos:null,neg:null,negNone:"아직 후기 없음 (2026-12-04 개막)"},
+"돌보았던 이를 돌보는 춤":{img:"care_dance_card.jpg",url:ACC+"EM_0000010344",t:"돌보았던 이를 돌보는 춤",tags:["돌봄·관계","춤·움직임","무료"],start:"2026-12-08",end:"2026-12-20",m:"문화창조원 복합전시 5관 로비 · 30분 · 무료",close:[18,20],tips:["예약 없이 자유 관람","돌봄을 주고받은 사람들의 이야기와 춤을 담은 영상","인상파·김영은과 같은 건물"],pos:null,neg:null,negNone:"아직 후기 없음 (2026-12-08 개막)"},
+"들어보지 못한 소리: 강석희":{img:"kang_card.jpg",url:ACC+"EM_0000010334",t:"들어보지 못한 소리: 강석희",tags:["현대음악","소리·청각","무료"],start:"2026-12-10",m:"문화창조원 복합전시 2관 · 60분 · 무료",close:[18,20],tips:["한국 첫 전자음악 작곡가의 26곡을 여러 방식으로 들어요","편지·사진·수첩 등 기증 자료 약 600점","인상파·김영은과 같은 건물"],pos:null,neg:null,negNone:"아직 후기 없음 (2026-12-10 개막)"},
+"아시아의 겨울과 새해":{img:"winter_newyear_card.jpg",url:ACC+"EM_0000010454",t:"아시아의 겨울과 새해",tags:["겨울·새해","책·북큐레이션","무료"],start:"2026-12-15",end:"2027-01-31",m:"문화정보원 도서관 이벤트홀(B3) · 20분 · 무료",close:[18,20],tips:["아시아 여러 나라의 겨울·성탄절·새해 책을 모았어요","새해 소망을 써서 소망트리를 함께 만들어요","노마드·몬순·미틸라와 같은 건물"],pos:null,neg:null,negNone:"아직 후기 없음 (2026-12-15 개막)"}
+};
+
+// 방문자 리뷰 3개 (2026-11-30): ACC현재전시_블로그리뷰취합.md 2번 '좋았던 점'을 짧게 줄인 것. 카드에서 3.5초마다 차례로 바뀜
+var REVS = {
+"impressionism_card.jpg":["모네·고흐 원화를 직접 봄","작품 설명이 친절해 미술을 잘 몰라도 볼 만함","도슨트 해설을 들으니 훨씬 좋았음"],
+"nomad_card.jpg":["체험이 많아 지루하지 않음","생각보다 규모가 크고 볼거리가 많음","무료라 부담 없이 볼 수 있음"],
+"monsoon_card.jpg":["영상·VR·향 체험이 다양함","항해 콘셉트 동선이라 몰입감 있음","아이가 집중해서 보고 신기해함"],
+"sikgaek_card.jpg":["만화를 몰라도 쉽게 즐김","QR 메뉴 추천·염전 미니어처가 재밌음","문화패스 5,000원이면 가성비 좋음"],
+"kimyoungeun_card.jpg":["스피커에 둘러싸인 소리 몰입","자리를 옮기면 소리가 달라져 신기함","어려울 줄 알았는데 몰입감 있었음"],
+"mithila_card.jpg":["촘촘한 문양과 선명한 색채","그림 속 상징을 알아보는 재미","미틸라 그림 그리기 체험이 좋았음"],
+"speculative_card.jpg":["제목보다 쉬운 전시","기술이 바꿀 미래 공동체를 예술로 상상","현대미술 좋아하는 아이도 볼 만함"]
+};
+// 2026-12-02: 카드 상세정보(팁)를 한 줄씩. 3.5초마다 자동으로 다음 줄, 누르면 바로 다음 줄 (누른 뒤엔 3.5초 쉬었다가 다시 자동)
+function rzKind(r){var c=(answers||{}).companion||"";   // 2026-12-04 v24: type·topic → 이유 위 작은 표시 (type 없으면 표시 안 함)
+  if(r.type==="주제"&&r.topic)return r.topic+(batchim(r.topic)?"을":"를")+" 고른 분께";
+  if(r.type==="동행")return c==="가족"?"가족과 함께라면":c==="커플·친구"?"커플·친구와 함께라면":"함께 온다면";
+  if(r.type==="일정")return"전시 일정";
+  if(r.type==="후기")return"관람객이 좋았던 점";return""}
+function rzHtml(r){var k=rzKind(r);return(k?'<span class="rk k-'+esc(r.type)+'">'+esc(k)+"</span>":"")+'<p class="rh">'+esc(r.h)+"</p>"+(r.e?'<p class="re">'+esc(r.e)+"</p>":"")}   // 2026-12-03 v21 추천 이유 한 장
+function tipNext(el){   // 관람 Tip·추천 이유 둘 다 (추천 이유는 {h,e})
+  var rs;try{rs=JSON.parse(el.dataset.revs)}catch(e){return}if(rs.length<2)return;
+  var i=(+el.dataset.i+1)%rs.length,x=el.querySelector(".rvx");el.dataset.i=i;x.classList.add("fade");
+  setTimeout(function(){if(typeof rs[i]==="object")x.innerHTML=rzHtml(rs[i]);else x.textContent=rs[i];var n=el.querySelector(".rvn");if(n)n.textContent=(i+1)+"/"+rs.length;x.classList.remove("fade")},250);
+}
+setInterval(function(){
+  document.querySelectorAll("#list .rr,#list .rz").forEach(function(el){if(Date.now()-(+el.dataset.t||0)>=3900)tipNext(el)});
+},4000);   // 2026-12-02: 3.5초 → 6초, 2026-12-03 v23: 4초 (추천 이유·관람 Tip 같이)
+
+// ── 2026-12-02: 날짜 (서울 기준) ──
+function seoulToday(){try{return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}catch(e){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}}
+function addDays(s,n){var d=new Date(s+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
+// D에 end가 없는 전시의 종료일 (Code.gs EXHIBITIONS 값)
+var FIN={"인상파, 찬란한 순간들":"2027-02-21","길 위의 노마드":"2027-11-24","2026 ACC 미래상: 김영은":"2027-02-14","미틸라 회화":"2027-02-28","샤나메의 길":"2027-12-31","들어보지 못한 소리: 강석희":"2027-05-23"};
+
+// ── 2026-12-02: 첫 화면. 오늘 열려 있는(휴실 아닌) 전시 포스터 3장, 2.5초 뒤 질문 화면 (누르면 바로) ──
+(function(){
+  var el=$id("intro"),today=seoulToday(),t0=Date.now(),gone=false;
+  var open=Object.keys(D).filter(function(n){var d=D[n],e=d.end||FIN[n];
+    return (!d.start||d.start<=today)&&(!e||today<=e)&&!(d.closed&&d.closed[0]<=today&&today<=d.closed[1])});
+  var pick3=open.length>=3?[open[1],open[0],open[2]]:open;
+  $id("fan").innerHTML=pick3.map(function(n,i){return'<img src="'+POSTER_BASE+D[n].img+'" alt=""'+(pick3.length===3&&i!==1?' class="side"':"")+">"}).join("");
+  function hide(){if(gone)return;gone=true;el.classList.add("out");setTimeout(function(){el.classList.add("hidden")},500)}
+  // 2026-12-03 v22: 팀원 페이지처럼 '시작하기'를 눌러야 질문 화면으로 (자동으로 안 넘어감)
+  $id("startBtn").addEventListener("click",hide);
+  setTimeout(hide,4000);   // 2026-12-03 v23: 안 눌러도 4초 뒤 자동으로 질문 화면
+})();
+function $id(id){return document.getElementById(id)}
+
+// ── 카드 그리기 (최종시안과 같은 규칙, 날짜 = 오늘) ──
+var ORDER=[2,3,4,5,6,0],DN="일월화수목금토",NEW_DAYS=14;
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function md(s){return (+s.slice(5,7))+"/"+(+s.slice(8,10))}
+function hm(m){return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")}
+function closeAt(d,w){return (w===3||w===6?d.close[1]:d.close[0])*60}
+function val(d,w){return typeof d.entry==="string"?d.entry:hm(closeAt(d,w)+(d.entry||0))}
+function label(d){return d.entry!=null?"입장 마감":"관람 마감"}
+function groups(d){var g=[];ORDER.forEach(function(w){var v=val(d,w),x=g.find(function(y){return y.v===v});if(!x)g.push(x={v:v,days:[]});x.days.push(w)});
+  return g.sort(function(a,b){return b.v.localeCompare(a.v)}).map(function(x){return{v:x.v,days:x.days.length===6?"화~일":x.days.map(function(w){return DN[w]}).join("·")}})}
+function hours(d,w){return w===1?"월요일 휴관":label(d)+" "+val(d,w)}
+function week(d){return label(d)+": "+groups(d).map(function(x){return x.days+" "+x.v}).join(", ")+", 월 휴관"}
+function badges(d,day){var b="";
+  if(d.closed&&day<=d.closed[1])b+='<span class="b">'+md(d.closed[0])+"~"+md(d.closed[1])+" 휴실</span>";
+  if(d.end)b+='<span class="b">'+(day===d.end?"당일 종료":md(d.end)+" 종료")+"</span>";return b}
+function isNew(d,day){return d.start&&day>=d.start&&(new Date(day)-new Date(d.start))/864e5<NEW_DAYS}
+// 2026-12-03 v22: 결과 카드 = 팀원 페이지 모양 (흐린 포스터 배경 + 원본 비율 포스터, 제목·태그 띠, 장소·관람료·관람 시간 3칸, 전시별 바탕색)
+//  우리 것 유지: 왼쪽 위 새 전시·종료·휴실 배지, 추천 이유 슬라이드·관람 Tip 같이 4초 (v23)
+var ICO={pin:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  ticket:'<path d="M3 9V6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v3a3 3 0 0 0 0 6v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a3 3 0 0 0 0-6z"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  bulb:'<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"/>'};
+function ico(k){return'<svg class="xi" viewBox="0 0 24 24" aria-hidden="true">'+ICO[k]+"</svg>"}
+function feeOf(d){var p=String(d.m||"").split(" · ");for(var i=1;i<p.length;i++)if(/\d원|무료/.test(p[i]))return p[i].trim();return""}
+function isFree(d){return/무료/.test(feeOf(d))}
+// 결과 맨 위 문장 (팀원 페이지 규칙, 글자는 우리 질문 화면 보기 글자)
+function ansLabel(name,v){var i=survey.querySelector('input[name="'+name+'"][value="'+v+'"]');return i?i.parentNode.textContent.trim():String(v||"")}
+function batchim(s){var c=s.charCodeAt(s.length-1);return c>=0xac00&&c<=0xd7a3&&(c-0xac00)%28>0}
+function situationText(a){
+  var who=ansLabel("companion",a.companion),s=(who==="혼자"?who:who+(batchim(who)?"과":"와"))+" "+ansLabel("minutes",a.minutes)+" · "+ansLabel("paid",a.paid);
+  return s+(batchim(s)?"이면":"면")}
+function resNote(a,route){   // 유료도 괜찮다고 했는데 무료 전시만 나왔을 때
+  if(a.paid!=="괜찮음"||!(a.topics||[]).length||!route.length)return"";
+  return route.every(function(n){return D[n]&&isFree(D[n])})?"유료까지 봤는데 지금 상황엔 무료 전시가 더 잘 맞아요":""}
+function card(d,day,w,bl,rz,tone){   // rz = 추천 이유 [{h,e}, …], tone = 여러 전시일 때 바탕색 번호(1~3)
+  var p=String(d.m||"").split(" · ").map(function(s){return s.trim()}),fee=feeOf(d),
+    min=p.filter(function(s){return/^\d+\s*분$/.test(s)})[0]||"",
+    price=/무료/.test(fee)?"무료":(fee?"유료\n"+fee:"유료"),
+    tl=(isNew(d,day)?'<span class="new">새 전시</span>':"")+badges(d,day),
+    img=POSTER_BASE+d.img;
+  var fact=function(k,name,val,warn){return'<div class="xf">'+ico(k)+'<span class="xfl">'+name+'</span><span class="xfv">'+esc(val)+(warn?'<span class="xw">'+esc(warn)+"</span>":"")+"</span></div>"};
+  var tips=d.tips||[];
+  return'<section class="xg'+(tone?" tone-"+tone:"")+'" aria-label="'+esc(d.t)+'">'+
+    '<div class="xb go" role="link" tabindex="0" data-url="'+esc(d.url)+'" aria-label="'+esc(d.t)+' ACC 공식 안내 열기">'+
+      '<img class="xb-bg" src="'+img+'" alt="" loading="lazy"><img class="xb-p" src="'+img+'" alt="" loading="lazy">'+
+      (tl?'<div class="tl">'+tl+"</div>":"")+'<span class="xchip">ACC 안내 ↗</span>'+
+      '<span class="xband"><span class="xtitle">'+esc(d.t)+'</span><span class="xtags">'+d.tags.map(function(x){return'<span class="xtag">#'+esc(x)+"</span>"}).join("")+"</span></span>"+
+    "</div>"+
+    '<div class="xfacts">'+fact("pin","장소",p[0]||"-")+fact("ticket","관람료",price)+fact("clock","관람 시간",min?"약 "+min:"-",hours(d,w))+"</div>"+
+    (rz&&rz.length?'<div class="xr rz" data-revs="'+esc(JSON.stringify(rz))+'" data-i="0"'+(rz.length>1?' role="button" tabindex="0" aria-label="추천 이유 다음 보기"><span class="rvn">1/'+rz.length+"</span>":">")+'<div class="rvx">'+rzHtml(rz[0])+"</div></div>"
+      :bl?'<div class="xr"><p class="rh">'+esc(bl)+"</p></div>":"")+
+    (tips.length?'<div class="xt rr" data-revs="'+esc(JSON.stringify(tips))+'" data-i="0"'+(tips.length>1?' role="button" tabindex="0" aria-label="관람 Tip 다음 보기"':"")+'>'+
+      ico("bulb")+'<p class="rvx">'+esc(tips[0])+"</p>"+(tips.length>1?'<span class="rvn">1/'+tips.length+"</span>":"")+"</div>":"")+
+  "</section>";
+}
+
+// ── 화면 흐름 ──
+var $=function(id){return document.getElementById(id)};
+var survey=$("survey"),fb=$("feedback"),answers=null;
+function pick(form,name){var x=form.querySelector('input[name="'+name+'"]:checked');return x?x.value:""}
+function setLocked(form,on){form.querySelectorAll("input,textarea,.vd button").forEach(function(i){i.disabled=on})}
+
+// ── 2026-11-27: 응답 시간 · 유입 경로 · 중복 · 다시 보내기 ──
+var T0=Date.now(),SRC="";
+var K_DONE="accSurveyDone",K_PEND="accSurveyPending";
+function store(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
+function load(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function newRid(){var s="";for(var i=0;i<16;i++)s+="abcdefghijklmnopqrstuvwxyz0123456789"[Math.floor(Math.random()*36)];return s}
+// 링크 끝 ?src=acc 처럼 붙인 값 (웹앱 화면은 iframe 안이라 google.script.url로 읽음)
+// 2026-12-07: 방문 기록. 익명 ID(무작위 글자)를 이 브라우저에 두고, 화면이 열리면 한 번 보냄. ?team=1로 열면 팀원으로 표시(계속 유지)
+var K_VID="accVisitorId",VID=load(K_VID)||"",visited=false;
+function setVid(team){
+  if(!/^(v|team)[a-z0-9]{16}$/.test(VID)||(team&&VID.indexOf("team")!==0)){VID=(team?"team":"v")+newRid();store(K_VID,VID)}}
+function visit(team){if(visited)return;visited=true;setVid(team);
+  try{google.script.run.withFailureHandler(function(){}).logVisit({vid:VID,page:"survey",src:SRC})}catch(e){}}
+try{google.script.url.getLocation(function(loc){var p=(loc&&loc.parameter)||{};SRC=p.src||"";visit(p.team==="1")})}catch(e){}
+setTimeout(function(){visit(false)},4000);   // 주소를 못 읽어도 방문은 셈
+// 2026-11-30 8차: 한 폰 1회 제한 없앰 → 결과를 볼 때마다 사후 설문 버튼이 뜸 (결과마다 시트 줄이 따로라 중복 걱정 없음)
+var already=false;
+// 저장 실패 시 1초, 3초 뒤 자동으로 다시 보냄 (총 3번). 같은 응답 번호라 서버는 한 번만 저장
+function send(a,ok,fail,tries){
+  tries=tries||0;
+  google.script.run.withSuccessHandler(ok).withFailureHandler(function(err){
+    if(tries<2)setTimeout(function(){send(a,ok,fail,tries+1)},tries?3000:1000);else fail(err);
+  }).submitResponse(a);
+}
+function sent(){store(K_PEND,null);store(K_DONE,String(Date.now()))}
+var pend=load(K_PEND);
+if(pend&&!already){$("pending").classList.remove("hidden");
+  $("pendingBtn").addEventListener("click",function(){
+    var b=this;b.disabled=true;b.textContent="보내는 중…";$("msg0").textContent="";
+    var a;try{a=JSON.parse(load(K_PEND))}catch(e){a=null}
+    if(!a){store(K_PEND,null);$("pending").classList.add("hidden");return}
+    send(a,function(){sent();$("pending").innerHTML="<p><b>지난 응답을 보냈어요. 고마워요!</b></p>"},
+      function(err){b.disabled=false;b.textContent="지난 응답 보내기";$("msg0").textContent="아직 보내지 못했어요: "+err.message});
+  });
+}
+
+// 관심 주제 최대 2개
+survey.querySelectorAll('input[name="topics"]').forEach(function(cb){cb.addEventListener("change",function(){
+  var on=survey.querySelectorAll('input[name="topics"]:checked');
+  survey.querySelectorAll('input[name="topics"]').forEach(function(x){if(!x.checked)x.disabled=on.length>=2});
+})});
+
+// ── 2026-12-02: 방문 날짜 줄 (기본 오늘. 지난 날짜는 못 고름) ──
+var visitDate="";   // "" = 오늘
+function visitDay(){var t=seoulToday();return visitDate&&visitDate>=t?visitDate:t}
+function vdLabel(){var t=seoulToday(),v=visitDay(),w=new Date(v+"T00:00:00Z").getUTCDay();
+  return "방문 날짜: "+(v===t?"오늘":v===addDays(t,1)?"내일":md(v)+" ("+DN[w]+")")}
+function vdOpen(on){$("vdBody").classList.toggle("hidden",!on);$("vdBtn").setAttribute("aria-expanded",on?"true":"false");$("vdTog").textContent=on?"접기 ▴":"바꾸기 ▾"}
+function vdSet(v,which){visitDate=v;$("vdTxt").textContent=vdLabel();
+  $("vd").querySelectorAll(".vdo button").forEach(function(b){b.classList.toggle("on",b.dataset.d===which)})}
+$("vdBtn").addEventListener("click",function(){vdOpen($("vdBody").classList.contains("hidden"))});
+$("vd").querySelectorAll(".vdo button").forEach(function(b){b.addEventListener("click",function(){
+  var t=seoulToday(),k=b.dataset.d,inp=$("vdDate");
+  if(k==="pick"){inp.min=t;inp.value=visitDay();inp.classList.remove("hidden");vdSet(visitDay(),"pick");
+    try{inp.showPicker()}catch(e){inp.focus()}return}
+  inp.classList.add("hidden");vdSet(k==="1"?addDays(t,1):"",k);
+})});
+$("vdDate").addEventListener("change",function(){var t=seoulToday(),v=this.value;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||v<t){this.value=visitDay();return}
+  vdSet(v,"pick")});
+
+// ── 2026-11-30 7차: 결과보기 = 바로 시트 저장, 사후 설문은 버튼으로 여는 별도 화면 ──
+// 2026-12-16: seen = 같은 조건(1시간)에서 이미 보여 준 전시, curRes = 지금 화면의 결과
+var seen=[],curRes=null;
+var RID="",T_RES=0;   // 결과마다 새 응답 번호. 사후 설문도 같은 번호로 같은 줄에 저장
+survey.addEventListener("submit",function(e){
+  e.preventDefault();
+  var a={companion:pick(survey,"companion"),minutes:pick(survey,"minutes"),
+    topics:[].map.call(survey.querySelectorAll('input[name="topics"]:checked'),function(x){return x.value}),
+    paid:pick(survey,"paid"),date:visitDay()};   // 2026-12-02: 방문 날짜도 보냄 (사후 설문·다시 고르기도 같은 날짜)
+  var miss=[];if(!a.companion)miss.push("누구와");if(!a.minutes)miss.push("관람 시간");if(!a.paid)miss.push("유료 여부");
+  if(miss.length){$("msg1").textContent=miss.join(", ")+" 질문에 답해 주세요";return}
+  if(!$("agree").checked){$("msg1").textContent="저장 안내에 체크해 주세요";return}   // 2026-12-03 v22: 팀원 페이지 저장 안내
+  $("msg1").textContent="";$("showBtn").disabled=true;$("showBtn").textContent="추천 계산 중…";$("load").classList.remove("hidden");var t0=Date.now(),unload=function(){$("load").classList.add("hidden")};
+  RID=newRid();T_RES=Date.now();
+  setVid(false);
+  // 1시간이고 조건이 방금과 같으면 본 전시를 빼고, 조건이 바뀌었으면 처음부터
+  seen=a.minutes==="60"&&sameAns(a,lastAns)&&curRes&&curRes.left>0?seen.concat(curRes.route):[];
+  a.seen=seen;
+  var q=Object.assign({},a,{rid:RID,vid:VID,src:SRC,seconds:Math.round((T_RES-T0)/1000)});
+  google.script.run.withSuccessHandler(function(res){setTimeout(function(){answers=a;showResult(res);unload()},Math.max(0,1000-(Date.now()-t0)))})   // 로딩 화면은 최소 1초
+    .withFailureHandler(function(err){unload();$("msg1").textContent="결과를 불러오지 못했어요: "+err.message;$("showBtn").disabled=false;$("showBtn").textContent="전시 추천 받기"})
+    .getRecommendation(q);
+});
+
+// '다른 전시 볼래요': 조건 입력 없이 바로 다음 순위 전시. 새 응답 번호로 시트에도 한 줄
+function otherShow(){
+  if(!answers||!curRes||!curRes.left||$("otherBtn").disabled)return;
+  var a=Object.assign({},answers,{seen:seen.concat(curRes.route)}),old=RID,oldT=T_RES,t0=Date.now();
+  var end=function(){$("load").classList.add("hidden");$("otherBtn").disabled=false};
+  $("otherBtn").disabled=true;$("msgFood").textContent="";$("load").classList.remove("hidden");
+  RID=newRid();T_RES=Date.now();
+  var q=Object.assign({},a,{rid:RID,vid:VID,src:SRC,seconds:Math.round((T_RES-T0)/1000)});
+  google.script.run.withSuccessHandler(function(res){setTimeout(function(){seen=a.seen;answers=a;showResult(res);end()},Math.max(0,700-(Date.now()-t0)))})
+    .withFailureHandler(function(){RID=old;T_RES=oldT;end();$("msgFood").textContent="다른 전시를 불러오지 못했어요. 잠시 뒤에 다시 눌러 주세요."})
+    .getRecommendation(q);
+}
+
+function showResult(res){
+  curRes=res;
+  setLocked(survey,true);$("showBtn").classList.add("hidden");
+  var day=res.date,w=new Date(day+"T00:00:00Z").getUTCDay();
+  // 2026-12-03 v22: 맨 위 = 팀원 페이지 ("혼자 1시간 · 무료만이면" / "이 전시예요" / 무료만 나왔을 때 알림)
+  var a=answers||curAns(),n=res.route.length,note=res.rank>1?"":resNote(a,res.route);
+  $("sit").textContent=n?situationText(a):"";$("rtitle").textContent=n?(n>1?"이 전시들이에요":"이 전시예요"):"";
+  $("rnote").classList.toggle("hidden",!note);$("rnoteText").textContent=note;
+  if(!n){$("sum").textContent="조건에 맞는 추천 전시가 없어요.";$("list").innerHTML=""}
+  else{
+    $("sum").textContent="";
+    // 2026-12-15: 통합관람권 안내를 뺌 (식객 12-13 종료)
+    $("list").innerHTML=res.route.map(function(nm,i){var d=D[nm];if(!d)return"";
+      var rz=(res.reasonSlides||[])[i]||((res.reasonHead||[])[i]?[{h:res.reasonHead[i],e:(res.reasonEvidence||[])[i]}]:[]);   // 2026-12-03 v21 추천 이유 슬라이드 (없으면 예전 한 줄)
+      return card(d,day,w,(res.blurbs||[])[i],rz,n>1?(i%3)+1:0)}).join("");   // 2026-11-30: 카드 위 키워드·점수 줄 없앰 (시트 '추천 이유' 칸에는 그대로 저장)
+  }
+  if(n>1)$("rtitle").innerHTML=esc("이 전시들이에요")+'<span class="xcnt">'+n+"개</span>";
+  carSetup(n);
+  foodRoute=res.route.filter(function(x){return D[x]});$("foodBtn").classList.toggle("hidden",!foodRoute.length);$("msgFood").textContent="";
+  // 새 결과마다 사후 설문 칸을 비움
+  fb.reset();whyKind="x";renderWhy();setLocked(fb,false);finished=false;syncPeek();
+  $("sendBtn").classList.remove("hidden");$("sendBtn").disabled=false;$("sendBtn").textContent="제출하고 마치기";$("msg2").textContent="";
+  var one=a.minutes==="60"&&n>0,more=one&&res.left>0;   // 2026-12-16: 1시간이면 '다른 전시 볼래요', 2시간은 그대로 '다시 고를래요'
+  $("backBtn").classList.toggle("hidden",one);$("otherBtn").classList.toggle("hidden",!more);$("resBtns").classList.toggle("one",one&&!more);
+  $("other").classList.toggle("hidden",!one);$("otherEnd").classList.toggle("hidden",more);
+  // 이 폰에서 사후 설문을 이미 냈으면 설문 버튼은 숨김 (결과는 그대로 저장됨)
+
+  view("result");
+}
+
+// 화면 전환: result(결과) · retry(다시 고르기). 사후 설문(post)은 2026-12-10부터 결과 위 바텀 시트
+var curView="";
+function view(v){
+  if(v==="post"){openSheet();return}
+  if(v==="done")v="result";
+  if(sheetOn)closeSheet();
+  curView=v;
+  $("result").classList.toggle("hidden",v!=="result");
+  $("retry").classList.toggle("hidden",v!=="retry");
+  floatShow(v);
+  var top=v==="retry"?$("retry"):$("result");
+  if(curPane!==2)slide(2);else top.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+// ── 사후 설문 2문항 ──
+// 2번은 1번 점수에 따라 바뀜: 4~5점 → 좋았던 점, 1~3점 → 아쉬웠던 점 (여러 개 고름)
+var WHY={
+  good:{q:"어떤 점이 좋았나요?",opts:["내 취향에 맞는 전시가 나왔어요","추천 이유가 납득되고 전시가 쉽게 이해돼요","위치와 관람 시간을 미리 알 수 있어 좋아요","후기 요약 덕분에 분위기를 알겠어요","고르는 시간이 줄었어요","기타 (직접 입력)"]},
+  bad:{q:"어떤 점이 아쉬웠나요?",opts:["내 취향과 다른 전시가 나왔어요","추천 이유나 전시 설명이 잘 이해되지 않아요","전시 위치나 관람 시간 안내가 부족해요","머물 시간에 맞지 않아요","기타 (직접 입력)"]}
+};
+var ETC="기타 (직접 입력)",whyKind="";
+function renderWhy(){
+  var e=+pick(fb,"expect"),k=e>=4?"good":e?"bad":"";
+  if(k===whyKind)return;whyKind=k;
+  $("whyBox").classList.toggle("hidden",!k);fb.whyEtc.classList.add("hidden");fb.whyEtc.value="";
+  if(!k){$("whyOpts").innerHTML="";return}
+  $("whyQ").innerHTML=esc(WHY[k].q)+" <small>(여러 개 가능)</small>";
+  $("whyOpts").innerHTML=WHY[k].opts.map(function(o){return'<label><input type="checkbox" name="why" value="'+esc(o)+'">'+esc(o)+"</label>"}).join("");
+}
+function whyPicked(){return[].map.call(fb.querySelectorAll('input[name="why"]:checked'),function(x){return x.value})}
+function answered(){
+  var w=whyPicked(),etcOk=w.indexOf(ETC)<0||fb.whyEtc.value.trim().length>0;
+  return (pick(fb,"expect")?1:0)+(w.length&&etcOk?1:0);
+}
+var finished=false;
+function progress(){}   // 2026-12-10: 시트에는 진행 막대 없음
+// ── 2026-12-10 B안: 결과 화면 아래 점수 바 → 사후 설문 바텀 시트 ('설문하고 마치기' 버튼 없앰) ──
+// 점수 바: 결과 화면이고, 아직 사후 설문을 안 냈고, 시트가 닫혀 있을 때만 뜸
+var sheetOn=false;
+function floatShow(v){
+  var on=v==="result"&&!already&&!finished;
+  $("peek").classList.toggle("on",on&&!sheetOn);$("result").classList.toggle("pad",on);
+}
+function syncPeek(){var e=pick(fb,"expect");$("peekScore").querySelectorAll("input").forEach(function(x){x.checked=x.value===e})}
+function openSheet(){
+  sheetOn=true;$("peek").classList.remove("on");
+  $("sheetForm").classList.toggle("hidden",finished);$("sheetDone").classList.toggle("hidden",!finished);
+  $("sheet").style.transform="";$("sheet").setAttribute("aria-hidden","false");
+  $("sheetDim").classList.add("on");$("sheet").classList.add("on");document.body.classList.add("sheet-open");
+  setTimeout(function(){var i=fb.querySelector('input[name="expect"]:checked')||fb.querySelector('input[name="expect"]');if(i&&!finished)i.focus({preventScroll:true})},320);
+}
+// 다 내기 전에 닫으면 점수 바가 다시 떠서 이어서 답할 수 있음. 낸 뒤에 닫으면 점수 바도 사라짐
+function closeSheet(){
+  if(!sheetOn)return;sheetOn=false;
+  $("sheetDim").classList.remove("on");$("sheet").classList.remove("on");$("sheet").style.transform="";
+  $("sheet").setAttribute("aria-hidden","true");document.body.classList.remove("sheet-open");
+  syncPeek();setTimeout(function(){if(!sheetOn)floatShow(curView)},250);
+}
+function openPost(){openSheet()}
+// 이미 고른 점수를 다시 눌러도 열리게 change 말고 click
+$("peekScore").addEventListener("click",function(e){
+  if(e.target.name!=="peekExpect"||finished)return;
+  var x=fb.querySelector('input[name="expect"][value="'+e.target.value+'"]');if(x)x.checked=true;
+  renderWhy();openSheet();
+});
+$("sheetClose").addEventListener("click",closeSheet);
+$("sheetDim").addEventListener("click",closeSheet);
+$("doneResult").addEventListener("click",closeSheet);
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&sheetOn)closeSheet()});
+// 손잡이를 아래로 90px 넘게 끌면 닫힘
+(function(){var sh=$("sheet"),g=$("sheetGrab"),y0=null,dy=0;
+  g.addEventListener("pointerdown",function(e){y0=e.clientY;dy=0;sh.classList.add("dragging");g.setPointerCapture(e.pointerId)});
+  g.addEventListener("pointermove",function(e){if(y0===null)return;dy=Math.max(0,e.clientY-y0);sh.style.transform="translate(-50%,"+dy+"px)"});
+  function up(){if(y0===null)return;sh.classList.remove("dragging");y0=null;if(dy>90)closeSheet();else sh.style.transform=""}
+  g.addEventListener("pointerup",up);g.addEventListener("pointercancel",up);
+})();
+fb.addEventListener("change",function(e){
+  if(e.target.name==="expect")renderWhy();
+  if(e.target.name==="why")fb.whyEtc.classList.toggle("hidden",whyPicked().indexOf(ETC)<0);
+});
+
+// ── 2026-12-02: 질문(왼쪽) ↔ 결과(오른쪽) 옆으로 넘기기 ──
+// 결과보기 → 결과 화면이 오른쪽에서 밀려 들어옴. 결과 화면을 오른쪽으로 밀면 질문으로 돌아감
+var curPane=1,dragged=false;
+function slide(n){
+  if(n===curPane)return;curPane=n;
+  $("pane1").classList.remove("off");$("pane2").classList.remove("off");
+  $("track").classList.toggle("at2",n===2);
+  var off=n===2?"pane1":"pane2",reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  setTimeout(function(){if(curPane===n)$(off).classList.add("off")},reduce?0:360);
+  $("slider").scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
+}
+function backToSurvey(){
+  setLocked(survey,false);survey.querySelectorAll('input[name="topics"]').forEach(function(x){x.dispatchEvent(new Event("change"))});
+  $("showBtn").classList.remove("hidden");$("showBtn").disabled=false;$("showBtn").textContent="전시 추천 받기";
+  if(answers)lastAns=answers;   // 2026-12-02: 질문 화면에서 다시 밀면 이 결과로 돌아감
+  closeSheet();curView="";floatShow("");answers=null;slide(1);
+  setTimeout(function(){if(curPane===1){$("result").classList.add("hidden");$("retry").classList.add("hidden")}},400);
+}
+// 2026-12-02: 질문 화면을 왼쪽으로 밀면 결과로 다시 감. 답을 안 바꿨으면 방금 결과 그대로(새 줄 저장 없음), 바꿨으면 결과보기와 같음
+var lastAns=null;
+function curAns(){return{companion:pick(survey,"companion"),minutes:pick(survey,"minutes"),
+  topics:[].map.call(survey.querySelectorAll('input[name="topics"]:checked'),function(x){return x.value}),paid:pick(survey,"paid"),date:visitDay()}}
+function sameAns(a,b){return!!a&&!!b&&a.companion===b.companion&&a.minutes===b.minutes&&a.paid===b.paid&&a.topics.join("|")===b.topics.join("|")&&a.date===b.date}
+function forwardToResult(){
+  if(!lastAns||$("showBtn").disabled)return;
+  if(sameAns(curAns(),lastAns)){
+    answers=lastAns;setLocked(survey,true);$("showBtn").classList.add("hidden");
+    $("result").classList.remove("hidden");view("result");
+  }else if(survey.requestSubmit)survey.requestSubmit();else $("showBtn").click();
+}
+function swipe(p,onRight,onLeft){
+  var x0=null,y0=0,id=null;
+  p.addEventListener("pointerdown",function(e){if(e.pointerType==="mouse"&&e.button!==0)return;x0=e.clientX;y0=e.clientY;id=e.pointerId;dragged=false});
+  p.addEventListener("pointermove",function(e){if(x0===null||e.pointerId!==id)return;if(Math.abs(e.clientX-x0)>10)dragged=true});
+  function end(e){
+    if(x0===null||e.pointerId!==id)return;var dx=e.clientX-x0,dy=e.clientY-y0;x0=null;
+    if(e.target.closest&&e.target.closest("#list.car"))return;   // v24: 전시 카드 위에서 민 건 전시 넘기기 (질문으로 안 돌아감)
+    if(e.type!=="pointerup"||Math.abs(dx)<=70||Math.abs(dx)<=1.5*Math.abs(dy)||e.target.closest("input[type=text],textarea"))return;
+    if(dx>0&&onRight)onRight();else if(dx<0&&onLeft)onLeft();
+  }
+  p.addEventListener("pointerup",end);p.addEventListener("pointercancel",end);
+  // 밀다가 손을 뗀 곳의 보기가 눌리지 않게
+  p.addEventListener("click",function(e){if(dragged){dragged=false;e.preventDefault();e.stopPropagation()}},true);
+}
+// 결과 화면: 오른쪽으로 밀면 질문 (사후 설문·다시 고르기 화면에선 결과로)
+swipe($("pane2"),function(){
+  if(!$("retry").classList.contains("hidden"))view("result");else backToSurvey();
+});
+// 질문 화면: 왼쪽으로 밀면 결과
+swipe($("pane1"),null,forwardToResult);
+
+// ── 2026-12-04 v24: 여러 전시면 옆으로 넘기기 (몇 개인지 + 점 + 화살표 + "다음 전시 ›" 안내, 처음 한 번 살짝 밀어 보여 줌) ──
+var carSeen=false,carNudge=0;
+function carCards(){return $("list").querySelectorAll(".xg")}
+function carIdx(){var L=$("list"),c=carCards(),x=L.scrollLeft,b=0,bd=1e9;
+  for(var i=0;i<c.length;i++){var d=Math.abs(c[i].offsetLeft-c[0].offsetLeft-x);if(d<bd){bd=d;b=i}}
+  if(x+L.clientWidth>=L.scrollWidth-4)b=c.length-1;return b}
+function carMark(i){var c=carCards(),n=c.length;$("xnc").textContent=(i+1)+" / "+n;
+  [].forEach.call($("xdots").children,function(d,k){d.classList.toggle("on",k===i);d.setAttribute("aria-current",k===i?"true":"false")});
+  $("xprev").disabled=i===0;$("xnext").disabled=i===n-1}
+function carGo(i){var c=carCards();if(!c[i])return;carHint();
+  $("list").scrollTo({left:c[i].offsetLeft-c[0].offsetLeft,behavior:"smooth"})}
+function carHint(){carSeen=true;$("xhint").classList.add("gone")}
+function carSetup(n){
+  var L=$("list"),on=n>1;clearTimeout(carNudge);L.classList.remove("nudge");
+  L.classList.toggle("car",on);$("xnav").classList.toggle("hidden",!on);
+  $("xhint").classList.toggle("hidden",!on);$("xhint").classList.remove("gone");carSeen=false;
+  if(!on)return;
+  var h="";for(var i=0;i<n;i++)h+='<button type="button" aria-label="'+(i+1)+'번째 전시 보기"></button>';$("xdots").innerHTML=h;
+  L.scrollLeft=0;carMark(0);
+  // 1.2초 뒤 한 번 살짝 밀었다 돌아옴 → 옆에 더 있다는 걸 보여 줌
+  L.classList.remove("nudge");
+  carNudge=setTimeout(function(){if(!carSeen)L.classList.add("nudge")},1200);
+}
+$("list").addEventListener("scroll",function(){if(!this.classList.contains("car"))return;var i=carIdx();carMark(i);if(i>0)carHint()},{passive:true});
+$("list").addEventListener("pointerdown",function(){if(this.classList.contains("car"))carHint()});
+$("xdots").addEventListener("click",function(e){var b=e.target.closest("button");if(b)carGo([].indexOf.call(this.children,b))});
+$("xprev").addEventListener("click",function(){carGo(carIdx()-1)});
+$("xnext").addEventListener("click",function(){carGo(carIdx()+1)});
+
+// 카드 클릭 → ACC 공식 안내 (더 보기 누를 땐 열지 않음)
+$("list").addEventListener("click",function(e){
+  if(dragged){dragged=false;return}
+  var t=e.target.closest(".rr,.rz");if(t){t.dataset.t=Date.now();tipNext(t);return}   // 상세정보 줄을 누르면 다음 정보 (안내 페이지는 안 열림)
+  var c=e.target.closest(".go");if(c)window.open(c.dataset.url,"_blank","noopener");
+});
+$("list").addEventListener("keydown",function(e){
+  var t=e.target.closest&&e.target.closest(".rr,.rz");if(t&&(e.key==="Enter"||e.key===" ")){e.preventDefault();t.dataset.t=Date.now();tipNext(t);return}
+  var c=e.target.closest&&e.target.closest(".go");if(c&&(e.key==="Enter"||e.key===" ")){e.preventDefault();window.open(c.dataset.url,"_blank","noopener")}
+});
+
+$("backBtn").addEventListener("click",openRetry);
+$("condBtn").addEventListener("click",openRetry);$("otherBtn").addEventListener("click",otherShow);
+// ── 2026-12-16 v41: 맛집 추천. 추천받은 전시의 이름·장소만 넘김 (답이나 방문 ID는 안 보냄). 폰의 뒤로 가기로도 결과로 돌아옴 ──
+var FOOD="https://our-acc-journey.vercel.app",foodRoute=[],foodOn=false,foodUp=false,foodTm=0;
+function foodSend(){foodUp=true;$("food").contentWindow.postMessage({accFood:"open",items:foodRoute.map(function(n){return{name:n,card:{t:D[n].t,m:D[n].m}}})},FOOD)}
+function foodShow(on){
+  if(foodOn===on)return;foodOn=on;clearTimeout(foodTm);
+  $("food").classList.toggle("hidden",!on);document.body.classList.toggle("food-open",on);
+  if(!on){$("foodBtn").focus({preventScroll:true});return}
+  $("msgFood").textContent="";
+  if(foodUp)foodSend();else{$("food").onload=foodSend;$("food").src=FOOD+"/food.html"}
+  foodTm=setTimeout(function(){foodUp=false;foodBack(1);$("msgFood").textContent="맛집 화면을 열지 못했어요. 잠시 뒤에 다시 눌러 주세요."},15000);   // 답이 없으면 결과로 돌아옴
+}
+function foodBack(n){history.go(-n);setTimeout(function(){foodShow(false)},500)}
+$("foodBtn").addEventListener("click",function(){history.pushState({food:1},"");foodShow(true)});
+window.addEventListener("popstate",function(e){foodShow(!!(e.state&&e.state.food)&&curView==="result"&&foodRoute.length>0)});
+window.addEventListener("message",function(e){
+  if(e.origin!==FOOD||e.source!==$("food").contentWindow||!e.data||!foodOn)return;
+  if(e.data.accFood==="ready")clearTimeout(foodTm);
+  if(e.data.accFood==="back")foodBack(Math.min(50,Math.max(1,+e.data.n||1)));
+});
+// ── 2026-12-02: '다시 고를래요' → 아쉬운 점 고르기 → 보내고 질문 화면으로 ──
+var rf=$("retryForm");
+$("retryOpts").innerHTML=WHY.bad.opts.map(function(o){return'<label><input type="checkbox" name="rwhy" value="'+esc(o)+'">'+esc(o)+"</label>"}).join("");
+function retryPicked(){return[].map.call(rf.querySelectorAll('input[name="rwhy"]:checked'),function(x){return x.value})}
+rf.addEventListener("change",function(e){if(e.target.name==="rwhy")rf.retryEtc.classList.toggle("hidden",retryPicked().indexOf(ETC)<0)});
+function openRetry(){rf.reset();rf.retryEtc.classList.add("hidden");$("msg3").textContent="";$("retrySend").disabled=false;view("retry")}
+$("retryBack").addEventListener("click",function(){view("result")});
+$("retrySkip").addEventListener("click",backToSurvey);
+rf.addEventListener("submit",function(e){
+  e.preventDefault();
+  var why=retryPicked(),etc=rf.retryEtc.value.trim();
+  if(!why.length){$("msg3").textContent="하나 이상 골라 주세요";return}
+  if(why.indexOf(ETC)>=0&&!etc){$("msg3").textContent="'기타'를 골랐다면 내용을 적어 주세요";rf.retryEtc.focus();return}
+  var a=Object.assign({},answers,{rid:RID,vid:VID,src:SRC,why:why,whyEtc:why.indexOf(ETC)>=0?etc:""});
+  // 보내는 건 뒤에서 (실패해도 다시 고르기는 바로 됨)
+  (function go(t){google.script.run.withSuccessHandler(function(){}).withFailureHandler(function(){if(t<2)setTimeout(function(){go(t+1)},t?3000:1000)}).submitRetry(a)})(0);
+  backToSurvey();
+});
+
+
+fb.addEventListener("submit",function(e){
+  e.preventDefault();
+  var expect=pick(fb,"expect"),why=whyPicked(),etc=fb.whyEtc.value.trim();
+  var miss=[];if(!expect)miss.push("기대");if(!why.length)miss.push("좋았던/아쉬웠던 점");
+  if(miss.length){$("msg2").textContent=miss.join(", ")+" 질문에 답해 주세요";return}
+  if(why.indexOf(ETC)>=0&&!etc){$("msg2").textContent="'기타'를 골랐다면 내용을 적어 주세요";fb.whyEtc.focus();return}
+  if(already){view("result");return}
+  var a=Object.assign({},answers,{expect:+expect,why:why,whyEtc:why.indexOf(ETC)>=0?etc:"",
+    rid:RID,vid:VID,src:SRC,seconds:Math.round((T_RES-T0)/1000),seconds2:Math.round((Date.now()-T0)/1000),hp:fb.website.value});
+  store(K_PEND,JSON.stringify(a));
+  $("msg2").textContent="";$("sendBtn").disabled=true;$("sendBtn").textContent="보내는 중…";
+  send(a,function(){
+      sent();finished=true;setLocked(fb,true);$("sendBtn").classList.add("hidden");
+      $("sheetForm").classList.add("hidden");$("sheetDone").classList.remove("hidden");floatShow(curView);
+      if(sheetOn)$("doneResult").focus({preventScroll:true});
+    },function(err){$("msg2").textContent="저장하지 못했어요 ("+err.message+"). 답은 이 폰에 남겨 뒀어요. 잠시 뒤 '다시 보내기'를 눌러 주세요.";
+      $("sendBtn").disabled=false;$("sendBtn").textContent="다시 보내기"});
+});
+</script>
+</body>
+</html>
