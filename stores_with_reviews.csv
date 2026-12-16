@@ -1,0 +1,134 @@
+﻿id,name,aliases,kind,address,lat,lng,walk_min,waiting,late,status,checked_on,visitor_review_count,blog_review_count,rating,naver_place_url,match_status
+S201,사이공장,,식사,광주 동구 장동로 15-2 1층,,,10,False,확인 못 함,확인 못 함,,4773,704,4.86,https://m.place.naver.com/place/1694139328,matched
+S202,스아로운,,카페,광주 동구 동명로26번길 34 1층,,,18,False,확인 못 함,확인 못 함,,4477,393,4.94,https://m.place.naver.com/place/2029226537,matched
+S203,테사노 테라스,,카페,광주 동구 동명로 26 1-2층,,,13,False,확인 못 함,확인 못 함,,518,179,4.96,https://m.place.naver.com/place/2002524911,matched
+S204,쎄쎄쎄,,식사,광주 동구 동계로10번길 7 1층,,,16,False,확인 못 함,확인 못 함,,3010,469,4.87,https://m.place.naver.com/place/1943498702,matched
+S205,호시마츠라멘,,식사,광주 동구 제봉로110번길 15,,,9,False,확인 못 함,확인 못 함,,4659,1213,,https://m.place.naver.com/place/1544295415,matched
+S206,규슈 동명본점,,식사,광주 동구 동명로 47-3,,,16,False,확인 못 함,확인 못 함,,6781,2808,4.92,https://m.place.naver.com/place/1256613300,matched
+S207,달곰식당,,식사,광주 동구 장동로43번길 9 1층,,,15,False,확인 못 함,확인 못 함,,1384,671,,https://m.place.naver.com/place/510488081,matched
+S208,하치스시 동명점,,식사,광주 동구 동명로 35 1층,,,14,False,확인 못 함,확인 못 함,,733,65,4.96,https://m.place.naver.com/place/2081858536,matched
+S209,봄바주니오피자,,식사,"광주 동구 동명로14번길 20 101호, 104호일부",,,12,False,확인 못 함,확인 못 함,,1346,158,,https://m.place.naver.com/place/2002603692,matched
+S210,리리커피로스터리,,카페,광주 동구 동계천로 169-3 리리커피로스터리,,,16,False,확인 못 함,확인 못 함,,1010,445,4.91,https://m.place.naver.com/place/2075955319,matched
+S211,나리들,,식사,"광주 동구 제봉로 122 1,2층",,,8,False,확인 못 함,확인 못 함,,437,621,4.83,https://m.place.naver.com/place/1461310387,matched
+S212,컴피코지,,카페,광주 동구 동명로 19-6 컴피코지,,,12,False,확인 못 함,확인 못 함,,572,372,4.59,https://m.place.naver.com/place/1115162576,matched
+S213,면식당 광주충장로점,,식사,광주 동구 충장로 106 1층,,,3,False,확인 못 함,확인 못 함,,3904,77,,https://m.place.naver.com/place/2005678353,matched
+S214,용가회전훠궈 광주충장로점,,식사,광주 동구 충장로 72 2층,,,9,False,확인 못 함,확인 못 함,,8650,408,4.91,https://m.place.naver.com/place/2006868573,matched
+S215,마일드스탠다드,,카페,광주 동구 동계천로 159-11 1층,,,14,False,예,확인 못 함,,62,160,,https://m.place.naver.com/place/2006062150,matched
+S216,무아,,식사,광주 동구 백서로 227-1 1층,,,15,False,확인 못 함,확인 못 함,,314,69,4.96,https://m.place.naver.com/place/2034096858,matched
+S217,고강도,,식사,광주 동구 동계천로 177 1층,,,18,False,확인 못 함,확인 못 함,,251,616,,https://m.place.naver.com/place/1596184313,matched
+S218,마리오셰프 광주동명점,,식사,"광주 동구 백서로 238 1, 2층",,,15,False,확인 못 함,확인 못 함,,2106,367,4.91,https://m.place.naver.com/place/2068694809,matched
+S219,소뇨,,카페,광주 동구 장동로 19-3,,,10,False,확인 못 함,확인 못 함,,990,817,,https://m.place.naver.com/place/62520424,matched
+S220,프프프 광주동명점,,식사,광주 동구 동명로14번길 20 102호,,,12,False,확인 못 함,확인 못 함,,498,115,,https://m.place.naver.com/place/2009696746,matched
+S221,위트앤드,,카페,광주 동구 백서로 174,,,14,False,확인 못 함,확인 못 함,,376,398,,https://m.place.naver.com/place/1353159153,matched
+S222,인세인쿠키,,카페,광주 동구 백서로 212 1층,,,15,False,확인 못 함,확인 못 함,,570,378,4.9,https://m.place.naver.com/place/1205175454,matched
+S223,맛삼,,식사,광주 동구 서석로7번길 6-46,,,7,True,확인 못 함,확인 못 함,,1222,814,,https://m.place.naver.com/place/15972056,matched
+S224,무등돈 동명점,,식사,광주 동구 제봉로 116 광주 동구 장동 92-2번지 1층 무등돈,,,7,False,확인 못 함,확인 못 함,,3957,1847,4.92,https://m.place.naver.com/place/1592351549,matched
+S225,돌애,,식사,"광주 동구 동계천로 157 . 1층 ,2층",,,14,False,확인 못 함,확인 못 함,,884,1720,4.89,https://m.place.naver.com/place/1997240354,matched
+S226,샤브향 충장점,,식사,광주 동구 서석로 40 2층,,,4,False,확인 못 함,확인 못 함,,2211,674,4.61,https://m.place.naver.com/place/37510805,matched
+S227,리얼버거 동명,,식사,광주 동구 장동로 52 1층 리얼버거,,,15,False,확인 못 함,확인 못 함,,2078,695,4.82,https://m.place.naver.com/place/1101429252,matched
+S228,송경솥밥 동명점,,식사,광주 동구 동명로14번길 19-8 2층 송경솥밥,,,13,False,확인 못 함,확인 못 함,,9748,1039,,https://m.place.naver.com/place/1871419445,matched
+S229,Low Deep Being still,,카페,광주 동구 백서로153번길 6-1,,,12,False,확인 못 함,확인 못 함,,249,197,,https://m.place.naver.com/place/1812591158,matched
+S230,디저트39 광주동명점,,카페,광주 동구 동계천로 132 1층,,,11,False,확인 못 함,확인 못 함,,41,35,,https://m.place.naver.com/place/2055111880,matched
+S231,삼평식당 동명점,,식사,광주 동구 장동로 23-33 1층 삼평식당,,,11,False,확인 못 함,확인 못 함,,3445,800,,https://m.place.naver.com/place/1509389458,matched
+S232,한식경,,식사,광주 동구 동명로25번길 6-1 한식경,,,13,False,확인 못 함,확인 못 함,,4017,1050,,https://m.place.naver.com/place/1080814771,matched
+S233,삼일집 동명점,,식사,광주 동구 제봉로110번길 15-1 1층 삼일집,,,9,False,확인 못 함,확인 못 함,,11,414,4,https://m.place.naver.com/place/2062220673,matched
+S234,치히로 광주동명점,,식사,광주 동구 제봉로 106-2 1층,,,7,False,확인 못 함,확인 못 함,,6265,226,4.83,https://m.place.naver.com/place/1472593445,matched
+S235,맛집한겨레,,식사,광주 동구 중앙로196번길 11,,,7,False,확인 못 함,확인 못 함,,165,42,,https://m.place.naver.com/place/1419477891,matched
+S236,쭉심 구시청점,,식사,광주 동구 백서로125번길 43,,,7,False,확인 못 함,확인 못 함,,1831,540,,https://m.place.naver.com/place/1093878635,matched
+S237,호재,,카페,광주 동구 동명로67번길 22-49 호재,,,20,False,확인 못 함,확인 못 함,,311,619,4.76,https://m.place.naver.com/place/1609886132,matched
+S238,퍼드커피,,카페,광주 동구 동계로15번길 7 1층,,,17,False,확인 못 함,확인 못 함,,101,321,,https://m.place.naver.com/place/1402787676,matched
+S239,펑키청크피자샵,,식사,광주 동구 서석로85번길 8-7 1층,,,9,False,확인 못 함,확인 못 함,,905,132,4.95,https://m.place.naver.com/place/1048225251,matched
+S240,일이일오 본점,,카페,광주 동구 금남로 236 아송빌딩 1층,,,5,False,확인 못 함,확인 못 함,,2156,465,,https://m.place.naver.com/place/1268688244,matched
+S241,꽃담,,식사,광주 동구 금남로 193-7,,,12,False,확인 못 함,확인 못 함,,400,92,,https://m.place.naver.com/place/11384297,matched
+S242,엠버스베이크샵,,카페,광주 동구 장동로 19-2 1층~2층,,,10,False,확인 못 함,확인 못 함,,1085,233,4.9,https://m.place.naver.com/place/1116850746,matched
+S243,Bangte 빵테,,카페,광주 동구 동계천로 159-10 1층,,,15,False,확인 못 함,확인 못 함,,296,168,4.89,https://m.place.naver.com/place/2077661088,matched
+S244,베네루모 동명,,식사,광주 동구 동명로 9 2층,,,10,False,확인 못 함,확인 못 함,,1203,613,4.97,https://m.place.naver.com/place/1923403909,matched
+S245,킷사시오리,,카페,광주 동구 동명로14번길 17 2층,,,13,False,확인 못 함,확인 못 함,,23,161,,https://m.place.naver.com/place/2095694568,matched
+S246,금관꽃돼지,,식사,광주 동구 제봉로110번길 5,,,7,False,확인 못 함,확인 못 함,,507,326,,https://m.place.naver.com/place/1142972861,matched
+S247,선채,,식사,광주 동구 동계천로 163-6 1층,,,16,False,확인 못 함,확인 못 함,,188,387,,https://m.place.naver.com/place/1473690797,matched
+S248,무해,,카페,광주 동구 동계로 6 1층,,,14,False,확인 못 함,확인 못 함,,82,57,,https://m.place.naver.com/place/2070852767,matched
+S249,만개,,식사,광주 동구 동계천로85번길 6-13 1층 만개,,,15,False,확인 못 함,확인 못 함,,232,172,4.91,https://m.place.naver.com/place/2098790222,matched
+S250,물고기 커피 로스터스,,카페,광주 동구 장동로 34 1층,,,12,False,확인 못 함,확인 못 함,,279,149,4.91,https://m.place.naver.com/place/1476425869,matched
+S251,츄로오브츄로,,카페,광주 동구 동계천로 135-6 1층,,,11,False,확인 못 함,확인 못 함,,1672,140,,https://m.place.naver.com/place/2049296412,matched
+S252,육층집,,식사,광주 동구 문화전당로35번길 16-4 오렌지타운 6층 육층집,,,7,False,확인 못 함,확인 못 함,,1886,699,4.74,https://m.place.naver.com/place/1768975209,matched
+S253,코너베이크샵,,카페,"광주 동구 백서로 225-1 , 1층 코너베이크샵",,,15,False,확인 못 함,확인 못 함,,474,329,,https://m.place.naver.com/place/1003562809,matched
+S254,뼈대있는집 감자탕 충장점,,식사,광주 동구 충장로 97-2 1층뼈대있는집충장점,,,4,False,확인 못 함,확인 못 함,,952,325,,https://m.place.naver.com/place/1825537190,matched
+S255,아카이타코,,식사,광주 동구 중앙로160번길 12-1 1층,,,10,False,확인 못 함,확인 못 함,,457,837,4.62,https://m.place.naver.com/place/21219985,matched
+S256,마한지,,식사,광주 동구 문화전당로 37-2 마한지,,,4,False,확인 못 함,확인 못 함,,9366,499,4.69,https://m.place.naver.com/place/15970010,matched
+S257,궁전제과 충장점,,카페,광주 동구 충장로 93-6,,,5,False,확인 못 함,확인 못 함,,7864,2419,,https://m.place.naver.com/place/13297601,matched
+S258,광산식당 구시청 본점,,식사,광주 동구 문화전당로35번길 16-4 1층,,,7,False,확인 못 함,확인 못 함,,31,22,4.95,https://m.place.naver.com/place/2094256809,matched
+S259,보배반점 충장점,,식사,광주 동구 충장로 77-6 1층,,,7,False,확인 못 함,확인 못 함,,1474,442,,https://m.place.naver.com/place/1255583765,matched
+S260,백미옥 충장직영점,,식사,광주 동구 중앙로160번길 9-11 1층,,,11,False,확인 못 함,확인 못 함,,44,37,,https://m.place.naver.com/place/2077989446,matched
+S261,화롯불 광주본점,,식사,광주 동구 백서로 168 1층,,,15,False,확인 못 함,확인 못 함,,263,146,4.62,https://m.place.naver.com/place/15973032,matched
+S262,꿀복이꽈배기 광주금남점,,카페,광주 동구 금남로 161-3 1층 102호,,,16,False,확인 못 함,확인 못 함,,188,30,4.92,https://m.place.naver.com/place/1084140275,matched
+S263,스시야스라기,,식사,광주 동구 동계천로 103-1 1층,,,13,False,확인 못 함,확인 못 함,,1350,355,4.98,https://m.place.naver.com/place/1541159519,matched
+S264,크램드밀,,식사,광주 동구 동명로26번길 17 가동,,,15,False,확인 못 함,확인 못 함,,244,660,4.73,https://m.place.naver.com/place/1283239942,matched
+S265,코코로나인,,카페,광주 동구 장동로 36 코코로나인,,,13,False,확인 못 함,확인 못 함,,1623,897,,https://m.place.naver.com/place/1368859404,matched
+S266,사운드 동명 카페,,카페,광주 동구 동계천로 151 지하1층,,,14,False,확인 못 함,확인 못 함,,746,122,4.95,https://m.place.naver.com/place/2013112686,matched
+S267,고향보쌈칼국수 동명점,,식사,광주 동구 제봉로 114 1층,,,7,False,확인 못 함,확인 못 함,,932,90,4.93,https://m.place.naver.com/place/2036083062,matched
+S268,코모레비,,카페,광주 동구 동계천로95번길 30 1층,,,17,False,확인 못 함,확인 못 함,,195,153,,https://m.place.naver.com/place/2050689494,matched
+S269,황룡강드래곤,,식사,광주 동구 충장로안길 22 1층,,,8,False,확인 못 함,확인 못 함,,8377,677,,https://m.place.naver.com/place/1581563834,matched
+S270,쿠로시로,,식사,광주 동구 금남로 241-7 쿠로시로,,,5,False,확인 못 함,확인 못 함,,847,749,,https://m.place.naver.com/place/1672212224,matched
+S271,열도지,,식사,광주 동구 제봉로82번길 17,,,10,False,확인 못 함,확인 못 함,,1494,1321,,https://m.place.naver.com/place/1184037257,matched
+S272,캐치스피자 동명동 1호점,,식사,광주 동구 동명로 3,,,9,False,확인 못 함,확인 못 함,,6293,1126,,https://m.place.naver.com/place/1640544168,matched
+S273,블루드,,카페,광주 동구 장동로 11 2층,,,9,False,확인 못 함,확인 못 함,,160,236,4.91,https://m.place.naver.com/place/2083855302,matched
+S274,주명당,,식사,광주 동구 장동로 15-2 2층,,,10,False,확인 못 함,확인 못 함,,1238,327,4.92,https://m.place.naver.com/place/2036733297,matched
+S275,반도식당,,식사,광주 동구 구성로 194-1,,,16,False,확인 못 함,확인 못 함,,65,36,,https://m.place.naver.com/place/1098713449,matched
+S276,박순자 녹두집,,식사,광주 동구 구성로204번길 26,,,13,False,확인 못 함,확인 못 함,,2082,656,,https://m.place.naver.com/place/13570779,matched
+S277,렌더링커피,,카페,광주 동구 구성로194번길 15-15,,,14,False,확인 못 함,확인 못 함,,21,24,,https://m.place.naver.com/place/1982476403,matched
+S278,엄마네돼지찌개,,식사,광주 동구 문화전당로23번길 33,,,11,False,확인 못 함,확인 못 함,,911,1980,,https://m.place.naver.com/place/19882323,matched
+S279,목구멍 광주충장점,,식사,광주 동구 충장로안길 10 1층,,,10,False,확인 못 함,확인 못 함,,4671,384,4.93,https://m.place.naver.com/place/1145610868,matched
+S280,독원,,카페,광주 동구 천변우로 359-1 1층,,,16,False,확인 못 함,확인 못 함,,41,68,4.88,https://m.place.naver.com/place/1466617573,matched
+S281,산수쌈밥,,식사,광주 동구 동계로 11 산수쌈밥 동명점,,,15,False,확인 못 함,확인 못 함,,1794,2121,4.44,https://m.place.naver.com/place/1491922305,matched
+S282,시골집 동명점,,식사,광주 동구 제봉로110번길 21 시골집,,,10,False,확인 못 함,확인 못 함,,575,319,,https://m.place.naver.com/place/1769818339,matched
+S283,뽁식당 광주점,,식사,광주 동구 동계천로 126-5 1층,,,12,False,확인 못 함,확인 못 함,,2833,454,4.85,https://m.place.naver.com/place/2004370867,matched
+S284,소바 쿄다이,,식사,광주 동구 동계천로 135-3 소바 쿄다이,,,11,False,확인 못 함,확인 못 함,,3598,1316,4.91,https://m.place.naver.com/place/1967518141,matched
+S285,캬베츠,,식사,광주 동구 동명로 33-3 캬베츠,,,14,True,확인 못 함,확인 못 함,,7564,1365,,https://m.place.naver.com/place/1700503198,matched
+S286,카키노키,,식사,광주 동구 장동로 23-57 1층,,,11,False,예,확인 못 함,,5547,185,,https://m.place.naver.com/place/1124517292,matched
+S287,레스토랑 로마,,식사,광주 동구 동계천로 121 4층,,,11,True,확인 못 함,확인 못 함,,40,66,,https://m.place.naver.com/place/2091455024,matched
+S288,바쇼,,식사,광주 동구 동계천로 167-1 1층,,,16,False,확인 못 함,확인 못 함,,2226,892,,https://m.place.naver.com/place/1509347197,matched
+S289,포카포카,,식사,광주 동구 동명로25번길 11 1층 포카포카,,,14,False,확인 못 함,확인 못 함,,1035,604,4.96,https://m.place.naver.com/place/1535089666,matched
+S290,훗스테이크 광주동명점,,식사,광주 동구 동계천로 125 2층,,,11,False,확인 못 함,확인 못 함,,3484,1057,,https://m.place.naver.com/place/1430148418,matched
+S291,카에돈,,식사,광주 동구 동계천로 143-26 101호,,,13,False,확인 못 함,확인 못 함,,6066,235,4.93,https://m.place.naver.com/place/1195548866,matched
+S292,동국,,식사,광주 동구 동명로 52 1층 101호,,,16,True,확인 못 함,확인 못 함,,3149,475,4.89,https://m.place.naver.com/place/1338075125,matched
+S293,정희 동명점,,식사,광주 동구 동명로20번길 20 1층,,,13,False,확인 못 함,확인 못 함,,7729,1828,,https://m.place.naver.com/place/1319354659,matched
+S294,미노라멘,,식사,광주 동구 동계로10번길 14 1층 미노라멘,,,16,False,확인 못 함,확인 못 함,,841,1168,4.77,https://m.place.naver.com/place/1100096792,matched
+S295,창억분식,,식사,광주 동구 장동로 38-1,,,13,False,확인 못 함,확인 못 함,,115,53,,https://m.place.naver.com/place/21521609,matched
+S296,카페진정성 광주편,,카페,광주 동구 문화전당로 38 국립아시아문화전당,,,2,False,확인 못 함,확인 못 함,,1474,1029,,https://m.place.naver.com/place/1959143823,matched
+S297,윤슬베이커리,,카페,광주 동구 동계천로 166 1층 윤슬베이커리,,,15,False,확인 못 함,확인 못 함,,1689,865,,https://m.place.naver.com/place/37303229,matched
+S298,비미,,카페,광주 동구 동계로10번길 16 1층 카페비미,,,17,False,확인 못 함,확인 못 함,,369,852,,https://m.place.naver.com/place/1404651453,matched
+S299,기와,,카페,광주 동구 동명로20번길 17 1층,,,14,False,확인 못 함,확인 못 함,,331,120,,https://m.place.naver.com/place/2000810437,matched
+S300,두껍베이커리,,카페,광주 동구 제봉로 88 1층,,,9,False,확인 못 함,확인 못 함,,943,177,4.79,https://m.place.naver.com/place/1397353908,matched
+venue-1757eac6da,돌곱1991 동명직영점,,식사,광주 동구 동계천로 113 1층 돌곱1991 동명직영점,,,9,False,확인 못 함,확인 못 함,,1168,1308,4.93,https://m.place.naver.com/place/1243898953,matched
+venue-19312ef226,예향식당,,식사,"광주 동구 중앙로 150-4 1층,예향식당",,,10,False,확인 못 함,확인 못 함,,750,392,,https://m.place.naver.com/place/13570359,matched
+venue-1fbd6bb45e,돈벌집,,식사,광주 동구 동명로 27 1층,,,11,False,확인 못 함,확인 못 함,,758,117,4.9,https://m.place.naver.com/place/2035137365,matched
+venue-2df2bfff5f,소쿱,,카페,광주 동구 제봉로 133 1층,,,9,False,확인 못 함,확인 못 함,,610,383,,https://m.place.naver.com/place/1033762981,matched
+venue-329a2e74ab,참새와방앗간,,식사,광주 동구 장동로 11 1층,,,7,False,확인 못 함,확인 못 함,,845,128,,https://m.place.naver.com/place/2019419883,matched
+venue-3ab7877570,코안,,식사,광주 동구 동명로14번길 11-5 1층,,,10,False,확인 못 함,확인 못 함,,167,120,,https://m.place.naver.com/place/2003905126,matched
+venue-48d5e7e9da,탄요,,식사,광주 동구 동명로 8-1 1층,,,8,False,확인 못 함,확인 못 함,,483,618,,https://m.place.naver.com/place/1608312389,matched
+venue-4d665dc66e,온반상 ACC 호텔점,,식사,광주 동구 금남로 226-11 11층,,,6,False,확인 못 함,확인 못 함,,107,202,4.95,https://m.place.naver.com/place/2057218643,matched
+venue-4f6f0d038a,초필살돼지구이 광주동명점,,식사,광주 동구 제봉로110번길 5-1 1층,,,6,False,확인 못 함,확인 못 함,,1383,258,4.89,https://m.place.naver.com/place/2045344687,matched
+venue-61cfc5a3cc,행복담,,식사,광주 동구 서석로85번길 2,,,8,True,확인 못 함,확인 못 함,,821,2231,,https://m.place.naver.com/place/1342560122,matched
+venue-642d6a7592,목하식당,,식사,광주 동구 동명로25번길 6 1층,,,13,False,확인 못 함,확인 못 함,,5598,1679,,https://m.place.naver.com/place/1969195325,matched
+venue-6624e1bab0,아비오,,카페,광주 동구 동계천로 159 AVVIO,,,11,False,확인 못 함,확인 못 함,,616,462,,https://m.place.naver.com/place/1989931371,matched
+venue-765ba536cc,에브르인테라스,,카페,광주 동구 제봉로110번길 1 에브르인테라스,,,5,False,확인 못 함,확인 못 함,,3724,489,,https://m.place.naver.com/place/2073317566,matched
+venue-790994b505,오늘의샤브,,식사,광주 동구 중앙로160번길 3 1층,,,11,False,확인 못 함,확인 못 함,,1531,95,5,https://m.place.naver.com/place/2044494934,matched
+venue-7a94c07e42,올데이우동 동명점,,식사,광주 동구 동계천로 151-31 1층,,,11,False,확인 못 함,확인 못 함,,35342,701,4.9,https://m.place.naver.com/place/1972250553,matched
+venue-7a9864496b,테넌트커피,,카페,광주 동구 제봉로 114 1-2층,,,7,False,예,확인 못 함,,25,89,,https://m.place.naver.com/place/2045486081,matched
+venue-804e3bbf79,엠버케밥,,식사,광주 동구 동계천로 131 1층,,,9,False,확인 못 함,확인 못 함,,189,52,,https://m.place.naver.com/place/2063168813,matched
+venue-8717662711,미미원,,식사,광주 동구 백서로 218,,,10,False,확인 못 함,확인 못 함,,1014,1050,,https://m.place.naver.com/place/13590946,matched
+venue-9474a67320,코다,,카페,광주 동구 동명로14번길 9 1층,,,12,False,예,확인 못 함,,698,653,,https://m.place.naver.com/place/1280763244,matched
+venue-98efa5aff6,충장옥 구시청본점,,식사,광주 동구 문화전당로35번길 29 골목 안쪽,,,6,False,확인 못 함,확인 못 함,,192,304,,https://m.place.naver.com/place/1581045249,matched
+venue-ab09cc959e,멜크,,카페,광주 동구 동명로14번길 19-8 1층,,,11,False,확인 못 함,확인 못 함,,1111,351,4.95,https://m.place.naver.com/place/1964135092,matched
+venue-acb0d58333,페이즈,,식사,광주 동구 제봉로110번길 5-1 2층,,,6,False,확인 못 함,확인 못 함,,297,126,,https://m.place.naver.com/place/1346051269,matched
+venue-ad9873d742,육산도 동명점,,식사,광주 동구 제봉로 120-3 1층,,,6,False,확인 못 함,확인 못 함,,2352,249,,https://m.place.naver.com/place/1994105148,matched
+venue-ae89e1f8f8,방축마을 동명점,,식사,광주 동구 장동로 23-49 1층,,,8,False,확인 못 함,확인 못 함,,354,173,,https://m.place.naver.com/place/2076949000,matched
+venue-b2185262c3,캔모아 충장로2호점,,카페,광주 동구 중앙로 172,,,9,False,확인 못 함,확인 못 함,,649,626,,https://m.place.naver.com/place/11562214,matched
+venue-b407198cc4,도토리술방,,식사,"광주 동구 제봉로110번길 13 1,2층",,,7,False,확인 못 함,확인 못 함,,450,79,,https://m.place.naver.com/place/2011386676,matched
+venue-cf730fff79,선데이즈가든,,식사,광주 동구 동명로25번길 7-2 1~2층,,,10,False,확인 못 함,확인 못 함,,525,259,4.96,https://m.place.naver.com/place/1608672880,matched
+venue-ec04dec511,반가사유,,카페,광주 동구 백서로153번길 6,,,12,True,확인 못 함,확인 못 함,,187,298,,https://m.place.naver.com/place/1736047023,matched
+venue-ed3305827c,백식,,식사,"광주 동구 동명로20번길 17-6 1층, 2층",,,11,False,확인 못 함,확인 못 함,,4620,157,4.87,https://m.place.naver.com/place/2029466762,matched
+venue-fa33349870,유미타코,,식사,광주 동구 동계천로 163-2 1층,,,15,False,예,확인 못 함,,2041,515,,https://m.place.naver.com/place/2006345928,matched
+venue-fcc26d74c3,미네이자카야,,식사,광주 동구 동명로26번길 3 1층 미네,,,11,False,확인 못 함,확인 못 함,,116,349,4.58,https://m.place.naver.com/place/1566699017,matched
+venue-fe90eba02a,포무,,카페,광주 동구 동명로 41-2 1층,,,12,False,확인 못 함,확인 못 함,,19,50,,https://m.place.naver.com/place/2095156860,matched
+venue-ff525bfad1,만푸쿠,,식사,광주 동구 동명로 15 1층 만푸쿠,,,9,False,확인 못 함,확인 못 함,,758,38,4.87,https://m.place.naver.com/place/2020031333,matched
