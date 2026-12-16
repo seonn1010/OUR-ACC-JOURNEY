@@ -303,9 +303,6 @@ body{background:#E4E9F2;color:#16213A;padding:0;margin:0;font-family:"Noto Sans 
 .num{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#D6336C;color:#fff;font-size:13px;font-weight:700;margin-right:6px;vertical-align:1px}
 .dt{margin:-2px 0 16px;padding:0 2px}
 .mc{font-size:11px;color:#4B5565;margin:4px 4px 0;text-align:right}.mc a{color:inherit}
-.up{position:sticky;bottom:16px;z-index:5;display:flex;justify-content:flex-end;margin-top:8px;pointer-events:none}
-.up button{display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:999px;background:#093076;color:#fff;font:inherit;font-size:14px;font-weight:700;box-shadow:0 4px 14px rgba(9,48,118,.3);cursor:pointer;opacity:0;visibility:hidden;transition:opacity .15s,visibility .15s}
-.up button.on{opacity:1;visibility:visible;pointer-events:auto}.up button:focus-visible{outline:2px solid #1A5CFA;outline-offset:2px}
 .nv{display:flex;align-items:center;justify-content:center;min-height:52px;margin:12px 0 0;border-radius:14px;background:#067A3B;color:#fff;font-size:16px;font-weight:700;text-decoration:none}
 .nv:focus-visible,.all:focus-visible{outline:2px solid #1A5CFA;outline-offset:2px}
 .sum{display:flex;align-items:baseline;gap:8px;margin:10px 4px 8px}.sum b{font-size:22px;font-weight:800;color:#093076}.sum span{font-size:14px;color:#4B5565}
@@ -338,22 +335,65 @@ body{background:#E4E9F2;color:#16213A;padding:0;margin:0;font-family:"Noto Sans 
 @media(min-width:820px){#p3{width:480px}#p2{width:860px;display:grid;grid-template-columns:minmax(0,1fr) 380px;column-gap:24px;align-items:start;padding:24px}#p2 .top{grid-column:1/-1}#p2 .stick{top:20px;padding:0}.mapb{height:min(620px,calc(100vh - 80px))}.s,.l{scroll-margin-top:20px}#p2 .lists .eat:first-child,#p2 .lists .eat[hidden]+.eat,#p2 .lists .eat[hidden]+.eat[hidden]+.go3{margin-top:0}}
 @media(max-width:819px){body{background:#F5F6F8}.pick{max-width:430px}.duo{padding:0;display:block}.ph{width:auto;max-width:430px;margin:0 auto;border-radius:0;box-shadow:none}#p2,#p3{padding-top:8px}#p3{min-height:100vh}}
 
+/* 2026-12-16 시안: 지도를 위로 · 가게는 바텀시트 가로 카드 · 시트 안 말로 찾기 */
+.all{top:10px;bottom:auto}
+.bs{background:#fff;min-width:0}
+.grab{display:none}
+.car{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;margin:0 -16px;padding:2px 16px 4px;scrollbar-width:none;overscroll-behavior-x:contain}
+.car::-webkit-scrollbar{display:none}
+.car .s{flex:0 0 86%;scroll-snap-align:start;margin:0;align-items:center;border:1.5px solid #E6EAF1;box-shadow:none}
+.car .s[aria-pressed=true]{border-color:#C6D0E0;background:#fff}
+.car .s .x{display:block;font-size:12px;font-weight:700;color:#4B5565;margin:0 0 4px}
+.dots{display:flex;justify-content:center;gap:2px;margin:8px 0 0}.dots:empty{display:none}
+.dots button{width:20px;height:24px;border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer}
+.dots button::before{content:"";width:8px;height:8px;border-radius:50%;background:#D5DAE3}
+.dots button[aria-current=true]::before{background:#6B7688}
+.dots button:focus-visible,.grab:focus-visible{outline:2px solid #1A5CFA;outline-offset:2px}
+#eb .dt{margin:12px 0 0}
+.q{margin:20px 0 10px}.q label{display:block;font-size:17px;font-weight:800;color:#093076;line-height:1.4;margin:0 4px 10px}.q .af{margin:0}
+.q input{border-color:#C6D0E0}
+.qt{flex-wrap:wrap;margin:0;padding:2px 0;overflow:visible}
+.qt button{font-weight:500;min-height:34px;padding:0 12px;color:#4B5565;background:#EEF1F6;border-color:#EEF1F6}
+.bs .eat.near{margin-top:32px}.near.solo>h2{display:none}
+.bs .l{border-color:#E6EAF1}.bs .l[aria-pressed=true]{border-color:#1A5CFA}
+.bs .st{background:#F5F6F8}
+.bs .mc{text-align:left;margin:8px 4px 0}
+@media(max-width:819px){
+  #p2{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
+  #p2 .top{flex:none}#p2 .top h1{margin-top:12px}
+  #p2 .stick{position:relative;flex:1 1 auto;min-height:0;padding:4px 0 0;background:none}
+  #p2 .mapb{height:100%;border-radius:22px 22px 0 0}
+  .bs{position:fixed;left:0;right:0;bottom:0;z-index:6;max-width:430px;margin:0 auto;height:calc(var(--peek,340px) + env(safe-area-inset-bottom));display:flex;flex-direction:column;border-radius:24px 24px 0 0;box-shadow:0 -4px 16px rgba(9,48,118,.08);transition:height .3s cubic-bezier(.2,.8,.2,1)}
+  .bs.open{height:88vh;height:88dvh}.bs.drag{transition:none}
+  .grab{display:flex;justify-content:center;flex:none;width:100%;height:30px;padding:12px 0 0;border:0;border-radius:24px 24px 0 0;background:none;cursor:grab;touch-action:none}
+  .grab::before{content:"";width:40px;height:4px;border-radius:2px;background:#C7CEDB}
+  .bsb{flex:1 1 auto;min-height:0;overflow:hidden;scrollbar-gutter:stable;padding:2px 16px calc(16px + env(safe-area-inset-bottom))}
+  .bs.open .bsb{overflow-y:auto;overscroll-behavior:contain}
+  .bs:not(.open) .dt{display:none}
+}
+@media(prefers-reduced-motion:reduce){.bs{transition:none}}
+@media(min-width:820px){.bs{border-radius:22px;padding:16px}.bs .eat:first-child{margin-top:0}}
 body,button,input,#map,.mk{font-family:Pretendard,"Malgun Gothic",sans-serif}
 </style></head><body>
 <main class="duo">
 <section class="ph" id="p2">
   <div class="top"><button type="button" class="back" id="back"><svg width="20" height="20" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4L6 9l5 5"/></svg>추천 결과로</button>
-  <h1 id="eh" tabindex="-1"></h1><p>가게를 누르면 지도에 가는 길이 나와요.</p></div>
+  <h1 id="eh" tabindex="-1">전시와 어울리는 곳</h1><p id="es">전시에서 본 이야기와 이어지는 가게예요.</p></div>
   <div class="stick">
     <div class="mapb"><div id="map" role="region" aria-label="맛집·카페 지도"></div><p class="fail" id="fail" hidden>지도를 불러오지 못했어요.<br>가게를 누르면 네이버 지도로 볼 수 있어요.</p><button type="button" class="all" id="all" hidden>가게 전체 보기</button></div>
-    <p class="mc">지도 <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> · 자료 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></p>
   </div>
-  <div class="lists">
-    <div class="eat" id="gb" hidden><h2>골라 준 곳</h2><p id="gq"></p><div id="got"></div></div>
-    <div class="eat" id="eb"><h2>전시와 어울리는 곳</h2><p>전시에서 본 이야기와 이어지는 가게예요.</p><div id="eat"></div><p class="cr" id="cr"></p></div>
-    <button type="button" class="go3"><span><b>고르기 어려우면 말로 찾기</b><small>원하는 걸 적으면 한 곳을 골라 줘요</small></span><span aria-hidden="true">›</span></button>
-    <div class="eat near"><h2>걸어서 갈 수 있는 맛집·카페</h2><p id="nc" aria-live="polite"></p><div class="tabs" id="kd" role="group" aria-label="식사 또는 카페"></div><div class="tabs t2" id="tg" role="group" aria-label="취향 고르기"></div><div id="near"></div><button type="button" class="more" id="more"></button><button type="button" class="go3"><span><b>고르기 어려우면 말로 찾기</b><small>원하는 걸 적으면 한 곳을 골라 줘요</small></span><span aria-hidden="true">›</span></button></div>
-    <div class="up"><button type="button" id="up" aria-label="맨 위로" title="맨 위로"><svg width="22" height="22" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 15V3M4 8l5-5 5 5"/></svg></button></div>
+  <!-- 2026-12-16 시안: 가게는 바텀시트 안 가로 카드, 그 아래 말로 찾기. 펼치면 걸어서 갈 수 있는 곳까지 -->
+  <div class="bs" id="bs">
+    <button type="button" class="grab" id="grab" aria-controls="bsb" aria-expanded="false" aria-label="가게 목록 펼치기"></button>
+    <div class="bsb" id="bsb">
+      <div class="eat" id="gb" hidden><h2>골라 준 곳</h2><p id="gq"></p><div id="got"></div></div>
+      <div id="eb"><div class="car" id="eat" role="group" aria-label="전시와 어울리는 가게"></div><div class="dots" id="dots"></div></div>
+      <form class="q" id="qf"><label for="qq">어떤 곳에 가고 싶으세요?</label><div class="af"><input id="qq" type="text" maxlength="100" autocomplete="off" enterkeyhint="search" placeholder="예) 분위기 좋은 한옥 카페, 조용한 디저트 맛집"><button>찾기</button></div></form>
+      <div class="tabs qt" id="qt" role="group" aria-label="예시로 찾기"></div>
+      <div class="eat near" id="nb"><h2>걸어서 갈 수 있는 맛집·카페</h2><p id="nc" aria-live="polite"></p><div class="tabs" id="kd" role="group" aria-label="식사 또는 카페"></div><div class="tabs t2" id="tg" role="group" aria-label="취향 고르기"></div><div id="near"></div><button type="button" class="more" id="more"></button></div>
+      <p class="cr" id="cr"></p>
+      <p class="mc">지도 <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> · 자료 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></p>
+    </div>
   </div>
 </section>
 <section class="ph off" id="p3">
@@ -376,12 +416,15 @@ function mins(s){return(s.est?"약 ":"")+s.min+"분"}
 function kindOf(s){return s.ty?s.ty.split(",").join(" · "):s.k}
 function btn(c,v,t,on){return'<button type="button" class="'+c+'" data-v="'+esc(v)+'" aria-pressed="'+on+'">'+esc(t)+"</button>"}
 // 추천받은 전시 → 이야기가 이어지는 가게. 짝지은 가게가 없는 전시(새 전시 등)는 가까운 가게만 보여 줌
+// 2026-12-16 시안: 가게는 바텀시트 안 가로 카드 (여러 전시면 카드마다 전시 이름). 첫 가게를 골라 둔 채로 엶
 function showEx(items){rt=items.map(function(it){D[it.name]=it.card;return Object.assign({s:it.card.t||it.name,st:[]},byN[it.name],{n:it.name})});var n=rt.length;
-  S=[];rt.forEach(function(x){x.st.forEach(function(p){if(!S.some(function(q){return q.id===p.id}))S.push(Object.assign({},byId[p.id],p,{x:x.s}))})});$id("eb").hidden=!S.length;
-  $id("eh").textContent=(n>1?"전시":rt[0].s)+" 보고 갈 만한 맛집·카페";
-  $id("eat").innerHTML=S.map(function(s,k){return(n>1&&(!k||S[k-1].x!==s.x)?'<h3 class="grp">'+esc(s.x)+"</h3>":"")+'<button type="button" class="s" data-id="'+s.id+'"><span class="fpic">'+(s.img?'<img src="'+s.img+'" alt="'+esc(s.n+" "+s.menu)+'">':"사진<br>준비 중")+'</span><span><span class="ep">'+esc(s.ep)+'</span><span class="w">'+esc(s.why)+'</span><span class="n"><span class="num">'+(k+1)+"</span>"+esc(s.n)+'</span><span class="i">'+esc(s.menu)+"<br>광장에서 걸어서 "+mins(s)+"</span></span></button>"}).join("");
+  S=[];rt.forEach(function(x){x.st.forEach(function(p){if(!S.some(function(q){return q.id===p.id}))S.push(Object.assign({},byId[p.id],p,{x:x.s}))})});$id("eb").hidden=!S.length;$id("nb").classList.toggle("solo",!S.length);
+  $id("eh").textContent=S.length?"전시와 어울리는 곳":"걸어서 갈 수 있는 맛집·카페";
+  $id("es").textContent=S.length?"전시에서 본 이야기와 이어지는 가게예요.":"5·18민주광장에서 가까운 곳부터 보여 줘요.";
+  $id("eat").innerHTML=S.map(function(s,k){return'<button type="button" class="s" data-id="'+s.id+'"><span class="fpic">'+(s.img?'<img src="'+s.img+'" alt="'+esc(s.n+" "+s.menu)+'">':"사진<br>준비 중")+'</span><span>'+(n>1?'<span class="x">'+esc(s.x)+"</span>":"")+'<span class="ep">'+esc(s.ep)+'</span><span class="w">'+esc(s.why)+'</span><span class="n"><span class="num">'+(k+1)+"</span>"+esc(s.n)+'</span><span class="i">'+esc(s.menu)+"<br>광장에서 걸어서 "+mins(s)+"</span></span></button>"}).join("");
+  $id("dots").innerHTML=S.length>1?S.map(function(s,k){return'<button type="button" data-k="'+k+'" aria-label="'+(k+1)+"번 "+esc(s.n)+'" aria-current="'+!k+'"></button>'}).join(""):"";
   var c=S.filter(function(s){return s.cr});$id("cr").innerHTML=c.length?"사진: "+c.map(function(s){return esc(s.n)+' <a href="'+s.cr[2]+'" target="_blank" rel="noopener">'+s.cr[0]+"</a> ("+s.cr[1]+")"}).join(" · "):"";
-  cur=null;$id("gb").hidden=true;$id("got").innerHTML="";showNear()}
+  cur=S[0]||null;host="eat";$id("eat").scrollLeft=0;$id("gb").hidden=true;$id("got").innerHTML="";sheet(false);showNear()}
 // 가까운 가게 목록: 식사·카페 → 취향 태그 → 가까운 순
 function near(){return ST.filter(function(s){return(kind==="전체"||s.k===kind)&&(!tag||s.tg.indexOf(tag)>=0)}).sort(function(a,b){return a.min-b.min||a.n.localeCompare(b.n,"ko")})}
 function showNear(){var a=near();
@@ -400,8 +443,8 @@ function mark(cls,html,at,anchor,off){var e=document.createElement("div");e.clas
 // 지도에 찍는 가게: 전시와 어울리는 곳, 없으면 지금 보이는 가까운 곳 (번호 = 목록 번호)
 function pins(){return S.length?S:near().slice(0,shown)}
 function end(s){return s.r[s.r.length-1]}
-function view(){if(!map||$id("p2").classList.contains("off"))return;map.resize();var w=cur?Math.min(105,Math.max(68,cur.n.length*7+22)):0,b=new maplibregl.LngLatBounds();(cur?cur.r:pins().map(end)).concat([PLAZA]).forEach(function(p){b.extend(p)});map.fitBounds(b,{padding:cur?{top:74,bottom:56,left:w,right:w}:{top:36,bottom:56,left:62,right:62},maxZoom:17,animate:false})}
-function draw(){if(!map)return;var s=cur,a=$id("all");a.hidden=!s;if(s)a.classList.toggle("t",(end(s)[0]>PLAZA[0])===(end(s)[1]>PLAZA[1]));marks.forEach(function(m){m.remove()});marks=[];
+function view(){if(!map||$id("p2").classList.contains("off"))return;map.resize();var w=cur?Math.min(105,Math.max(68,cur.n.length*7+22)):0,b=new maplibregl.LngLatBounds();(cur?cur.r:pins().map(end)).concat([PLAZA]).forEach(function(p){b.extend(p)});map.fitBounds(b,{padding:cur?{top:74,bottom:40+under(),left:w,right:w}:{top:56,bottom:40+under(),left:62,right:62},maxZoom:17,animate:false})}
+function draw(){if(!map)return;var s=cur,a=$id("all");a.hidden=!s;marks.forEach(function(m){m.remove()});marks=[];
   mark("","<i></i><b>5·18민주광장</b>",PLAZA,"top",[0,-8]);
   pins().forEach(function(q,k){if(s&&q.id===s.id)return;var e=document.createElement("button");e.type="button";e.className="pin"+(s?" dim":"");e.textContent=k+1;e.setAttribute("aria-label",(k+1)+"번 "+q.n);e.onclick=function(v){v.stopPropagation();pick(q,S.length?"eat":"near")};marks.push(new maplibregl.Marker({element:e}).setLngLat(end(q)).addTo(map))});
   if(s)mark("end","<b>"+esc(s.n)+'</b><svg width="26" height="33" viewBox="0 0 26 33" aria-hidden="true"><path d="M13 32C13 32 25 20 25 12.5a12 12 0 0 0-24 0C1 20 13 32 13 32z" fill="#D6336C" stroke="#fff" stroke-width="1.5"/><circle cx="13" cy="12.5" r="4.5" fill="#fff"/></svg>',end(s),"bottom");
@@ -422,8 +465,8 @@ function start(){
       else if(/^(highway|bridge|tunnel)-(primary|trunk|secondary|trunk-primary|secondary-tertiary)$/.test(l.id))p["line-color"]="#FFEFB8"});
     map=new maplibregl.Map({container:"map",style:st,center:PLAZA,zoom:15.5,minZoom:13,maxZoom:19,dragRotate:false,pitchWithRotate:false,touchPitch:false,attributionControl:false,
       locale:{"NavigationControl.ZoomIn":"확대","NavigationControl.ZoomOut":"축소","Map.Title":"지도"}});
-    map.touchZoomRotate.disableRotation();map.keyboard.disableRotation();
-    map.addControl(new maplibregl.NavigationControl({showCompass:false}),"bottom-right");
+    map.touchZoomRotate.disableRotation();map.keyboard.disableRotation();map.on("click",function(){sheet(false)});
+    map.addControl(new maplibregl.NavigationControl({showCompass:false}),"top-right");
     map.on("load",function(){
       var rd={"line-cap":"round","line-join":"round"};
       map.addSource("way",{type:"geojson",data:line([])});
@@ -436,12 +479,35 @@ var host="eat";
 function detail(){var o=$id("dt");if(o)o.remove();
   document.querySelectorAll(".s,.l").forEach(function(b){b.setAttribute("aria-pressed",!!cur&&b.dataset.id===cur.id)});
   if(!cur)return null;var s=cur,b=$id(host).querySelector('[data-id="'+s.id+'"]');if(!b)return null;
-  b.insertAdjacentHTML("afterend",'<div class="dt" id="dt"><div class="sum"><b>걸어서 '+mins(s)+"</b><span>"+(s.m?s.m+"m · ":"")+"5·18민주광장에서</span></div><ol class=\"st\"><li><i>1</i><div>"+esc(String(D[rt[rt.length-1].n].m||"ACC 전시실").split(" · ")[0])+"에서 나와요"+(rt.length>1?"<small>마지막 전시: "+esc(rt[rt.length-1].s)+"</small>":"")+"</div></li><li><i>2</i><div>분수대가 있는 5·18민주광장으로 가요</div></li><li><i>3</i><div>"+esc(s.n)+" 도착<small>"+esc(s.ad)+'</small></div></li></ol><a class="nv" target="_blank" rel="noopener" href="https://map.naver.com/p/entry/place/'+s.id+'">네이버 지도에서 보기</a></div>');
+  (host==="eat"?$id("dots"):b).insertAdjacentHTML("afterend",'<div class="dt" id="dt"><div class="sum"><b>걸어서 '+mins(s)+"</b><span>"+(s.m?s.m+"m · ":"")+"5·18민주광장에서</span></div><ol class=\"st\"><li><i>1</i><div>"+esc(String(D[rt[rt.length-1].n].m||"ACC 전시실").split(" · ")[0])+"에서 나와요"+(rt.length>1?"<small>마지막 전시: "+esc(rt[rt.length-1].s)+"</small>":"")+"</div></li><li><i>2</i><div>분수대가 있는 5·18민주광장으로 가요</div></li><li><i>3</i><div>"+esc(s.n)+" 도착<small>"+esc(s.ad)+'</small></div></li></ol><a class="nv" target="_blank" rel="noopener" href="https://map.naver.com/p/entry/place/'+s.id+'">네이버 지도에서 보기</a></div>');
   return b}
 function calm(){return matchMedia("(prefers-reduced-motion:reduce)").matches?"instant":"smooth"}
-function pick(s,h){cur=s;host=h;var b=detail();draw();if(b){b.focus({preventScroll:true});b.scrollIntoView({block:"start",behavior:calm()})}}
+// open: 카드를 직접 눌렀을 때 → 바텀시트를 펼쳐 가는 길까지 보여 줌. 지도 핀으로 고르면 카드만 넘김
+function pick(s,h,open){cur=s;host=h;var b=detail();draw();if(!b)return;
+  if(h==="eat"){var k=[].indexOf.call($id("eat").children,b);if(open){sheet(true);b.focus({preventScroll:true})}requestAnimationFrame(function(){carTo(k)});return}
+  sheet(true);b.focus({preventScroll:true});setTimeout(function(){b.scrollIntoView({block:"start",behavior:calm()})},320)}
+// ── 2026-12-16 시안: 가로 카드. 넘겨서 앞에 온 가게의 가는 길을 지도에 그림 ──
+function carTo(k){var c=$id("eat"),b=c.children[k];if(b)c.scrollTo({left:b.offsetLeft-c.children[0].offsetLeft,behavior:calm()});dotsOn(k)}
+function carIdx(){var c=$id("eat"),x=c.getBoundingClientRect().left+16,k=0,d=1e9;[].forEach.call(c.children,function(b,i){var v=Math.abs(b.getBoundingClientRect().left-x);if(v<d){d=v;k=i}});return k}
+function dotsOn(k){[].forEach.call($id("dots").children,function(d,i){d.setAttribute("aria-current",i===k)})}
+var cs=0;$id("eat").addEventListener("scroll",function(){clearTimeout(cs);cs=setTimeout(function(){var k=carIdx(),s=S[k];dotsOn(k);if(s&&!(cur&&cur.id===s.id&&host==="eat")){cur=s;host="eat";detail();draw()}},120)},{passive:true});
+$id("dots").onclick=function(e){var b=e.target.closest("button");if(b)carTo(+b.dataset.k)};
+// ── 바텀시트: 접으면 카드와 말로 찾기까지, 펼치면 가는 길·걸어서 갈 수 있는 곳까지. 손잡이를 끌거나 눌러서 여닫음 ──
+var peekH=0;
+function sheet(on){var b=$id("bs"),g=$id("grab");if(b.classList.contains("open")===on)return;b.classList.toggle("open",on);g.setAttribute("aria-expanded",on);g.setAttribute("aria-label",on?"가게 목록 접기":"가게 목록 펼치기");if(!on)$id("bsb").scrollTop=0}
+function fixed(){return getComputedStyle($id("bs")).position==="fixed"}
+function peek(){var b=$id("bs");if(!fixed()||b.classList.contains("open")||$id("p2").classList.contains("off"))return;
+  var h=$id("qt").getBoundingClientRect().bottom-b.getBoundingClientRect().top+16;peekH=Math.round(Math.min(h,innerHeight*.6));b.style.setProperty("--peek",peekH+"px")}
+// 지도 아래쪽은 바텀시트에 덮이므로 그만큼 띄워서 맞춤
+function under(){if(!fixed())return 0;return Math.max(0,$id("map").getBoundingClientRect().bottom-(innerHeight-peekH))}
+(function(){var g=$id("grab"),b=$id("bs"),y0=0,h0=0,on=false,moved=false;
+  g.addEventListener("pointerdown",function(e){on=true;moved=false;y0=e.clientY;h0=b.getBoundingClientRect().height;b.classList.add("drag");g.setPointerCapture(e.pointerId)});
+  g.addEventListener("pointermove",function(e){if(!on)return;var dy=e.clientY-y0;if(Math.abs(dy)>6)moved=true;if(moved)b.style.height=Math.max(peekH,Math.min(innerHeight*.88,h0-dy))+"px"});
+  function up(e){if(!on)return;on=false;b.classList.remove("drag");b.style.height="";if(moved)sheet(b.classList.contains("open")?e.clientY-y0<60:e.clientY-y0<-40);setTimeout(function(){moved=false},0)}
+  g.addEventListener("pointerup",up);g.addEventListener("pointercancel",up);
+  g.onclick=function(){if(!moved)sheet(!b.classList.contains("open"))}})();
 function find(id){return S.filter(function(s){return s.id===id})[0]||byId[id]}
-$id("eat").onclick=$id("near").onclick=$id("got").onclick=function(e){var b=e.target.closest("button[data-id]");if(b)pick(find(b.dataset.id),e.currentTarget.id)};
+$id("eat").onclick=$id("near").onclick=$id("got").onclick=function(e){var b=e.target.closest("button[data-id]");if(b)pick(find(b.dataset.id),e.currentTarget.id,true)};
 // ── 말로 찾기 ──
 // 1) "국물", "디저트 카페"처럼 태그 말만 있으면 여기서 바로 찾음 (API 안 부름)
 
@@ -478,27 +544,28 @@ function show(q,d,pk){var ch=d.choices||[],s=d.store&&ST.filter(function(x){retu
 // 골라 준 가게를 2페이지 맨 위에 두고, 누른 것처럼 지도와 가는 길을 펼침
 function toMap(){var s=find(got.s.id);$id("gb").hidden=false;$id("gq").textContent="“"+got.q+"”로 찾았어요.";
   $id("got").innerHTML='<button type="button" class="l" data-id="'+s.id+'"><span><b>'+esc(s.n)+"</b><small>"+esc(kindOf(s))+'</small></span><span class="mi">'+mins(s)+"</span></button>";
-  cur=s;host="got";detail();go("#food")}
+  cur=s;host="got";detail();go("#food");sheet(true);$id("bsb").scrollTop=0}
 $id("ap").textContent="말로 적으면 "+ST.length+"곳 중에서 한 곳을 골라 줄게요.";
 $id("eg").innerHTML=["국물","디저트 카페","친구랑 뜨끈한 국물","스펙타클한 걸 먹고 싶네"].map(function(t){return btn("",t,t,false).replace(' aria-pressed="false"',"")}).join("");
 $id("eg").onclick=function(e){var b=e.target.closest("button");if(b){$id("aq").value=b.dataset.v;ask(b.dataset.v)}};
 $id("af").onsubmit=function(e){e.preventDefault();if($id("ab").disabled)return;$id("aq").blur();ask($id("aq").value)};
-document.querySelectorAll(".go3").forEach(function(b){b.onclick=function(){go("#ask")}});
+// 2026-12-16 시안: 바텀시트 안 찾기 칸·예시 태그 → 말로 찾기 페이지에서 바로 찾음
+function askFrom(v){v=v.trim();if(!v)return $id("qq").focus();$id("aq").value=v;go("#ask");ask(v)}
+$id("qt").innerHTML=[["조용한","조용한"],["부모님과","부모님과"],["디저트맛집","디저트 맛집"]].map(function(t){return'<button type="button" data-v="'+esc(t[1])+'">#'+esc(t[0])+"</button>"}).join("");
+$id("qt").onclick=function(e){var b=e.target.closest("button");if(b)askFrom(b.dataset.v)};
+$id("qf").onsubmit=function(e){e.preventDefault();$id("qq").blur();askFrom($id("qq").value)};
 // ── 페이지 넘기기: 1 추천 카드 → 2 지도와 맛집 → 3 말로 찾기 (폰의 뒤로 가기로도 돌아옴). d = 추천 카드에서 몇 번 넘어왔는지 ──
 function depth(){return history.state&&history.state.d||0}
 function go(h){history.pushState({d:depth()+1},"",h);page()}
 function page(){var three=location.hash==="#ask";$id("p2").classList.toggle("off",three);$id("p3").classList.toggle("off",!three);scrollTo({top:0,behavior:"instant"});
   if(three){$id("ah").focus({preventScroll:true});return}
-  $id("eh").focus({preventScroll:true});if(!started){started=true;start()}else draw()}
+  $id("eh").focus({preventScroll:true});peek();if(!started){started=true;start()}else draw()}
 var started=false;
 $id("back").onclick=function(){if(host2)parent.postMessage({accFood:"back",n:depth()+1},host2);else history.go(-depth()-1)};
 $id("back3").onclick=function(){if(depth())history.back();else{history.replaceState(null,"","#food");page()}};
 addEventListener("popstate",page);
 history.scrollRestoration="manual";
-// 맛집 목록까지 내려오면 맨 위로 버튼이 보임
-function upShow(){$id("up").classList.toggle("on",scrollY>300)}
-addEventListener("scroll",upShow,{passive:true});$id("up").onclick=function(){scrollTo({top:0,behavior:calm()})};
-$id("all").onclick=function(){cur=null;detail();draw()};addEventListener("resize",view);
+$id("all").onclick=function(){cur=null;detail();draw()};addEventListener("resize",function(){peek();view()});if(document.fonts)document.fonts.ready.then(peek);
 // 결과 화면(index.html)이 추천받은 전시를 넘기며 부름
 var last="";
 window.openFood=function(items){var k=JSON.stringify(items.map(function(x){return x.name}));if(k!==last){last=k;kind="전체";tag="";shown=10;showEx(items)}page()};
