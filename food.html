@@ -370,8 +370,8 @@ body{background:#E4E9F2;color:#16213A;padding:0;margin:0;font-family:"Noto Sans 
   .bs{position:fixed;left:0;right:0;bottom:0;z-index:6;max-width:430px;margin:0 auto;height:calc(var(--peek,340px) + env(safe-area-inset-bottom));display:flex;flex-direction:column;border-radius:24px 24px 0 0;box-shadow:0 -4px 16px rgba(9,48,118,.08);transition:height .3s cubic-bezier(.2,.8,.2,1)}
   .bs.open{height:88vh;height:88dvh}.bs.drag{transition:none}
   /* 2026-12-16: 내린 상태 — 손잡이와 '가게 카드 보기'만 남기고 지도를 크게 */
-  .grab{flex-direction:column;align-items:center;gap:8px}.gl{display:none;font-size:14px;font-weight:700;color:#093076}
-  .bs.min{height:calc(64px + env(safe-area-inset-bottom))}.bs.min .grab{height:64px}.bs.min .gl{display:block}.bs.min .bsb{visibility:hidden}
+  .grab{flex-direction:column;align-items:center;gap:8px}.gl{display:none;width:100%;padding:0 20px;text-align:left;font-size:14px;font-weight:700;color:#093076;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gl small{display:block;font-size:12px;font-weight:400;color:#4B5565;overflow:hidden;text-overflow:ellipsis}.gl .rc{display:inline}
+  .bs.min{height:calc(84px + env(safe-area-inset-bottom))}.bs.min .grab{height:84px;justify-content:flex-start;padding-top:10px}.bs.min .gl{display:block}.bs.min .bsb{visibility:hidden}
   .grab{display:flex;justify-content:center;flex:none;width:100%;height:30px;padding:12px 0 0;border:0;border-radius:24px 24px 0 0;background:none;cursor:grab;touch-action:none}
   .grab::before{content:"";width:40px;height:4px;border-radius:2px;background:#C7CEDB}
   .bsb{flex:1 1 auto;min-height:0;overflow:hidden;scrollbar-gutter:stable;padding:2px 16px calc(16px + env(safe-area-inset-bottom))}
@@ -441,7 +441,7 @@ function mark(cls,html,at,anchor,off){var e=document.createElement("div");e.clas
 function pins(){return S}
 function end(s){return s.r[s.r.length-1]}
 function view(){if(!map||$id("p2").classList.contains("off"))return;map.resize();var w=cur?Math.min(105,Math.max(68,cur.n.length*7+22)):0,b=new maplibregl.LngLatBounds();(cur?cur.r:pins().map(end)).concat([PLAZA]).forEach(function(p){b.extend(p)});map.fitBounds(b,{padding:cur?{top:74,bottom:40+under(),left:w,right:w}:{top:56,bottom:40+under(),left:62,right:62},maxZoom:17,animate:false})}
-function draw(){if(!map)return;var s=cur,a=$id("all");a.hidden=!s;marks.forEach(function(m){m.remove()});marks=[];
+function draw(){gl();if(!map)return;var s=cur,a=$id("all");a.hidden=!s;marks.forEach(function(m){m.remove()});marks=[];
   mark("","<i></i><b>5·18민주광장</b>",PLAZA,"top",[0,-8]);
   pins().forEach(function(q,k){if(s&&q.id===s.id)return;var e=document.createElement("button");e.type="button";e.className="pin"+(s?" dim":"");e.textContent=k+1;e.setAttribute("aria-label",(k+1)+"번 "+q.n);e.onclick=function(v){v.stopPropagation();pick(q,"eat")};marks.push(new maplibregl.Marker({element:e}).setLngLat(end(q)).addTo(map))});
   if(s)mark("end","<b>"+esc(s.n)+'</b><svg width="26" height="33" viewBox="0 0 26 33" aria-hidden="true"><path d="M13 32C13 32 25 20 25 12.5a12 12 0 0 0-24 0C1 20 13 32 13 32z" fill="#D6336C" stroke="#fff" stroke-width="1.5"/><circle cx="13" cy="12.5" r="4.5" fill="#fff"/></svg>',end(s),"bottom");
@@ -481,7 +481,7 @@ function detail(){var o=$id("dt");if(o)o.remove();
 function calm(){return matchMedia("(prefers-reduced-motion:reduce)").matches?"instant":"smooth"}
 // open: 카드를 직접 눌렀을 때 → 바텀시트를 펼쳐 가는 길까지 보여 줌. 지도 핀으로 고르면 카드만 넘김
 function pick(s,h,open){if(h==="eat"&&$id("eb").hidden)cards();cur=s;host=h;var b=detail();draw();if(!b)return;
-  if(h==="eat"){var k=[].indexOf.call($id("eat").children,b);if(isMin())sheet(false);if(open){sheet(true);b.focus({preventScroll:true})}requestAnimationFrame(function(){carTo(k)});return}
+  if(h==="eat"){var k=[].indexOf.call($id("eat").children,b);if(open){sheet(true);b.focus({preventScroll:true})}requestAnimationFrame(function(){carTo(k)});return}
   sheet(true);b.focus({preventScroll:true})}
 // ── 2026-12-16 시안: 가로 카드. 넘겨서 앞에 온 가게의 가는 길을 지도에 그림 ──
 function carTo(k){var c=$id("eat"),b=c.children[k];if(b)c.scrollTo({left:b.offsetLeft-c.children[0].offsetLeft,behavior:calm()});dotsOn(k)}
@@ -493,13 +493,15 @@ $id("dots").onclick=function(e){var b=e.target.closest("button");if(b)carTo(+b.d
 var peekH=0;
 // 바텀시트 세 단계: 내림(min, 지도 크게) · 기본(카드와 찾기 칸) · 펼침(open, 가는 길까지)
 // sheet(true) = 펼침, sheet(false) = 기본, mini() = 내림
-var MINH=64;
+var MINH=84;
 function setSheet(st){var b=$id("bs"),g=$id("grab"),was=b.classList.contains("min");if(b.classList.contains(st)||(st==="mid"&&!was&&!b.classList.contains("open")))return;
   b.classList.toggle("open",st==="open");b.classList.toggle("min",st==="min");g.setAttribute("aria-expanded",st==="open");
   g.setAttribute("aria-label",st==="open"?"가게 목록 접기":st==="min"?"가게 카드 보기":"가게 목록 펼치기");if(st!=="open")$id("bsb").scrollTop=0;
   if(st==="min"||was)setTimeout(view,320)}   // 내리거나 올리면 지도를 새 크기에 맞춤
 function sheet(on){setSheet(on?"open":"mid")}
 function mini(){setSheet("min")}
+function gl(){var s=cur,e=document.querySelector("#grab .gl");if(!e)return;if(!s){e.textContent="가게 카드 보기";return}var k=host==="eat"?S.indexOf(s):-1;
+  e.innerHTML=(k>=0?(k+1)+". ":"")+esc(s.n)+rc(s)+"<small>"+esc(s.menu||kindOf(s))+" · 광장에서 걸어서 "+mins(s)+" · 눌러서 카드 보기</small>"}
 function isMin(){return $id("bs").classList.contains("min")}
 function fixed(){return getComputedStyle($id("bs")).position==="fixed"}
 function peek(){var b=$id("bs");if(!fixed()||b.classList.contains("open")||$id("p2").classList.contains("off"))return;
