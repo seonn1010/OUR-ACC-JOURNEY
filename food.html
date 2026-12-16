@@ -491,7 +491,7 @@ function page(){var three=location.hash==="#ask";$id("p2").classList.toggle("off
   if(three){$id("ah").focus({preventScroll:true});return}
   $id("eh").focus({preventScroll:true});if(!started){started=true;start()}else draw()}
 var started=false;
-$id("back").onclick=function(){history.go(-depth()-1)};
+$id("back").onclick=function(){if(host2)parent.postMessage({accFood:"back",n:depth()+1},host2);else history.go(-depth()-1)};
 $id("back3").onclick=function(){if(depth())history.back();else{history.replaceState(null,"","#food");page()}};
 addEventListener("popstate",page);
 history.scrollRestoration="manual";
@@ -503,4 +503,9 @@ $id("all").onclick=function(){cur=null;detail();draw()};addEventListener("resize
 var last="";
 window.openFood=function(items){var k=JSON.stringify(items.map(function(x){return x.name}));if(k!==last){last=k;kind="전체";tag="";shown=10;showEx(items)}page()};
 if(parent===window)location.replace("./");
+// 설문 링크(Apps Script) 안에서 열릴 때: 주소가 달라 함수를 못 부르므로 메시지로 전시 이름·장소를 받음
+var host2="";
+addEventListener("message",function(e){var d=e.data;if(e.source!==parent||!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(e.origin)||!d||d.accFood!=="open"||!Array.isArray(d.items))return;
+  var a=d.items.slice(0,10).filter(function(x){return x&&typeof x.name==="string"&&x.card}).map(function(x){return{name:x.name,card:{t:String(x.card.t||x.name),m:String(x.card.m||"")}}});if(!a.length)return;
+  host2=e.origin;openFood(a);parent.postMessage({accFood:"ready"},host2)});
 </script></body></html>
