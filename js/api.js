@@ -54,18 +54,21 @@
   const sentEvents = new Set();
   // 봇 막기 (2026-12-17): 숨은 칸(index.html #hp)에 값이 있으면 같이 보낸다 → 서버가 저장하지 않음
   function hp() { const x = document.getElementById("hp"); return x ? x.value : ""; }
+  // 서버 함수(/api/survey)가 안 될 때 대신 부를 Apps Script 주소 (js/config.js API_FALLBACK)
+  function backup() { return window.API_FALLBACK && window.API_FALLBACK !== window.API_URL ? window.API_FALLBACK : ""; }
 
   window.Api = {
     event(name, value) {
       const key = value ? name + ":" + value : name;
       if (!EVENT_ON || sentEvents.has(key)) return;
       sentEvents.add(key);
-      fetch(window.API_URL, {
+      const send = (url) => fetch(url, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({ type: "event", event: name, value: value || "", vid, hp: hp(), ...utm }),
         keepalive: true,
-      }).catch(() => {});
+      }).then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); });
+      send(window.API_URL).catch(() => { if (backup()) send(backup()).catch(() => {}); });
     },
 
     // 시작 화면 포스터 목록: { posters: [{ id, image }] }
@@ -79,11 +82,18 @@
     // application/json이면 preflight가 생겨 Apps Script가 실패하므로 text/plain으로 JSON 문자열을 보낸다.
     async post(payload) {
       if (useMock()) return (await loadMock()).handle(payload);
-      return request(window.API_URL, {
+      const options = {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({ ...payload, vid, hp: hp() }),
-      });
+      };
+      try {
+        return await request(window.API_URL, options);
+      } catch (e) {
+        // 2026-12-17: Vercel 서버 함수가 오류를 내면 Apps Script 웹 앱으로 한 번 더 (시간 초과는 다시 안 함)
+        if (!backup() || (e && e.name === "AbortError")) throw e;
+        return request(backup(), options);
+      }
     },
   };
 
