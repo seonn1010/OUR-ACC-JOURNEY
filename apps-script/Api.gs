@@ -138,14 +138,16 @@ function api_run_(name, p) {
 // 받은 글자는 정해진 모양(영어 소문자·숫자·_·-)만 저장한다 → 시트 수식이 들어갈 수 없다
 var API_EVENTS = ['visit', 'start', 'q_who', 'q_time', 'q_topic', 'q_paid', 'submit', 'card_next',
   'official_link', 'retry_open', 'survey_open', 'error'];
-var API_EVENT_SHEET_ID = '';   // 비우면 이 스크립트가 붙어 있는 스프레드시트. 따로 쓰는 시트면 ID를 넣는다
+var API_EVENT_SHEET_ID = '';   // 비우면 응답 시트와 같은 스프레드시트 (Code.gs sheet_()가 여는 곳, 2026-12-17). 따로 쓰는 시트면 ID를 넣는다
 var API_EVENT_HEADERS = ['시각', '익명 ID', '이벤트', '값', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content'];
 function api_event_(p) {
   var name = String(p.event || '');
   var vid = String(p.vid || '');
   if (API_EVENTS.indexOf(name) < 0 || !/^(v|team)[a-z0-9]{16}$/.test(vid)) return { error: 'invalid' };
+  if (p.hp) return { ok: true };   // 2026-12-17: 숨은 칸에 값이 있으면 봇 → 저장하지 않음 (봇에게는 성공처럼 보임)
   var clean = function (v, max) { v = String(v == null ? '' : v).toLowerCase(); return /^[a-z0-9_-]*$/.test(v) ? v.slice(0, max) : ''; };
-  var book = API_EVENT_SHEET_ID ? SpreadsheetApp.openById(API_EVENT_SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
+  // 2026-12-17: 팀 스크립트는 시트에 붙어 있지 않아(getActiveSpreadsheet()가 비어 있음) '방문' 탭처럼 응답 시트의 스프레드시트에 쓴다
+  var book = API_EVENT_SHEET_ID ? SpreadsheetApp.openById(API_EVENT_SHEET_ID) : sheet_().getParent();
   var sheet = book.getSheetByName('이벤트');
   if (!sheet) {
     var lock = LockService.getScriptLock();

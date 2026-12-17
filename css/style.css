@@ -83,6 +83,8 @@ button:disabled { cursor: default; }
 }
 .opt.left { text-align: left; padding: 0 18px; }
 .opt[aria-pressed="true"] { background: var(--blue); color: #fff; }
+.topics .opt:disabled { opacity: .45; cursor: default; }   /* 2026-12-17: 관심 주제 2개를 고르면 나머지는 못 누름 (설문 화면과 같음) */
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
 .bottom { margin-top: auto; padding-top: 14px; display: flex; flex-direction: column; gap: 4px; }
 .bottom.sticky {
@@ -213,6 +215,10 @@ button:disabled { cursor: default; }
   position: absolute; top: 12px; height: 26px; border-radius: 999px;
   font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
 }
+/* 2026-12-17: 왼쪽 위 배지 (설문 화면과 같은 규칙: 새 전시 · 휴실 · 종료) */
+.banner-badges { position: absolute; top: 12px; left: 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.badge-new { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #ff5a4e; color: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
+.badge { font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 6px; background: #ffd36b; color: #3d2a00; white-space: nowrap; }
 .banner-chip { right: 12px; padding: 0 10px; background: var(--navy); color: #fff; }
 .banner-band {
   position: absolute; left: 0; right: 0; bottom: 0; padding: 56px 16px 16px;
