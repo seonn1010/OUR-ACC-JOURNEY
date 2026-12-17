@@ -52,6 +52,8 @@
   const UTM = ["utm_source", "utm_medium", "utm_campaign", "utm_content"];
   const utm = Object.fromEntries(UTM.map((k) => [k, (query.get(k) || "").trim().toLowerCase()]));
   const sentEvents = new Set();
+  // 봇 막기 (2026-12-17): 숨은 칸(index.html #hp)에 값이 있으면 같이 보낸다 → 서버가 저장하지 않음
+  function hp() { const x = document.getElementById("hp"); return x ? x.value : ""; }
 
   window.Api = {
     event(name, value) {
@@ -61,7 +63,7 @@
       fetch(window.API_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ type: "event", event: name, value: value || "", vid, ...utm }),
+        body: JSON.stringify({ type: "event", event: name, value: value || "", vid, hp: hp(), ...utm }),
         keepalive: true,
       }).catch(() => {});
     },
@@ -80,7 +82,7 @@
       return request(window.API_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ ...payload, vid }),
+        body: JSON.stringify({ ...payload, vid, hp: hp() }),
       });
     },
   };

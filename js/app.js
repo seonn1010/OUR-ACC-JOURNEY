@@ -258,8 +258,9 @@
           const i = list.indexOf(v);
           if (i >= 0) list.splice(i, 1);
           else if (list.length < multi) list.push(v);
-          else { list.shift(); list.push(v); } // 3개째를 누르면 가장 먼저 고른 것을 뺀다
+          else return;   // 2026-12-17: 다 고르면 나머지는 못 누름 (설문 화면과 같음)
           setPressed(name, list);
+          group.querySelectorAll(".opt").forEach((o) => { o.disabled = list.length >= multi && !list.includes(o.dataset.value); });
         } else {
           state[name] = v;
           setPressed(name, [v]);
@@ -440,6 +441,16 @@
     const val = typeof d.entry === "string" ? d.entry : hm((w === 3 || w === 6 ? d.close[1] : d.close[0]) * 60 + (d.entry || 0));
     return (d.entry != null ? "입장 마감 " : "관람 마감 ") + val;
   }
+  // 왼쪽 위 배지 (2026-12-17, 설문 화면 Index.html badges()·isNew()와 같은 규칙): 시작 14일 안이면 새 전시, 휴실 기간, 종료일
+  const NEW_DAYS = 14;
+  function md(s) { return Number(s.slice(5, 7)) + "/" + Number(s.slice(8, 10)); }
+  function badgesOf(d, day) {
+    const out = [];
+    if (d.start && day >= d.start && (new Date(day) - new Date(d.start)) / 864e5 < NEW_DAYS) out.push({ cls: "badge-new", text: "새 전시" });
+    if (d.closed && day <= d.closed[1]) out.push({ cls: "badge", text: md(d.closed[0]) + "~" + md(d.closed[1]) + " 휴실" });
+    if (d.end) out.push({ cls: "badge", text: day === d.end ? "당일 종료" : md(d.end) + " 종료" });
+    return out;
+  }
   function tipsOf(d) { return (d.combo ? [COMBO_TIP] : []).concat(d.tips || []); }
 
   // ---------- 결과 화면 (result-screen-spec.md, 2026-12-03) ----------
@@ -475,6 +486,7 @@
       price: free ? "무료" : (fee ? "유료\n" + fee : "유료"),
       minutes: x.minutes || (min ? parseInt(min, 10) : 0),
       closing: hoursBadge(d, w),
+      badges: badgesOf(d, day),
       reasons: reasonsOf(it),
       tips: tipsOf(d),
     };
@@ -500,6 +512,11 @@
       });
       poster.style.setProperty("--offset", v.posterOffset + "px");
       b.append(bg, poster);
+    }
+    if (v.badges.length) {
+      const tl = el("span", "banner-badges");
+      v.badges.forEach((x) => tl.appendChild(el("span", x.cls, x.text)));
+      b.appendChild(tl);
     }
     if (v.officialUrl) b.appendChild(el("span", "banner-chip", "ACC 안내 ↗"));
     const band = el("span", "banner-band");
@@ -755,15 +772,13 @@
   function scorePressed() {
     document.querySelectorAll("#score-bar-opts .opt").forEach((b) => b.setAttribute("aria-pressed", b.dataset.value === state.expect ? "true" : "false"));
   }
-  // 점수 바: 결과 화면이고, 이번 결과의 설문을 아직 안 냈고, 시트가 닫혀 있고, 맨 끝까지 내렸을 때만 (2026-12-16)
-  //   다시 위로 올리면 내려가서 맛집 추천받기 버튼을 가리지 않는다
-  function atEnd() { return window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 60; }
+  // 점수 바: 결과 화면이고, 이번 결과의 설문을 아직 안 냈고, 시트가 닫혀 있을 때 (2026-12-17: 설문 화면처럼 항상. 끝까지 내릴 때만 뜨던 것은 뺌)
+  //   결과 아래에 점수 바 높이만큼 빈칸(score-mode)이 있어 맨 아래 버튼을 가리지 않는다
   function scoreBar(onResult) {
     const on = onResult && !state.surveyDone;
     document.body.classList.toggle("score-mode", on);
-    $("score-bar").classList.toggle("on", on && atEnd() && !sheetOn);
+    $("score-bar").classList.toggle("on", on && !sheetOn);
   }
-  window.addEventListener("scroll", () => { if (!sheetOn && !$("screen-result").hidden) scoreBar(true); }, { passive: true });
   function resetPost() {
     state.expect = ""; state.why = []; sheetOpened = false; lastExpect = "";
     setPressed("expect", []); scorePressed();

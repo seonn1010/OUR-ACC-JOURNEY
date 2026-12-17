@@ -33,13 +33,14 @@
   - 빠진 답이 있으면 Code.gs가 내는 문장을 그대로 `{ rid, error: "invalid", message }`로 돌려줌
 - 기존 설문의 `doGet`(설문 화면)은 그대로라, 포스터 목록도 GET이 아니라 POST로 받는다
 
-## 퍼널 이벤트 (`type: "event"`, 2026-12-09 준비 — 아직 배포 전)
+## 퍼널 이벤트 (`type: "event"`, 2026-12-09 준비, 2026-12-17 켬)
 - 페이지 버튼을 누를 때마다 `{ type: "event", event, value, vid, utm_source, utm_medium, utm_campaign, utm_content }`를 보낸다 → `이벤트` 탭에 한 줄 (탭이 없으면 첫 이벤트 때 만든다)
+- 숨은 칸(`hp`)에 값이 있으면 봇으로 보고 저장하지 않는다 (2026-12-17)
 - 이벤트 이름: `visit, start, q_who, q_time, q_topic, q_paid, submit, card_next, official_link, retry_open, survey_open, error`. 목록에 없는 이름이나 이상한 익명 ID는 저장하지 않는다
 - `Code.gs`는 고치지 않는다. UTM도 이 탭에 남기므로 `logVisit`을 바꿀 필요가 없다
 - 켜는 순서
   1. 위 "넣는 법"대로 `Api.gs`를 붙여 넣고 저장
-  2. `API_EVENT_SHEET_ID` 확인: 이 스크립트가 기록 시트에 붙어 있는 스크립트면 비워 두고, 따로 떨어진 스크립트면 기록 시트 ID를 넣는다
+  2. `API_EVENT_SHEET_ID` 확인: 비워 두면 응답 시트(Code.gs `sheet_()`)와 같은 스프레드시트에 쓴다. 다른 시트에 쓸 때만 ID를 넣는다
   3. 함수 `apiTestEvent` 실행 → `이벤트` 탭에 `team…` 줄이 생기면 성공 (처음 실행 때 시트 권한 승인)
   4. 배포 관리 → 수정 → 새 버전 → 배포
   5. 페이지 `js/config.js`의 `window.EVENT_LOG`를 `true`로 바꾸고 페이지 배포
