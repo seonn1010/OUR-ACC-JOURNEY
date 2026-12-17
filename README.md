@@ -1,21 +1,40 @@
 # OUR ACC JOURNEY — 페이지 (Vercel: https://our-acc-journey.vercel.app)
 
-배치·디자인·문장 조합을 담당하는 페이지. 입력값 이름과 추천 계산·저장은 팀 설문 Apps Script(`Code.gs`)를 그대로 쓴다.
+배치·디자인·문장 조합을 담당하는 페이지. 입력값 이름과 추천 계산·저장은 팀 설문 `Code.gs`를 그대로 쓴다 (2026-12-17부터 같은 Vercel 프로젝트의 서버 함수에서 실행).
 
 ## 파일
 - `index.html` — 화면 (시작 / 입력 / 로딩 / 결과 / 사후 설문 / 다시 고르기 / 끝 / 오류)
   - 버튼의 `data-value`는 팀 설문 값(서버로 가는 값), 버튼 안 글자는 화면용이라 마음대로 바꿔도 됨
 - `css/style.css` — 디자인 지시서 값
-- `js/config.js` — **Apps Script 주소 한 줄** (`window.API_URL`)
+- `js/config.js` — **서버 주소 한 줄** (`window.API_URL` = `/api/survey`)
+- `api/survey.mjs` + `lib/survey-gas.mjs` — 서버 함수. `apps-script/Code.gs`·`Api.gs`를 그대로 돌려 추천하고 응답 시트에 쓴다 (아래 '서버 연결')
 - `js/api.js` — 주고받기 (POST는 `Content-Type: text/plain`으로 JSON 문자열)
 - `js/app.js` — 화면 동작 + 결과 문장 조합 (문장 글자는 여기서 바꾼다)
 - `food.html` — 맛집·카페 추천 (지도·가게 목록·말로 찾기). 결과 화면의 `맛집 추천받기`를 누르면 iframe으로 덮어서 연다. 직접 고치지 말고 팀 저장소 `박대식/ACC전시별_맛집동선_시안.html`에서 다시 만든다. 문장으로 찾기는 `dongmyeong-matjip.vercel.app/api/ask`를 부르며, 그쪽 `ALLOWED_ORIGINS`에 이 주소가 있어야 동작한다
 - `mock/` — 가짜 서버와 가짜 포스터. `API_URL`이 비어 있을 때만 불러온다
 
-## 서버 연결
-- `js/config.js`의 `API_URL` = 팀 설문 Apps Script 웹 앱 주소
-- 그 프로젝트에 `apps-script/Api.gs`를 추가하고 새 버전으로 배포해야 동작한다 → [apps-script/README.md](apps-script/README.md)
-- 모든 요청은 POST (`type`: posters / recommend / survey / retry). 주고받는 값은 apps-script/README.md
+## 서버 연결 (2026-12-17부터 Vercel 서버 함수)
+- `js/config.js`의 `API_URL` = `/api/survey` (같은 Vercel 주소의 서버 함수 `api/survey.mjs`)
+- `/api/survey`는 `apps-script/Code.gs`·`Api.gs`를 **한 글자도 고치지 않고** Node 안에서 그대로 돌린다 (`lib/survey-gas.mjs`). 추천 계산·시트에 쓰는 한 줄 모양이 Apps Script와 같다
+  - 시트 쓰기만 Google Sheets API로 바꿨다: 같은 탭(`추천+설문`·`방문`·`이벤트`), 같은 열, 같은 응답 번호 줄 채우기, 숨은 칸(hp) 막기, 팀원(`team…`) 표시
+  - 날짜는 서울 시간 `2026. 12. 17 오후 4:17:09` 모양으로 써서 시트가 날짜 값으로 읽는다
+- 전시를 바꿀 때는 지금처럼 `apps-script/Code.gs`(계산)와 `apps-script/Index.html`(카드 정보)을 고쳐 PR로 합치면 팀 페이지에 바로 반영된다. 설문 링크(`/exec`)에도 반영하려면 Apps Script 편집기에 붙여 넣고 새 버전으로 배포한다
+- 모든 요청은 POST (`type`: posters / recommend / survey / retry / run / event). 주고받는 값은 apps-script/README.md
+
+### 시트에 직접 쓰려면: 서비스 계정 열쇠 (팀원이 직접)
+열쇠가 없으면 `/api/survey`는 요청을 설문 Apps Script 웹 앱으로 그대로 넘긴다 (화면·기록이 지금과 똑같음). 아래를 마치면 다음 배포부터 Vercel이 직접 쓴다.
+1. Google Cloud 프로젝트(어드민 로그인에 쓰는 곳)에서 **Google Sheets API**가 켜져 있는지 확인 → IAM 및 관리자 → 서비스 계정 → 만들기 (역할은 주지 않아도 됨)
+2. 그 서비스 계정 → 키 → 키 추가 → JSON. 받은 파일은 저장소·채팅에 올리지 않는다
+3. 응답 스프레드시트 「ACC 전시 추천 설문 (응답)」 → 공유 → 서비스 계정 이메일(`…@….iam.gserviceaccount.com`)을 **편집자**로 추가
+4. Vercel 프로젝트 → Settings → Environment Variables (Production)
+
+| 변수 | 값 |
+| --- | --- |
+| `SURVEY_SA_EMAIL` | JSON 파일의 `client_email` |
+| `SURVEY_SA_KEY` | JSON 파일의 `private_key` 전체 (`-----BEGIN PRIVATE KEY-----`부터 끝까지). 줄바꿈이 문제면 Base64로 바꿔 넣어도 됨 |
+| `SURVEY_SPREADSHEET_ID` | 선택. 비우면 `ADMIN_SPREADSHEET_ID`(같은 응답 시트)를 쓴다 |
+
+5. Deployments → 마지막 배포 → Redeploy. 그다음 `?team=1`로 열어 추천 한 번 받고 `추천+설문` 탭에 `team…` 줄이 생기는지 확인 (확인 뒤 지워도 됨)
 
 ## 가짜 응답으로 보기
 - 주소 뒤에 `?mock=1` → 서버 대신 `mock/` 가짜 응답

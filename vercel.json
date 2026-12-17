@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": { "api/survey.mjs": { "includeFiles": "apps-script/{Code.gs,Api.gs,Index.html}", "maxDuration": 30 } },
   "rewrites": [{ "source": "/admin", "destination": "/admin/index.html" }],
   "headers": [
     {
