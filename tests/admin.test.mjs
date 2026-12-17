@@ -103,7 +103,7 @@ test('live statistics use Seoul dates, exclude team traffic, and preserve missin
   const stats = await response.json();
   assert.equal(stats.days.length, 14);
   assert.deepEqual(stats.days.slice(-3), ['2026-12-05', '2026-12-06', today]);
-  assert.deepEqual(stats.channels.map(({ label }) => label), ['블로그', '인스타', '커뮤니티', '현장조사']);
+  assert.deepEqual(stats.channels.map(({ label }) => label), ['블로그', '인스타', '커뮤니티', '현장조사', '친구']);
   const [blog, insta, community, field] = stats.channels;
   assert.equal(blog.id, 'blog');
   assert.deepEqual(blog.visits.slice(-3), [null, 1, 1]);
@@ -118,6 +118,26 @@ test('live statistics use Seoul dates, exclude team traffic, and preserve missin
   assert.deepEqual(community.actions.slice(-3), [null, 1, 0]);
   assert.ok(field.visits.every((value) => value === null));
   assert.ok(field.actions.every((value) => value === null));
+});
+
+test('per-post Instagram tags count as Instagram and friend tags form their own late-starting channel', async () => {
+  const { channelOfSource, dailyStatistics } = await import('../lib/admin-statistics.mjs');
+  for (const tag of ['insta', 'insta-ep4', 'insta_story', 'insta-soup', 'INSTA-EP4']) assert.equal(channelOfSource(tag), 'insta');
+  for (const tag of ['friends', 'friend']) assert.equal(channelOfSource(tag), 'friends');
+  for (const tag of ['acc', 'acc_test', 'babalgame', 'test', 'pages', '직접', 'insta-', 'instant', '']) assert.equal(channelOfSource(tag), null);
+  const tables = new Map([
+    ['방문', [['방문 시각', '유입 경로', '익명 ID'], ['2026-12-04', 'pages', 'v0'], ['2026-12-05', 'insta', 'v1'],
+      ['2026-12-06', 'insta-ep4', 'v2'], ['2026-12-06', 'friends', 'v3'], ['2026-12-07', 'friend', 'v4'], ['2026-12-07', 'friend', 'team1']]],
+    ['추천+설문', [['결과 본 시각', '유입 경로', '익명 ID'], ['2026-12-04', 'pages', 'v0'], ['2026-12-07', 'friends', 'v3']]],
+    ['일별 노출', [['날짜', '채널', '노출'], ['2026-12-06', 'insta', 50], ['2026-12-06', 'insta-ep4', 7]]],
+  ]);
+  const { channels } = dailyStatistics(tables, new Date('2026-12-07T02:00:00Z'), { status: 'none', at: null, rows: [] });
+  const insta = channels.find(({ id }) => id === 'insta');
+  assert.deepEqual(insta.visits.slice(-3), [1, 1, 0]);
+  assert.deepEqual(insta.impressions.slice(-2), [50, null]);
+  const friends = channels.find(({ id }) => id === 'friends');
+  assert.deepEqual(friends.visits.slice(-4), [null, null, 1, 1]);
+  assert.deepEqual(friends.actions.slice(-4), [null, null, 0, 1]);
 });
 
 test('field survey QR traffic starts its own daily series and excludes legacy ACC traffic', async () => {

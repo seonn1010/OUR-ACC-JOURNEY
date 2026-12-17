@@ -22,7 +22,7 @@ import { clearSurvey, renderSurvey, surveyRangeText } from './admin-survey.js';
   });
   const number = new Intl.NumberFormat('ko-KR');
   const tabs = $('tabs');
-  // 화면: summary(전체 요약) · blog · insta · field(채널 상세) · survey(입력·설문) · records(시트 기록)
+  // 화면: summary(전체 요약) · blog · insta · field · friends(채널 상세) · survey(입력·설문) · records(시트 기록)
   const views = ['summary', ...channelTabs.map(({ id }) => id), 'survey', 'records'];
   const channelIds = new Set(channelTabs.map(({ id }) => id));
   // /admin?view=dashboard: 입력·설문 대시보드만 보여 주는 공유용 화면 (탭·계정·다른 메뉴를 그리지 않음)
@@ -34,7 +34,7 @@ import { clearSurvey, renderSurvey, surveyRangeText } from './admin-survey.js';
   let stats = null;
   let funnel = null;
   let survey = null;
-  const chartMetric = { blog: 'visits', insta: 'visits', field: 'visits' };
+  const chartMetric = { blog: 'visits', insta: 'visits', field: 'visits', friends: 'visits' };
 
   function controls(disabled) {
     $('refresh').disabled = disabled;
