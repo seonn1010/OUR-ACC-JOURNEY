@@ -457,7 +457,7 @@ body,button,input{font-family:Pretendard,"Malgun Gothic",sans-serif}
 .nvb:focus-visible{outline:2px solid #093076;outline-offset:2px}
 /* 2026-12-17 검색 화면 시안 2: 가운데 정렬 제목 · 안내 한 줄 · 추천 키워드 2열 (그림·이모티콘 없음) */
 .fp .ek{margin:0 0 8px;font-size:15px;font-weight:500;color:#4B5565;text-align:center;word-break:keep-all}
-.fp h1{font-size:30px;font-weight:800;color:#151922;line-height:1.3;text-align:center;margin:0 0 12px}
+.fp h1{font-size:30px;font-weight:800;color:#093076;line-height:1.3;text-align:center;margin:0 0 12px}
 .fp #es{font-size:15px;text-align:center;margin:0 0 28px}
 .ql{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .fp .sq{height:60px;padding:0 8px 0 18px;border-color:#E2E6EE;box-shadow:0 2px 10px rgba(9,48,118,.06)}
@@ -465,7 +465,7 @@ body,button,input{font-family:Pretendard,"Malgun Gothic",sans-serif}
 .fp #qh svg{flex:none;margin-top:1px;color:#8A93A6}
 .qtl{margin:32px 2px 10px;font-size:14px;color:#4B5565}
 .qt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0}
-.qt button{height:48px;padding:0 10px;border:1px solid #DCE2EC;border-radius:999px;background:#EEF1F6;color:#151922;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qt button{height:48px;padding:0 10px;border:0;border-radius:999px;background:#1A5CFA;color:#fff;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fp.found .ek,.fp.found .qtl{display:none}
 @media(max-height:700px){.fp .mid{padding-bottom:4vh}.fp h1{font-size:26px}.fp #es{margin-bottom:20px}.qtl{margin-top:22px}}
 @media(max-width:360px){.fp h1{font-size:26px}.qt button{font-size:15px}}
@@ -477,7 +477,7 @@ body,button,input{font-family:Pretendard,"Malgun Gothic",sans-serif}
   <div class="home">
     <button type="button" class="back" id="back"><svg width="20" height="20" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4L6 9l5 5"/></svg>추천 결과로</button>
     <div class="mid">
-      <p class="ek" id="ek"></p><h1 id="eh" tabindex="-1">어떤 맛집·카페를<br>찾고 계시나요?</h1><p id="es">원하는 분위기나 메뉴를 적어 주시면 AI가 골라 드려요.</p>
+      <p class="ek" id="ek"></p><h1 id="eh" tabindex="-1">맛집·카페를<br>찾고 계시나요?</h1><p id="es">원하는 분위기나 메뉴를 적어 주시면 AI가 골라 드려요.</p>
       <label class="ql" for="qq">찾고 싶은 맛집·카페</label>
       <div class="bar"><button type="button" class="rb" id="rb" aria-label="처음 화면으로" hidden><svg width="22" height="22" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4L6 9l5 5"/></svg></button>
         <form class="sq" id="qf" role="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="qq" type="search" maxlength="100" autocomplete="off" enterkeyhint="search" placeholder="예) 조용한 디저트 카페"><button id="qb">찾기</button></form></div>
