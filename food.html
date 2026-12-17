@@ -384,24 +384,110 @@ body{background:#E4E9F2;color:#16213A;padding:0;margin:0;font-family:"Noto Sans 
 .rc{font-size:12px;font-weight:400;color:#8A93A6;margin-left:6px;white-space:nowrap}
 @media(min-width:820px){#p2{width:min(560px,100%);grid-template-columns:minmax(0,1fr)}#p2 .stick{position:static}#p2 .stick .q{margin:4px 0 16px}}
 body,button,input{font-family:Pretendard,"Malgun Gothic",sans-serif}
+
+/* ── 2026-12-17 시안: 검색 화면 (가운데 검색창 → 찾으면 위로) ── */
+.duo{display:block;padding:0}
+.fp{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:12px 16px 0;background:#F5F6F8;color:#151922}
+.fp .home{flex:1;display:flex;flex-direction:column}
+.fp .back{align-self:flex-start;margin:0}
+.fp .mid{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 0 14vh}
+.fp h1{font-size:24px;font-weight:800;color:#093076;line-height:1.35;margin:0 0 6px;word-break:keep-all;text-align:left}
+.fp #es{font-size:14px;color:#4B5565;line-height:1.5;margin:0 0 28px;word-break:keep-all}
+.ql{display:block;font-size:17px;font-weight:800;color:#093076;margin:0 2px 10px}
+.bar{display:flex;align-items:center;gap:6px}
+.rb{flex:none;display:grid;place-items:center;width:40px;height:44px;margin-left:-8px;padding:0;border:0;background:none;color:#151922;cursor:pointer}
+.rb[hidden]{display:none}
+.sq{flex:1;display:flex;align-items:center;gap:8px;height:56px;padding:0 6px 0 16px;background:#fff;border:1.5px solid #C6D0E0;border-radius:999px;margin:0}
+.sq:focus-within{border-color:#1A5CFA}
+.sq svg{flex:none;color:#4B5565}
+.sq input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;padding:0;font:inherit;font-size:16px;color:#151922;-webkit-appearance:none;appearance:none}
+.sq input::-webkit-search-cancel-button{display:none}
+.sq button{flex:none;height:44px;padding:0 18px;border:0;border-radius:999px;background:#1A5CFA;color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap}
+.sq button:disabled{background:#66718A;cursor:default}
+.fp #qh{display:block;margin:10px 4px 0}
+.qt{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.qt button{height:36px;padding:0 14px;border:0;border-radius:999px;background:#E8EEFF;color:#1748D0;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.qt button:focus-visible,.why:focus-visible,.alts button:focus-visible,.rb:focus-visible,.sq button:focus-visible{outline:2px solid #1A5CFA;outline-offset:2px}
+/* 찾은 뒤: 검색창이 맨 위 줄로 */
+.fp.found .home{flex:none;position:sticky;top:0;z-index:5;background:#F5F6F8;margin:-12px -16px 0;padding:10px 16px 12px;border-bottom:1px solid #E6E9EF}
+.fp.found .back,.fp.found h1,.fp.found #es,.fp.found .ql,.fp.found #qh,.fp.found .qt{display:none}
+.fp.found .mid{padding:0}
+.fp.found .sq{height:48px;padding:0 4px 0 14px;background:#F0F2F6;border-color:#E2E6EE}
+.fp.found .sq:focus-within{background:#fff;border-color:#1A5CFA}
+.fp.found .sq input{font-weight:700}
+.fp.found .sq button{height:40px;padding:0 10px;background:none;color:#1748D0;font-size:14px}
+.fp.found .sq button:disabled{background:none;color:#8A93A6}
+#ans{padding:0 0 calc(100px + env(safe-area-inset-bottom))}
+#ans .say{margin:18px 2px 12px}
+#ans .chs{margin:0}
+.rt{display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none;margin:14px -16px 0;padding:0 16px}
+.rt::-webkit-scrollbar{display:none}
+.rt span{flex:none;display:flex;align-items:center;height:32px;padding:0 12px;border-radius:999px;background:#E8EEFF;color:#1748D0;font-size:13px;font-weight:600;white-space:nowrap}
+.why{flex:none;display:flex;align-items:center;gap:2px;height:32px;margin-left:auto;padding:0 2px 0 6px;border:0;background:none;font:inherit;font-size:13px;font-weight:600;color:#4B5565;cursor:pointer;white-space:nowrap}
+.why svg{transition:transform .2s}.why[aria-expanded=true] svg{transform:rotate(180deg)}
+.whyb{margin:10px 0 0;padding:12px 14px;background:#fff;border:1px solid #E6E9EF;border-radius:14px;font-size:14px;line-height:1.6}
+.whyb p{margin:0}.whyb p+p{margin-top:6px}.whyb .hint{margin:6px 0 0}
+.whyb[hidden]{display:none}
+.ph2{display:grid;place-items:center;margin:14px 0 0;aspect-ratio:4/3;border-radius:18px;overflow:hidden;background:#E6E9EF;color:#4B5565;font-size:14px}
+.ph2 img{width:100%;height:100%;object-fit:cover;display:block}
+.ph2.ct img{object-fit:contain}
+.pcr{margin:20px 4px 0;font-size:11px;color:#6B7688;line-height:1.5;word-break:break-all}.pcr a{color:inherit}
+.nmr{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;margin:14px 2px 0}
+.nmr b{font-size:24px;font-weight:800;line-height:1.3}
+.nmr span{font-size:14px;color:#4B5565}
+.nmr em{margin-left:auto;font-style:normal;font-size:13px;color:#4B5565;white-space:nowrap}
+.inf{margin:12px 0 0;background:#fff;border:1px solid #E6E9EF;border-radius:16px}
+.inf div{display:flex;align-items:center;gap:16px;min-height:52px;padding:10px 16px;font-size:15px}
+.inf div+div{border-top:1px solid #EEF1F6}
+.inf .k{flex:none;width:60px;font-size:13px;font-weight:600;color:#4B5565}
+.inf b{font-weight:700}
+.inf a{color:#1748D0;font-weight:600}
+.alt{font-size:16px;font-weight:800;margin:24px 2px 10px}
+.alts{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 4px}
+.alts::-webkit-scrollbar{display:none}
+.alts button{flex:0 0 168px;display:block;padding:0;text-align:left;background:#fff;border:1px solid #E6E9EF;border-radius:14px;overflow:hidden;font:inherit;color:inherit;cursor:pointer}
+.alts .ap{display:grid;place-items:center;height:100px;background:#E6E9EF;color:#4B5565;font-size:12px;overflow:hidden}
+.alts .ap img{width:100%;height:100%;object-fit:cover;display:block}
+.alts .at{display:block;padding:10px 12px 12px}
+.alts b{display:block;font-size:15px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.alts small{display:block;font-size:12px;color:#4B5565;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nvf{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #E6E9EF}
+.nvf[hidden]{display:none}
+.nvb{display:flex;align-items:center;justify-content:center;max-width:448px;height:54px;margin:0 auto;border-radius:14px;background:#1A5CFA;color:#fff;font-size:17px;font-weight:700;text-decoration:none}
+.nvb:focus-visible{outline:2px solid #093076;outline-offset:2px}
+/* 2026-12-17 검색 화면 시안 2: 가운데 정렬 제목 · 안내 한 줄 · 추천 키워드 2열 (그림·이모티콘 없음) */
+.fp .ek{margin:0 0 8px;font-size:15px;font-weight:500;color:#4B5565;text-align:center;word-break:keep-all}
+.fp h1{font-size:30px;font-weight:800;color:#093076;line-height:1.3;text-align:center;margin:0 0 12px}
+.fp #es{font-size:15px;text-align:center;margin:0 0 28px}
+.ql{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.fp .sq{height:60px;padding:0 8px 0 18px;border-color:#E2E6EE;box-shadow:0 2px 10px rgba(9,48,118,.06)}
+.fp #qh{display:flex;align-items:flex-start;gap:6px;margin:12px 2px 0;font-size:13px;line-height:1.5}
+.fp #qh svg{flex:none;margin-top:1px;color:#8A93A6}
+.qtl{margin:32px 2px 10px;font-size:14px;color:#4B5565;text-align:center}
+.qt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}
+.qt button{height:40px;padding:0 10px;border:0;border-radius:999px;background:#E8EEFF;color:#1748D0;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fp.found .ek,.fp.found .qtl{display:none}
+@media(max-height:700px){.fp .mid{padding-bottom:4vh}.fp h1{font-size:26px}.fp #es{margin-bottom:20px}.qtl{margin-top:22px}}
+@media(max-width:360px){.fp h1{font-size:26px}.qt button{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.why svg{transition:none}}
 </style></head><body>
 <main class="duo">
-<section class="ph" id="p2">
-  <div class="top"><button type="button" class="back" id="back"><svg width="20" height="20" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4L6 9l5 5"/></svg>추천 결과로</button>
-  <h1 id="eh" tabindex="-1"></h1><p id="es">전시에서 본 이야기와 이어지는 가게예요.</p></div>
-  <div class="stick">
-        <form class="q" id="qf"><label for="qq">어떤 곳에 가고 싶으세요?</label><div class="af"><input id="qq" type="text" maxlength="100" autocomplete="off" enterkeyhint="search" placeholder="예) 분위기 좋은 한옥 카페, 조용한 디저트 맛집"><button id="qb">찾기</button></div><p class="hint" id="qh">적은 말은 AI가 읽고 가게를 찾는 데 써요. 이름이나 연락처는 적지 마세요.</p></form>
-  </div>
-  <!-- 2026-12-16 다시 수정: 지도를 빼고 그 자리에 말로 찾기. 바텀시트는 내린 채로 시작해서
-       검색하면 찾은 가게, 검색 없이 시트를 누르면 전시와 어울리는 가게 카드가 올라옴 -->
-  <div class="bs min" id="bs">
-    <button type="button" class="grab" id="grab" aria-controls="bsb" aria-expanded="false" aria-label="가게 목록 펼치기"><span class="gl">전시와 어울리는 맛집·카페</span></button>
-    <div class="bsb" id="bsb">
-      <div id="eb"><div class="car" id="eat" role="group" aria-label="전시와 어울리는 가게"></div><div class="dots" id="dots"></div></div>
-      <div id="ans" aria-live="polite" hidden></div>
-      <p class="cr" id="cr"></p>
+<!-- 2026-12-17 시안: 처음엔 검색창을 화면 가운데, 찾으면 검색창이 위로 올라가고 그 아래 찾은 가게 (전시 추천 목록은 안 보임) -->
+<section class="fp" id="fp">
+  <div class="home">
+    <button type="button" class="back" id="back"><svg width="20" height="20" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4L6 9l5 5"/></svg>추천 결과로</button>
+    <div class="mid">
+      <p class="ek" id="ek"></p><h1 id="eh" tabindex="-1">맛집·카페를<br>찾고 계시나요?</h1><p id="es">원하는 분위기나 메뉴를 적어 주시면 AI가 골라 드려요.</p>
+      <label class="ql" for="qq">찾고 싶은 맛집·카페</label>
+      <div class="bar"><button type="button" class="rb" id="rb" aria-label="처음 화면으로" hidden><svg width="22" height="22" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4L6 9l5 5"/></svg></button>
+        <form class="sq" id="qf" role="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="qq" type="search" maxlength="100" autocomplete="off" enterkeyhint="search" placeholder="예) 분위기 좋은 디저트 카페"><button id="qb">찾기</button></form></div>
+      <p class="hint" id="qh"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>AI가 방문 후기를 분석해 찾아 드려요. 이름이나 개인정보는 적지 마세요.</p>
+      <p class="qtl" id="qtl">눌러서 바로 찾기</p>
+      <div class="qt" id="qt" role="group" aria-labelledby="qtl"></div>
     </div>
   </div>
+  <div id="ans" aria-live="polite" hidden></div>
+  <div class="nvf" id="nvf" hidden><a class="nvb" id="nvb" target="_blank" rel="noopener">네이버 지도에서 보기</a></div>
 </section>
 </main>
 <script>
@@ -412,77 +498,67 @@ var EX=[{"n":"인상파, 찬란한 순간들","s":"인상파","start":"2026-09-2
 var RV={"11384297":400,"11562214":649,"13297601":7864,"13570359":750,"13570779":2082,"13590946":1014,"15970010":9366,"15972056":1222,"15973032":263,"19882323":911,"21219985":457,"21521609":115,"37303229":1689,"37510805":2211,"62520424":990,"510488081":1384,"1003562809":474,"1033762981":610,"1048225251":905,"1080814771":4017,"1084140275":188,"1093878635":1831,"1098713449":65,"1100096792":841,"1101429252":2078,"1115162576":572,"1116850746":1085,"1124517292":5547,"1142972861":507,"1145610868":4671,"1184037257":1494,"1195548866":6066,"1205175454":570,"1243898953":1168,"1255583765":1474,"1256613300":6781,"1268688244":2156,"1280763244":698,"1283239942":244,"1319354659":7729,"1338075125":3149,"1342560122":821,"1346051269":297,"1353159153":376,"1368859404":1623,"1397353908":943,"1402787676":101,"1404651453":369,"1419477891":165,"1430148418":3484,"1461310387":437,"1466617573":41,"1472593445":6265,"1473690797":188,"1476425869":279,"1491922305":1794,"1509347197":2226,"1509389458":3445,"1535089666":1035,"1541159519":1350,"1544295415":4659,"1566699017":116,"1581045249":192,"1581563834":8377,"1592351549":3957,"1596184313":251,"1608312389":483,"1608672880":525,"1609886132":311,"1640544168":6293,"1672212224":847,"1694139328":4773,"1700503198":7564,"1736047023":187,"1768975209":1886,"1769818339":575,"1812591158":249,"1825537190":952,"1871419445":9748,"1923403909":1203,"1943498702":3010,"1959143823":1474,"1964135092":1111,"1967518141":3598,"1969195325":5598,"1972250553":35342,"1982476403":21,"1989931371":616,"1994105148":2352,"1997240354":884,"2000810437":331,"2002524911":518,"2002603692":1346,"2003905126":167,"2004370867":2833,"2005678353":3904,"2006062150":62,"2006345928":2041,"2006868573":8650,"2009696746":498,"2011386676":450,"2013112686":746,"2019419883":845,"2020031333":758,"2029226537":4477,"2029466762":4620,"2034096858":314,"2035137365":758,"2036083062":932,"2036733297":1238,"2044494934":1531,"2045344687":1383,"2045486081":25,"2049296412":1672,"2050689494":195,"2055111880":41,"2057218643":107,"2062220673":11,"2063168813":189,"2068694809":2106,"2070852767":82,"2073317566":3724,"2075955319":1010,"2076949000":354,"2077661088":296,"2077989446":44,"2081858536":733,"2083855302":160,"2091455024":40,"2094256809":31,"2095156860":19,"2095694568":23,"2098790222":232};
 // 이름 옆 연한 글씨: 100개 이상은 백 단위, 100개 미만은 십 단위로 내림 (4,773 → 리뷰 4,700+)
 function rc(s){var v=RV[s.id];if(!v)return"";var u=v>=100?100:10;return'<small class="rc">리뷰 '+(Math.floor(v/u)*u).toLocaleString("ko-KR")+"+</small>"}
-var rt=[],S=[],cur=null,byId={};
+var rt=[],byId={};
 ST.forEach(function(s){byId[s.id]=s});
 var byN={};EX.forEach(function(x){byN[x.n]=x});
 function mins(s){return(s.est?"약 ":"")+s.min+"분"}
 function kindOf(s){return s.ty?s.ty.split(",").join(" · "):s.k}
-function btn(c,v,t,on){return'<button type="button" class="'+c+'" data-v="'+esc(v)+'" aria-pressed="'+on+'">'+esc(t)+"</button>"}
-// 추천받은 전시 → 이야기가 이어지는 가게. 짝지은 가게가 없는 전시(새 전시 등)는 카드 없이 찾기 칸만
-// 2026-12-16 시안: 가게는 바텀시트 안 가로 카드 (여러 전시면 카드마다 전시 이름). 첫 가게를 골라 둔 채로 엶
+function kname(s){return s.k==="카페"?"카페":"식당"}
+function rvTxt(s){var v=RV[s.id];if(!v)return"";var u=v>=100?100:10;return"리뷰 "+(Math.floor(v/u)*u).toLocaleString("ko-KR")+"+"}
+var PIC={};EX.forEach(function(x){x.st.forEach(function(p){if(p.img)PIC[p.id]=p})});
+function menuOf(s){var p=PIC[s.id];return p&&p.menu||kindOf(s)}
+function tagsOf(s){return(s.tg||[]).map(function(k){return TG.all[k]}).filter(Boolean)}
+function navUrl(s){return/^\d+$/.test(s.id)?"https://map.naver.com/p/entry/place/"+s.id:"https://map.naver.com/p/search/"+encodeURIComponent("광주 "+s.n)}
+function nm(s){return String(s||"").replace(/\s/g,"")}
+// ── 가게 사진 (2026-12-17) ──
+// 1) 말로 찾기 서버가 보낸 사진  2) 서버와 같은 CCL 사진 (신희연/맛집추천/lib/ccl-photos.js, 108곳. 서버 주소의 /photos/)  3) 전시와 짝지은 가게 사진
+// CCL ND 사진은 자르면 안 돼서 자르지 않고 보여 줌. 사진 아래 출처(블로그 · CCL · 원문 링크)
+var API="https://dongmyeong-matjip.vercel.app",ASK=API+"/api/ask";
+var CCL={"두껍베이커리":["/photos/S300.jpg","windygirl22","BY-ND","https://blog.naver.com/windygirl22/224440156692"],"Bangte 빵테":["/photos/S243.jpg","lux0_0-","BY-ND","https://blog.naver.com/lux0_0-/224503020087"],"사이공장":["/photos/S201.jpg","희연 제공",null,null],"물고기 커피 로스터스":["/photos/S250.jpg","playce","BY-NC-ND","https://blog.naver.com/playce/224416128904"],"꽃담":["/photos/S241.jpg","sentines88","BY-NC-ND","https://blog.naver.com/sentines88/224473705758"],"쎄쎄쎄":["/photos/S204.jpg","rlawlgh737","BY-NC","https://blog.naver.com/rlawlgh737/224507688387"],"Low Deep Being still":["/photos/S229.jpg","mwohasinji","BY-NC-ND","https://blog.naver.com/mwohasinji/224413289581"],"고강도":["/photos/S217.jpg","him920302","BY-NC-ND","https://blog.naver.com/him920302/224508869296"],"고향보쌈칼국수 동명점":["/photos/S267.jpg","gksmlfl","BY-NC-ND","https://blog.naver.com/gksmlfl/224513243607"],"광산식당 구시청 본점":["/photos/S258.jpg","yumgarden","BY-NC-ND","https://blog.naver.com/yumgarden/224505763546"],"궁전제과 충장점":["/photos/S257.jpg","jionewin","BY-NC-ND","https://blog.naver.com/jionewin/224508388659"],"규슈 동명본점":["/photos/S206.jpg","bloomingblossoms","BY-NC-ND","https://blog.naver.com/bloomingblossoms/224506787021"],"금관꽃돼지":["/photos/S246.jpg","oanovul","BY-NC-ND","https://blog.naver.com/oanovul/224493759694"],"기와":["/photos/S299.jpg","marketingrace","BY-NC-ND","https://blog.naver.com/marketingrace/224498512322"],"꿀복이꽈배기 광주금남점":["/photos/S262.jpg","armi0501","BY-NC-ND","https://blog.naver.com/armi0501/224490304405"],"나리들":["/photos/S211.jpg","sizers00","BY-NC-ND","https://blog.naver.com/sizers00/224495198875"],"달곰식당":["/photos/S207.jpg","sentines88","BY-NC-ND","https://blog.naver.com/sentines88/224511436339"],"독원":["/photos/S280.jpg","ian2__","BY-NC-ND","https://blog.naver.com/ian2__/224478991779"],"돌애":["/photos/S225.jpg","segye16","BY-NC-ND","https://blog.naver.com/segye16/224490567260"],"동국":["/photos/S292.jpg","an_map","BY-NC-ND","https://blog.naver.com/an_map/224510634041"],"디저트39 광주동명점":["/photos/S230.jpg","mylife_0827","BY-NC-ND","https://blog.naver.com/mylife_0827/224504769041"],"레스토랑 로마":["/photos/S287.jpg","ariari_arari","BY-NC-ND","https://blog.naver.com/ariari_arari/224494390092"],"렌더링커피":["/photos/S277.jpg","nisout","BY-NC-ND","https://blog.naver.com/nisout/224485296419"],"리리커피로스터리":["/photos/S210.jpg","chayeolu_me","BY-NC-ND","https://blog.naver.com/chayeolu_me/224508613461"],"리얼버거 동명":["/photos/S227.jpg","lswk64j2","BY-NC-ND","https://blog.naver.com/lswk64j2/224508626211"],"마리오셰프 광주동명점":["/photos/S218.jpg","jja202810","BY-NC-ND","https://blog.naver.com/jja202810/224504415222"],"마일드스탠다드":["/photos/S215.jpg","rlawlgh737","BY-NC","https://blog.naver.com/rlawlgh737/224505728567"],"마한지":["/photos/S256.jpg","chojy0216","BY-NC-ND","https://blog.naver.com/chojy0216/224508984128"],"만개":["/photos/S249.jpg","nyasyung","BY-NC-ND","https://blog.naver.com/nyasyung/224511881433"],"맛집한겨레":["/photos/S235.jpg","gwdcorn","BY-NC-ND","https://blog.naver.com/gwdcorn/224417704059"],"멜크":["/photos/venue-ab09cc959e.jpg","segye16","BY-NC-ND","https://blog.naver.com/segye16/224506177573"],"면식당 광주충장로점":["/photos/S213.jpg","carpediem_on","BY-NC-ND","https://blog.naver.com/carpediem_on/224416443052"],"목구멍 광주충장점":["/photos/S279.jpg","goodroom24","BY-NC-ND","https://blog.naver.com/goodroom24/224491956456"],"목하식당":["/photos/venue-642d6a7592.jpg","wjdrntmfzz","BY-NC-ND","https://blog.naver.com/wjdrntmfzz/224436395445"],"무등돈 동명점":["/photos/S224.jpg","bbang_ni","BY-NC-ND","https://blog.naver.com/bbang_ni/224506208060"],"무아":["/photos/S216.jpg","154kg","BY-NC-ND","https://blog.naver.com/154kg/224506558716"],"무해":["/photos/S248.jpg","matzipzoa_","BY-NC-ND","https://blog.naver.com/matzipzoa_/224512037881"],"미미원":["/photos/venue-8717662711.jpg","nar_love","BY-NC-ND","https://blog.naver.com/nar_love/224514414551"],"박순자 녹두집":["/photos/S276.jpg","artist-today","BY-NC-ND","https://blog.naver.com/artist-today/224514181793"],"반가사유":["/photos/venue-ec04dec511.jpg","eunoia0307","BY-NC-ND","https://blog.naver.com/eunoia0307/224354176910"],"반도식당":["/photos/S275.jpg","mnmmo","BY-NC-ND","https://blog.naver.com/mnmmo/224356952580"],"백미옥 충장직영점":["/photos/S260.jpg","coffee-119","BY-NC-ND","https://blog.naver.com/coffee-119/224499733096"],"백식":["/photos/venue-ed3305827c.jpg","ian2__","BY-NC-ND","https://blog.naver.com/ian2__/224508444433"],"베네루모 동명":["/photos/S244.jpg","yeonhwa_720","BY-NC-ND","https://blog.naver.com/yeonhwa_720/224498281339"],"보배반점 충장점":["/photos/S259.jpg","sunny_factory","BY-NC-ND","https://blog.naver.com/sunny_factory/224316605494"],"봄바주니오피자":["/photos/S209.jpg","sinnabi21","BY-NC-ND","https://blog.naver.com/sinnabi21/224508128850"],"블루드":["/photos/S273.jpg","gwangju_city","BY-NC-ND","https://blog.naver.com/gwangju_city/224502701423"],"비미":["/photos/S298.jpg","mulbongim","BY-NC-ND","https://blog.naver.com/mulbongim/224501261014"],"뼈대있는집 감자탕 충장점":["/photos/S254.jpg","ssolak","BY-NC-ND","https://blog.naver.com/ssolak/224446311547"],"사운드 동명 카페":["/photos/S266.jpg","lja7394","BY-NC-ND","https://blog.naver.com/lja7394/224507614789"],"산수쌈밥":["/photos/S281.jpg","oahe91","BY-NC-ND","https://blog.naver.com/oahe91/224498211813"],"삼평식당 동명점":["/photos/S231.jpg","yangyang96-","BY-NC-ND","https://blog.naver.com/yangyang96-/224511849662"],"샤브향 충장점":["/photos/S226.jpg","kim-y_eon","BY-NC-ND","https://blog.naver.com/kim-y_eon/224324618121"],"선데이즈가든":["/photos/venue-cf730fff79.jpg","sweetimo","BY-NC-ND","https://blog.naver.com/sweetimo/224511911320"],"선채":["/photos/S247.jpg","remin_m","BY-NC-ND","https://blog.naver.com/remin_m/224499434079"],"소뇨":["/photos/S219.jpg","kalala7","BY-NC-ND","https://blog.naver.com/kalala7/224494756429"],"소바 쿄다이":["/photos/S284.jpg","o3o__jy","BY-NC-ND","https://blog.naver.com/o3o__jy/224513027188"],"소쿱":["/photos/venue-2df2bfff5f.jpg","cjddms1004","BY-NC-ND","https://blog.naver.com/cjddms1004/224371685268"],"송경솥밥 동명점":["/photos/S228.jpg","okeytokkey","BY-NC-ND","https://blog.naver.com/okeytokkey/224515466879"],"스시야스라기":["/photos/S263.jpg","baer54","BY-NC-ND","https://blog.naver.com/baer54/224418072537"],"스아로운":["/photos/S202.jpg","kkn___arc","BY-NC-ND","https://blog.naver.com/kkn___arc/224513359674"],"시골집 동명점":["/photos/S282.jpg","huhasim","BY-NC-ND","https://blog.naver.com/huhasim/224479607139"],"아카이타코":["/photos/S255.jpg","berrygxxd","BY-NC-ND","https://blog.naver.com/berrygxxd/224499385946"],"엄마네돼지찌개":["/photos/S278.jpg","yummy_lecker","BY-NC","https://blog.naver.com/yummy_lecker/224114358578"],"에브르인테라스":["/photos/venue-765ba536cc.jpg","258woon","BY-NC-ND","https://blog.naver.com/258woon/224514381345"],"엠버스베이크샵":["/photos/S242.jpg","jbaba2667","BY-NC-ND","https://blog.naver.com/jbaba2667/224515599804"],"엠버케밥":["/photos/venue-804e3bbf79.jpg","oooui_","BY-NC-ND","https://blog.naver.com/oooui_/224509078247"],"열도지":["/photos/S271.jpg","njjma1112","BY-NC-ND","https://blog.naver.com/njjma1112/224508629660"],"예향식당":["/photos/venue-19312ef226.jpg","steomark","BY-NC-ND","https://blog.naver.com/steomark/224515607885"],"오늘의샤브":["/photos/venue-790994b505.jpg","dalkomsunny","BY-NC-ND","https://blog.naver.com/dalkomsunny/224498665845"],"용가회전훠궈 광주충장로점":["/photos/S214.jpg","lian_log","BY-NC-ND","https://blog.naver.com/lian_log/224501203549"],"위트앤드":["/photos/S221.jpg","qwenba112","BY-NC-ND","https://blog.naver.com/qwenba112/224505551672"],"유미타코":["/photos/venue-fa33349870.jpg","nomadrookie","BY-NC-ND","https://blog.naver.com/nomadrookie/224344330904"],"육산도 동명점":["/photos/venue-ad9873d742.jpg","mimiqueenn_","BY-NC-ND","https://blog.naver.com/mimiqueenn_/224462817381"],"육층집":["/photos/S252.jpg","forward__","BY-NC-ND","https://blog.naver.com/forward__/224515309275"],"윤슬베이커리":["/photos/S297.jpg","chaeny510","BY-NC-ND","https://blog.naver.com/chaeny510/224505168520"],"인세인쿠키":["/photos/S222.jpg","artist-today","BY-NC-ND","https://blog.naver.com/artist-today/224497783488"],"정희 동명점":["/photos/S293.jpg","letitia_0615","BY-NC-ND","https://blog.naver.com/letitia_0615/224474975558"],"주명당":["/photos/S274.jpg","chayeolu_me","BY-NC-ND","https://blog.naver.com/chayeolu_me/224510993642"],"쭉심 구시청점":["/photos/S236.jpg","leetmdnlxm","BY-NC-ND","https://blog.naver.com/leetmdnlxm/224330387208"],"창억분식":["/photos/S295.jpg","keh5945","BY-NC-ND","https://blog.naver.com/keh5945/224049014213"],"츄로오브츄로":["/photos/S251.jpg","ros2_ee","BY-NC-ND","https://blog.naver.com/ros2_ee/224495427685"],"카에돈":["/photos/S291.jpg","ksujng2338","BY-NC-ND","https://blog.naver.com/ksujng2338/224492637880"],"카페진정성 광주편":["/photos/S296.jpg","mozzi0626-","BY-NC-ND","https://blog.naver.com/mozzi0626-/224486062064"],"캐치스피자 동명동 1호점":["/photos/S272.jpg","mj548000","BY-NC-ND","https://blog.naver.com/mj548000/224497971605"],"캔모아 충장로2호점":["/photos/venue-b2185262c3.jpg","mi_2ni_","BY-NC-ND","https://blog.naver.com/mi_2ni_/224473125084"],"캬베츠":["/photos/S285.jpg","5111ous","BY-NC-ND","https://blog.naver.com/5111ous/224515596741"],"컴피코지":["/photos/S212.jpg","cocorozip","BY-NC-ND","https://blog.naver.com/cocorozip/224487277922"],"코너베이크샵":["/photos/S253.jpg","sharp-storm","BY-NC-ND","https://blog.naver.com/sharp-storm/224490869971"],"코다":["/photos/venue-9474a67320.jpg","daylim","BY-NC-ND","https://blog.naver.com/daylim/224397253465"],"코모레비":["/photos/S268.jpg","wngml3410","BY-NC-ND","https://blog.naver.com/wngml3410/224452802341"],"코안":["/photos/venue-3ab7877570.jpg","eunjae_0702","BY-NC-ND","https://blog.naver.com/eunjae_0702/224415660570"],"쿠로시로":["/photos/S270.jpg","kms630663","BY-NC-ND","https://blog.naver.com/kms630663/224496654141"],"크램드밀":["/photos/S264.jpg","pinkee312","BY-NC-ND","https://blog.naver.com/pinkee312/224491080749"],"킷사시오리":["/photos/S245.jpg","ddudin2eo","BY-NC-ND","https://blog.naver.com/ddudin2eo/224509428908"],"탄요":["/photos/venue-48d5e7e9da.jpg","gelly0459","BY-NC-ND","https://blog.naver.com/gelly0459/224489679224"],"테넌트커피":["/photos/venue-7a9864496b.jpg","dew_drop_1o16","BY-NC-ND","https://blog.naver.com/dew_drop_1o16/224375173521"],"테사노 테라스":["/photos/S203.jpg","yunjeong357","BY-NC-ND","https://blog.naver.com/yunjeong357/224516112816"],"퍼드커피":["/photos/S238.jpg","gusws0423","BY-NC-ND","https://blog.naver.com/gusws0423/224515450869"],"페이즈":["/photos/venue-acb0d58333.jpg","chaeny510","BY-NC-ND","https://blog.naver.com/chaeny510/224505970322"],"포무":["/photos/venue-fe90eba02a.jpg","lswk64j2","BY-NC-ND","https://blog.naver.com/lswk64j2/224512478874"],"프프프 광주동명점":["/photos/S220.jpg","mangomuchim","BY-NC-ND","https://blog.naver.com/mangomuchim/224480644187"],"하치스시 동명점":["/photos/S208.jpg","5613hjk","BY-NC","https://blog.naver.com/5613hjk/224487420724"],"한식경":["/photos/S232.jpg","waytothe-mxxn","BY-NC-ND","https://blog.naver.com/waytothe-mxxn/224511379683"],"행복담":["/photos/venue-61cfc5a3cc.jpg","chae_woni__","BY-NC-ND","https://blog.naver.com/chae_woni__/224501417329"],"호시마츠라멘":["/photos/S205.jpg","yjllow","BY-NC-ND","https://blog.naver.com/yjllow/224513891871"],"화롯불 광주본점":["/photos/S261.jpg","coffee-119","BY-NC-ND","https://blog.naver.com/coffee-119/224458370803"],"황룡강드래곤":["/photos/S269.jpg","cwypmhroyal","BY-NC-ND","https://blog.naver.com/cwypmhroyal/224436231704"]};
+function photo(s,sv){if(sv&&sv.url)return{u:sv.url,c:sv.credit||"",l:sv.sourceUrl||"",ct:sv.fit==="contain"};
+  var c=CCL[s.n];if(c)return{u:API+c[0],c:c[2]?"사진: "+c[1]+" (네이버 블로그) · CCL "+c[2]:"사진: "+c[1],l:c[3]||"",ct:true};
+  var p=PIC[s.id];if(p)return{u:p.img,c:p.cr?"사진: "+p.cr[0]+" ("+p.cr[1]+")":"",l:p.cr?p.cr[2]:"",ct:false};return null}
+// ── 검색창 아래 태그 (2026-12-17): 전시와 상관없이 팀 맛집 자료에서 후기 글이 가장 많이 붙은 태그 6개 ──
+// 출처: 팀 저장소 신희연/맛집추천/가게데이터/tags.csv 의 post_count (많은 순). 숫자는 순서를 정하는 데만 씀
+var HOT=[["공간 콘셉트",587],["국물 요리",371],["디저트",335],["면 요리",303],["가족 동행",235],["친구 동행",235],["커피",217],["한 그릇",207],["고기 구이",187],["양식",156],["베이커리",129],["멕시칸",12]];
+function hot(){return HOT.slice().sort(function(a,b){return b[1]-a[1]}).slice(0,6).map(function(x){return x[0]})}
+// 추천받은 전시 → 제목. 전시와 짝지은 가게는 화면에도 태그에도 쓰지 않음 (2026-12-17)
 function showEx(items){rt=items.map(function(it){D[it.name]=it.card;return Object.assign({s:it.card.t||it.name,st:[]},byN[it.name],{n:it.name})});var n=rt.length;
-  S=[];rt.forEach(function(x){x.st.forEach(function(p){if(!S.some(function(q){return q.id===p.id}))S.push(Object.assign({},byId[p.id],p,{x:x.s}))})});
-  $id("eh").textContent=(n>1?"전시":rt[0].s)+" 보고 갈 만한 맛집·카페";
-  $id("es").textContent=S.length?"가고 싶은 곳을 적거나, 아래에서 전시와 어울리는 가게를 보세요.":"가고 싶은 곳을 적으면 후기를 읽고 한 곳을 골라 줘요.";
-  $id("eat").innerHTML=S.map(function(s,k){return'<button type="button" class="s" data-id="'+s.id+'"><span class="fpic">'+(s.img?'<img src="'+s.img+'" alt="'+esc(s.n+" "+s.menu)+'">':"사진<br>준비 중")+'</span><span>'+(n>1?'<span class="x">'+esc(s.x)+"</span>":"")+'<span class="ep">'+esc(s.ep)+'</span><span class="w">'+esc(s.why)+'</span><span class="n"><span class="num">'+(k+1)+"</span>"+esc(s.n)+rc(s)+'</span><span class="i">'+esc(s.menu)+"<br>광장에서 걸어서 "+mins(s)+"</span></span></button>"}).join("");
-  $id("dots").innerHTML="";   // 2026-12-16: 점 표시 뺌 (카드 번호 = 지도 핀 번호, 다음 카드가 옆에 보임)
-  var c=S.filter(function(s){return s.cr});$id("cr").innerHTML=c.length?"사진: "+c.map(function(s){return esc(s.n)+' <a href="'+s.cr[2]+'" target="_blank" rel="noopener">'+s.cr[0]+"</a> ("+s.cr[1]+")"}).join(" · "):"";
-  asked++;$id("qb").disabled=false;$id("qq").value="";$id("eat").scrollLeft=0;cards();sheet(false)}   // 내린 채로 시작
-// 2026-12-16: 지도를 뺌. 고른 가게가 바뀌면 내린 시트의 한 줄 요약만 고침
-function draw(){gl()}
-// 고른 가게 바로 아래에 가는 길을 펼침
-var host="eat";
-function detail(){var o=$id("dt");if(o)o.remove();
-  document.querySelectorAll(".s").forEach(function(b){b.setAttribute("aria-pressed",!!cur&&b.dataset.id===cur.id)});
-  if(!cur)return null;var s=cur,b=$id(host).querySelector('[data-id="'+s.id+'"]');if(!b)return null;
-  (host==="eat"?$id("dots"):b).insertAdjacentHTML("afterend",'<div class="dt" id="dt"><div class="sum"><b>걸어서 '+mins(s)+"</b><span>"+(s.m?s.m+"m · ":"")+"5·18민주광장에서</span></div><ol class=\"st\"><li><i>1</i><div>"+esc(String(D[rt[rt.length-1].n].m||"ACC 전시실").split(" · ")[0])+"에서 나와요"+(rt.length>1?"<small>마지막 전시: "+esc(rt[rt.length-1].s)+"</small>":"")+"</div></li><li><i>2</i><div>분수대가 있는 5·18민주광장으로 가요</div></li><li><i>3</i><div>"+esc(s.n)+" 도착<small>"+esc(s.ad)+'</small></div></li></ol><a class="nv" target="_blank" rel="noopener" href="https://map.naver.com/p/entry/place/'+s.id+'">네이버 지도에서 보기</a></div>');
-  return b}
-function calm(){return matchMedia("(prefers-reduced-motion:reduce)").matches?"instant":"smooth"}
-// open: 카드를 직접 눌렀을 때 → 바텀시트를 펼쳐 가는 길까지 보여 줌. 지도 핀으로 고르면 카드만 넘김
-function pick(s,h,open){if(h==="eat"&&$id("eb").hidden)cards();cur=s;host=h;var b=detail();draw();if(!b)return;
-  if(h==="eat"){var k=[].indexOf.call($id("eat").children,b);if(open){sheet(true);b.focus({preventScroll:true})}requestAnimationFrame(function(){carTo(k)});return}
-  sheet(true);b.focus({preventScroll:true})}
-// ── 2026-12-16 시안: 가로 카드. 넘겨서 앞에 온 가게의 가는 길을 지도에 그림 ──
-function carTo(k){var c=$id("eat"),b=c.children[k];if(b)c.scrollTo({left:b.offsetLeft-c.children[0].offsetLeft,behavior:calm()});dotsOn(k)}
-function carIdx(){var c=$id("eat"),x=c.getBoundingClientRect().left+16,k=0,d=1e9;[].forEach.call(c.children,function(b,i){var v=Math.abs(b.getBoundingClientRect().left-x);if(v<d){d=v;k=i}});return k}
-function dotsOn(k){[].forEach.call($id("dots").children,function(d,i){d.setAttribute("aria-current",i===k)})}
-var cs=0;$id("eat").addEventListener("scroll",function(){clearTimeout(cs);cs=setTimeout(function(){var k=carIdx(),s=S[k];dotsOn(k);if(s&&!(cur&&cur.id===s.id&&host==="eat")){cur=s;host="eat";detail();draw()}},120)},{passive:true});
-$id("dots").onclick=function(e){var b=e.target.closest("button");if(b)carTo(+b.dataset.k)};
-// ── 바텀시트: 접으면 카드와 찾기 칸까지, 펼치면 가는 길까지. 손잡이를 끌거나 눌러서 여닫음 ──
-var peekH=0;
-// 바텀시트 두 단계 (2026-12-16 다시 수정): 내림(min, 요약 한 줄) · 펼침(open, 검색창 바로 아래까지)
-// sheet(true) = 펼침, sheet(false) = 내림
-var MINH=84;
-function setSheet(st){var b=$id("bs"),g=$id("grab"),was=b.classList.contains("min");if(b.classList.contains(st)||(st==="mid"&&!was&&!b.classList.contains("open")))return;
-  b.classList.toggle("open",st==="open");b.classList.toggle("min",st==="min");g.setAttribute("aria-expanded",st==="open");
-  g.setAttribute("aria-label",st==="open"?"가게 목록 접기":st==="min"?"가게 카드 보기":"가게 목록 펼치기");if(st!=="open")$id("bsb").scrollTop=0;
-  }
-function sheet(on){setSheet(on?"open":"min")}
-function mini(){setSheet("min")}
-function gl(){var s=cur,e=document.querySelector("#grab .gl");if(!e)return;
-  if(host==="ans"&&s){e.innerHTML="찾은 곳: "+esc(s.n)+rc(s)+"<small>"+esc(kindOf(s))+" · 광장에서 걸어서 "+mins(s)+" · 눌러서 보기</small>";return}
-  if(!S.length){e.innerHTML="위에 가고 싶은 곳을 적어 보세요<small>후기를 읽고 한 곳을 골라 드려요</small>";return}
-  e.innerHTML="전시와 어울리는 맛집·카페 "+S.length+"곳<small>"+esc(S.slice(0,3).map(function(x){return x.n}).join(", "))+(S.length>3?" 외":"")+" · 눌러서 보기</small>"}
-function isMin(){return $id("bs").classList.contains("min")}
-function fixed(){return getComputedStyle($id("bs")).position==="fixed"}
-// 펼친 시트 높이: 검색창 바로 아래까지 (검색창은 늘 보이게)
-function peek(){var b=$id("bs");if(!fixed()||$id("p2").classList.contains("off"))return;
-  var top=$id("qf").getBoundingClientRect().bottom+12;b.style.setProperty("--open",Math.round(Math.max(300,innerHeight-top))+"px")}
-(function(){var g=$id("grab"),b=$id("bs"),y0=0,h0=0,on=false,moved=false;
-  g.addEventListener("pointerdown",function(e){on=true;moved=false;y0=e.clientY;h0=b.getBoundingClientRect().height;b.classList.add("drag");g.setPointerCapture(e.pointerId)});
-  g.addEventListener("pointermove",function(e){if(!on)return;var dy=e.clientY-y0;if(Math.abs(dy)>6)moved=true;if(moved)b.style.height=Math.max(MINH,Math.min(innerHeight*.88,h0-dy))+"px"});
-  function up(e){if(!on)return;on=false;b.classList.remove("drag");b.style.height="";var dy=e.clientY-y0;if(moved){if(b.classList.contains("open"))sheet(dy<60);else if(dy<-40)sheet(true)}setTimeout(function(){moved=false},0)}
-  g.addEventListener("pointerup",up);g.addEventListener("pointercancel",up);
-  g.onclick=function(){if(!moved)sheet(!b.classList.contains("open"))}})();
-function find(id){return S.filter(function(s){return s.id===id})[0]||byId[id]}
-$id("eat").onclick=$id("ans").onclick=function(e){var b=e.target.closest("button[data-id]");if(b)pick(find(b.dataset.id),e.currentTarget.id,true)};
+  $id("ek").textContent=(n>1?"전시":rt[0].s)+" 보고 갈 만한";
+  $id("qt").innerHTML=hot().map(function(l){return'<button type="button" data-v="'+esc(l)+'">#'+esc(l)+"</button>"}).join("");
+  $id("qq").value="";home()}
+$id("qt").onclick=function(e){var b=e.target.closest("button");if(b){$id("qq").value=b.dataset.v;ask(b.dataset.v)}};
+// ── 처음 화면(검색창 가운데) ↔ 찾은 화면(검색창 위) ──
+function home(){asked++;var f=$id("fp");f.classList.remove("found");$id("rb").hidden=true;$id("qb").textContent="찾기";$id("qb").disabled=false;$id("ans").hidden=true;$id("ans").innerHTML="";$id("nvf").hidden=true}
+function found(){var f=$id("fp");f.classList.add("found");$id("rb").hidden=false;$id("qb").textContent="다시 찾기";$id("ans").hidden=false;scrollTo({top:0,behavior:"instant"})}
+function msg(h){found();$id("nvf").hidden=true;$id("ans").innerHTML=h}
+$id("rb").onclick=function(){home();$id("qq").value="";$id("qq").focus()};
+// ── 찾은 가게 (2026-12-17 시안): 태그 · 왜 여기? · 사진 · 이름 · 대표메뉴/영업시간 · 다른 후보 · 네이버 지도 ──
+// 영업시간: 가게 자료·서버 모두 없어서 칸만 두고 비워 둠 (자료가 생기면 .hr에 채움)
+var CHV='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+function revOf(s){var top=Object.keys(s.c||{}).sort(function(x,y){return s.c[y]-s.c[x]})[0],w=s.k==="카페"?"카페":"맛집";
+  return s.rv?(top&&LK[top]?w+" 후기 "+s.rv+"개 중 "+s.c[top]+"개가 "+LK[top]+" 좋았다고 했어요.":w+" 후기가 "+s.rv+"개 모였어요."):""}
+// 다른 후보: 서버는 한 곳만 주므로, 같은 구분(식당/카페)에서 태그가 많이 겹치는 가게 (같으면 후기가 많은 곳)
+function alts(s){var mine=s.tg||[];return ST.filter(function(x){return x.id!==s.id&&x.k===s.k}).map(function(x){return{x:x,n:(x.tg||[]).filter(function(k){return mine.indexOf(k)>=0}).length}})
+  .filter(function(a){return a.n>0}).sort(function(a,b){return b.n-a.n||(b.x.rv||0)-(a.x.rv||0)}).slice(0,3).map(function(a){return a.x})}
+function altCard(x){var p=photo(x);return'<button type="button" data-id="'+x.id+'"><span class="ap">'+(p?'<img src="'+esc(p.u)+'" alt="" loading="lazy">':"사진 준비 중")+'</span><span class="at"><b>'+esc(x.n)+"</b><small>"+esc(menuOf(x))+"</small><small>"+kname(x)+" · 걸어서 "+mins(x)+"</small></span></button>"}
+function store(s,o){found();var p=photo(s,o.ph),tg=(o.tags&&o.tags.length?o.tags:tagsOf(s)).slice(0,3),al=alts(s),why=[o.say,o.review].filter(Boolean);
+  $id("ans").innerHTML='<div class="rt">'+tg.map(function(g){return"<span>"+esc(g)+"</span>"}).join("")+(why.length?'<button type="button" class="why" id="why" aria-expanded="false" aria-controls="whyb">왜 여기?'+CHV+"</button>":"")+"</div>"
+    +(why.length?'<div class="whyb" id="whyb" hidden>'+why.map(function(w){return"<p>"+esc(w)+"</p>"}).join("")+((o.un||[]).length?'<p class="hint">후기 자료로 확인하지 못한 조건: '+esc(o.un.join(", "))+"</p>":"")+"</div>":"")
+    +'<div class="ph2'+(p&&p.ct?" ct":"")+'">'+(p?'<img src="'+esc(p.u)+'" alt="'+esc(s.n+" 대표 사진")+'">':"사진 준비 중")+"</div>"
+    +'<div class="nmr"><b>'+esc(s.n)+"</b><span>"+kname(s)+" · 걸어서 "+mins(s)+"</span>"+(RV[s.id]?"<em>"+rvTxt(s)+"</em>":"")+"</div>"
+    +'<div class="inf"><div><span class="k">대표메뉴</span><b>'+esc(menuOf(s))+'</b></div><div><span class="k">영업시간</span><b class="hr"></b></div></div>'
+    +(al.length?'<h2 class="alt">다른 후보</h2><div class="alts" id="alts">'+al.map(altCard).join("")+"</div>":"")
+    +(p&&p.c?'<p class="pcr">'+(p.l?'<a href="'+esc(p.l)+'" target="_blank" rel="noopener">'+esc(p.c)+"</a>":esc(p.c))+"</p>":"");   // 사진 출처는 맨 아래 (2026-12-17)
+  $id("nvb").href=navUrl(s);$id("nvf").hidden=false;
+  if($id("why"))$id("why").onclick=function(){var b=$id("whyb"),on=b.hidden;b.hidden=!on;this.setAttribute("aria-expanded",on)};
+  if($id("alts"))$id("alts").onclick=function(e){var b=e.target.closest("button[data-id]");if(b){var x=byId[b.dataset.id];store(x,{q:o.q,say:"‘"+o.q+"’로 찾은 다른 후보예요.",review:revOf(x),tags:[],un:[]})}}}
+// 사진을 못 불러오면 '사진 준비 중'
+$id("ans").addEventListener("error",function(e){var i=e.target;if(i.tagName!=="IMG")return;var b=i.parentNode;b.classList.remove("ct");b.textContent="사진 준비 중"},true);
 // ── 말로 찾기 ──
 // 1) "국물", "디저트 카페"처럼 태그 말만 있으면 여기서 바로 찾음 (API 안 부름)
-
-var ASK="https://dongmyeong-matjip.vercel.app/api/ask";
 var WD=[["공간 콘셉트","concept"],["분위기 좋은","concept"],["콘셉트","concept"],["인테리어","concept"],["국물","soup"],["고기","grill"],["구이","grill"],["한 그릇","rice"],["한그릇","rice"],["양식","western"],["멕시칸","taco"],["타코","taco"],["커피","coffee"],["디저트","dessert"],["베이커리","bakery"],["빵","bakery"],["카페","@카페"],["식당","@식사"],["밥집","@식사"],["면","noodle"]];
 var SKIP=/^(맛집|요리|집|곳|가게|이|가|을|를|은|는|랑|이랑|하고|와|과|좋은|있는|먹고|마시고|가고|싶어|싶어요|싶네|싶다|추천|추천해|추천해줘|추천해주세요|해줘|줘|주세요)$/;
-
 var LK={concept:"공간 분위기가",soup:"국물 요리가",dessert:"디저트가",noodle:"면 요리가",coffee:"커피가",rice:"한 그릇 식사가",grill:"고기 구이가",western:"양식 메뉴가",bakery:"빵이",taco:"타코가"};
 function local(q){var t=q.replace(/[.,?!~…]/g," ").replace(/\s+/g," "),g=[],k=[];
   WD.forEach(function(w){if(t.indexOf(w[0])<0)return;t=t.split(w[0]).join(" ");var a=w[1][0]==="@"?k:g,v=w[1].replace("@","");if(a.indexOf(v)<0)a.push(v)});
@@ -493,36 +569,27 @@ function local(q){var t=q.replace(/[.,?!~…]/g," ").replace(/\s+/g," "),g=[],k=
   var s=a.s,top=(a.h.length?a.h:Object.keys(s.c)).slice().sort(function(x,y){return s.c[y]-s.c[x]})[0],w=s.k==="카페"?"카페":"맛집",lb=a.h.map(function(v){return TG.all[v]});
   var rv=top?w+" 후기 "+s.rv+"개 중 "+s.c[top]+"개가 "+LK[top]+" 좋았다고 했어요.":w+" 후기가 "+s.rv+"개 모였어요.";
   return{answer:(lb.length?lb.join(", ")+" 쪽으로 찾으시면 ":"후기가 많이 모인 "+(k[0]==="카페"?"카페":"식당")+"로 ")+s.n+" 추천해요.",review:rv,choices:[],store:{name:s.n},tags:lb,unknown:[],conditions:[]}}
-var asked=0,memo={},PIC={};EX.forEach(function(x){x.st.forEach(function(p){if(p.img)PIC[p.id]=p})});
-function nm(s){return String(s||"").replace(/\s/g,"")}
-// 2026-12-16: 찾은 가게는 화면을 넘기지 않고 바텀시트의 카드 자리에 띄움 (지도에는 그 가게 가는 길)
-function cards(){$id("ans").hidden=true;$id("ans").innerHTML="";$id("eb").hidden=!S.length;cur=S.length?S[S.length>1?carIdx():0]:null;host="eat";detail();draw();requestAnimationFrame(peek)}
-function toEx(){return S.length?'<button type="button" class="toex" id="toex">‹ 전시와 어울리는 곳 다시 보기</button>':""}
-function ansHtml(h){$id("eb").hidden=true;var o=$id("ans");o.hidden=false;o.innerHTML=h+toEx();if($id("toex"))$id("toex").onclick=cards;sheet(true);gl();requestAnimationFrame(peek)}
+var asked=0,memo={};
 function ask(q,pk){q=q.trim();if(!q)return $id("qq").focus();var me=++asked,key=q+"|"+(pk?pk.label:""),hit=memo[key]||(!pk&&local(q));
   var done=function(d){if(me!==asked)return;$id("qb").disabled=false;memo[key]=d;show(q,d,pk)};
   if(hit)return done(hit);
-  $id("qb").disabled=true;ansHtml('<p class="say">어울리는 곳을 찾고 있어요…</p>');
+  $id("qb").disabled=true;msg('<p class="say">어울리는 곳을 찾고 있어요…</p>');
   var ac=new AbortController(),tm=setTimeout(function(){ac.abort()},25000);
   fetch(ASK,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(pk?{question:q,pick:pk}:{question:q}),signal:ac.signal}).then(function(r){return r.json().then(function(d){if(!r.ok)throw{say:r.status===429&&d.error};return d})}).then(done).catch(function(e){if(me!==asked)return;$id("qb").disabled=false;
-    ansHtml('<p class="say">'+esc(e&&e.say||"지금은 답을 받지 못했어요. 잠시 뒤에 다시 찾아 주세요.")+'</p><p class="hint">국물, 디저트 카페처럼 짧게 적으면 바로 찾을 수 있어요.</p>')}).then(function(){clearTimeout(tm)})}
+    msg('<p class="say">'+esc(e&&e.say||"지금은 답을 받지 못했어요. 잠시 뒤에 다시 찾아 주세요.")+'</p><p class="hint">국물, 디저트 카페처럼 짧게 적으면 바로 찾을 수 있어요.</p>')}).then(function(){clearTimeout(tm)})}
 function show(q,d,pk){var ch=d.choices||[],s=d.store&&ST.filter(function(x){return nm(x.n)===nm(d.store.name)})[0],say=String(d.answer||"").replace(d.review||"\u0000","").trim();
-  if(!pk&&ch.length){ansHtml('<p class="say">'+esc(say)+'</p><div class="chs" id="chs">'+ch.map(function(c,i){return'<button type="button" data-i="'+i+'">'+esc(c.label)+"</button>"}).join("")+"</div>");
+  if(!pk&&ch.length){msg('<p class="say">'+esc(say)+'</p><div class="chs" id="chs">'+ch.map(function(c,i){return'<button type="button" data-i="'+i+'">'+esc(c.label)+"</button>"}).join("")+"</div>");
     $id("chs").onclick=function(e){var b=e.target.closest("button");if(b)ask(q,{label:ch[b.dataset.i].label,tags:ch[b.dataset.i].tags})};return}
-  if(!s){ansHtml('<p class="say">'+esc(say)+"</p>");return}
-  var p=PIC[s.id],un=d.unknown||[];
-  ansHtml('<p class="say">'+esc(say)+'</p><button type="button" class="s" data-id="'+s.id+'"><span class="fpic">'+(p?'<img src="'+p.img+'" alt="'+esc(s.n+" "+p.menu)+'">':"사진<br>준비 중")+'</span><span><span class="n">'+esc(s.n)+rc(s)+'</span><span class="i">'+esc(kindOf(s))+"<br>광장에서 걸어서 "+mins(s)+((d.tags||[]).length?"<br>"+d.tags.map(function(g){return"#"+esc(g)}).join(" "):"")+"</span></span></button>"+(d.review?'<p class="rvw">'+esc(d.review)+"</p>":"")+(un.length?'<p class="hint">후기 자료로 확인하지 못한 조건: '+esc(un.join(", "))+"</p>":"")+(p?'<p class="cr">사진: <a href="'+p.cr[2]+'" target="_blank" rel="noopener">'+p.cr[0]+"</a> ("+p.cr[1]+")</p>":""));
-  cur=s;host="ans";detail();draw()}
+  if(!s){msg('<p class="say">'+esc(say)+"</p>");return}
+  store(s,{q:q,say:say,review:d.review,tags:d.tags||[],un:d.unknown||[],ph:d.store.photo})}
 $id("qf").onsubmit=function(e){e.preventDefault();if($id("qb").disabled)return;$id("qq").blur();ask($id("qq").value)};
-// ── 1 추천 카드 → 2 지도와 맛집 (폰의 뒤로 가기로도 돌아옴). d = 추천 카드에서 몇 번 넘어왔는지 ──
+// ── 1 추천 카드 → 2 맛집 (폰의 뒤로 가기로도 돌아옴). d = 추천 카드에서 몇 번 넘어왔는지 ──
 function depth(){return history.state&&history.state.d||0}
 // 검색창을 바로 쓸 수 있게 초점을 둠 (iPhone은 키보드가 저절로 올라오지 않을 수 있음)
-function page(){scrollTo({top:0,behavior:"instant"});$id("qq").focus({preventScroll:true});peek();draw()}
+function page(){scrollTo({top:0,behavior:"instant"});if(!$id("fp").classList.contains("found"))$id("qq").focus({preventScroll:true})}
 $id("back").onclick=function(){if(host2)parent.postMessage({accFood:"back",n:depth()+1},host2);else history.go(-depth()-1)};
 addEventListener("popstate",page);
 history.scrollRestoration="manual";
-addEventListener("resize",peek);if(document.fonts)document.fonts.ready.then(peek);
-if(window.ResizeObserver){var ro=new ResizeObserver(function(){peek()});["eb","ans","qf"].forEach(function(id){ro.observe($id(id))})}
 // 결과 화면(index.html)이 추천받은 전시를 넘기며 부름
 var last="";
 window.openFood=function(items){var k=JSON.stringify(items.map(function(x){return x.name}));if(k!==last){last=k;showEx(items)}page()};
