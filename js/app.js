@@ -36,6 +36,7 @@
     scoreBar(name === "result");
     if (name === "result") requestAnimationFrame(fitPlaces);
     if (name === "input") checkDate();
+    if (name === "result" && onRedo()) history.back();   // 다시 고르기 기록은 결과로 오면 지운다
   }
 
   function el(tag, cls, text) {
@@ -335,8 +336,10 @@
       res = await Api.post(payload);
     } catch (err) {
       console.warn(err);
-      return showError("fail");
+      if (state.lastPayload === payload) showError("fail");
+      return;
     }
+    if (state.lastPayload !== payload) return;   // 기다리다 뒤로 가기로 보던 결과에 돌아간 경우
     if (!res || res.error) return showError(res ? res.error : "fail");
     if (!Array.isArray(res.items) || !res.items.length) return showError("no_match");
     applyResult(res);
@@ -850,6 +853,7 @@
     $("retry-etc").value = ""; $("retry-msg").textContent = "";
     $("btn-retry-send").disabled = false;
     checkList($("retry-opts"), (state.result.choices || {}).bad || [], state.rwhy, $("retry-etc"));
+    markRedo();
     show("retry");
   }
 
@@ -887,9 +891,43 @@
     foodFrame().then((w) => { if (!f.hidden) w.openFood(items); });
   }
   function bindFood() {
-    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+    if (location.hash || history.state) history.replaceState(null, "", location.pathname + location.search);
     $("btn-food").addEventListener("click", () => { history.pushState({ food: 1 }, "", "#food"); showFood(true); });
     window.addEventListener("popstate", () => showFood(location.hash === "#food" && !!state.result && !$("screen-result").hidden));
+  }
+
+  // ---------- 다시 고르다가 보던 결과로 돌아가기: 폰의 뒤로 가기, 질문 화면을 왼쪽으로 밀기 (2026-12-17) ----------
+  function onRedo() { return !!(history.state && history.state.redo); }
+  // 결과를 본 뒤 질문 화면으로 갈 때 기록을 하나 쌓아, 뒤로 가기가 사이트 밖이 아니라 결과로 가게 한다
+  function markRedo() { if (state.result && !onRedo()) history.pushState({ redo: 1 }, ""); }
+  function bindRedo() {
+    window.addEventListener("popstate", () => {
+      if (!state.result || location.hash === "#food") return;
+      if (onRedo()) return show("input");   // 앞으로 가기
+      if (!$("screen-result").hidden) return;
+      state.lastPayload = state.shown;
+      show("result");
+    });
+    // 설문 화면(Index.html forwardToResult)과 같다: 답을 안 바꿨으면 보던 결과 그대로, 바꿨으면 새로 추천
+    const box = $("screen-input");
+    let from = null, dragged = false;
+    box.addEventListener("pointerdown", (e) => {
+      dragged = false;
+      from = !e.isPrimary || (e.pointerType === "mouse" && e.button) || e.target.closest("#cal") ? null : { x: e.clientX, y: e.clientY };
+    });
+    box.addEventListener("pointermove", (e) => { if (from && Math.abs(e.clientX - from.x) > 10) dragged = true; });
+    box.addEventListener("pointerup", (e) => {
+      if (!from) return;
+      const dx = e.clientX - from.x, dy = e.clientY - from.y;
+      from = null;
+      if (dx >= -70 || -dx <= 1.5 * Math.abs(dy) || !state.result || !canSubmit()) return;
+      if (!sameAnswers(buildPayload(), state.shown)) return $("btn-recommend").click();
+      state.lastPayload = state.shown;
+      show("result");
+    });
+    box.addEventListener("pointercancel", () => { from = null; });
+    // 밀다가 손을 뗀 곳의 보기가 눌리지 않게
+    box.addEventListener("click", (e) => { if (dragged && e.isTrusted) { dragged = false; e.preventDefault(); e.stopPropagation(); } }, true);
   }
 
   // ---------- 오류·빈 결과 ----------
@@ -921,6 +959,7 @@
   }
 
   function backToInput(openDate) {
+    markRedo();
     show("input");
     if (openDate) toggleDate(true);
   }
@@ -949,6 +988,7 @@
     $("btn-other").addEventListener("click", otherShow);
     bindSheet();
     bindFood();
+    bindRedo();
     $("btn-post-send").addEventListener("click", sendPost);
     $("btn-retry-send").addEventListener("click", sendRetry);
     $("btn-retry-skip").addEventListener("click", () => backToInput(false));
