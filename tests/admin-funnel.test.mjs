@@ -8,7 +8,7 @@ const counts = (data) => Object.fromEntries(data.steps.map(({ id, count }) => [i
 test('today: only visits, results and survey answers are recorded', () => {
   const tables = new Map([
     ['방문', [['방문 시각', '페이지', '익명 ID', '유입 경로'],
-      ['2026-12-08', 'vercel', 'v1', 'insta'], ['2026-12-08', 'vercel', 'v2', 'insta'],
+      ['2026-12-08', 'vercel', 'v1', 'insta'], ['2026-12-08', 'vercel', 'v2', 'insta-ep4'],
       ['2026-12-09', 'vercel', 'v3', 'instagram'], ['2026-12-09', 'vercel', 'v1', 'pages'],
       ['2026-12-09', 'vercel', 'v4', 'blog'], ['2026-12-09', 'vercel', 'team1', 'insta'],
       ['2026-11-01', 'vercel', 'v5', 'insta']]],

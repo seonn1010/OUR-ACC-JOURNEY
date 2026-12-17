@@ -4,6 +4,7 @@ export const channelTabs = [
   { id: 'blog', label: '블로그' },
   { id: 'insta', label: '인스타' },
   { id: 'field', label: '현장조사' },
+  { id: 'friends', label: '친구' },
 ];
 const metrics = [
   { key: 'impressions', label: '노출' },
@@ -199,6 +200,10 @@ const briefings = {
     headline: '오프라인 직접 유입', subText: '전환율 집계 중',
     text: '오프라인 현장 안내 및 QR 코드를 통해 직접 유입되는 채널입니다.',
   },
+  friends: {
+    main: { key: 'visitToAction', label: '방문 → 행동 전환율' }, sub: { key: 'impressionToVisit', label: '노출→방문' },
+    text: '주소 끝에 ?src=friends가 붙은 링크로 들어온 채널입니다.',
+  },
 };
 
 function rates(row) {
@@ -297,7 +302,7 @@ export function renderSummary(data, container, onSelect) {
     funnels.append(card);
   }
 
-  const note = h('p', 'card-note', '노출은 채널마다 세는 방식이 달라(블로그 순방문자 수, 인스타·현장조사는 직접 입력한 수) 채널끼리 직접 비교하지 않습니다. 방문은 페이지 접속, 행동은 추천 결과 확인 건수입니다. 커뮤니티는 이 화면에서 뺐습니다.');
+  const note = h('p', 'card-note', '노출은 채널마다 세는 방식이 달라(블로그 순방문자 수, 나머지는 직접 입력한 수) 채널끼리 직접 비교하지 않습니다. 방문은 페이지 접속, 행동은 추천 결과 확인 건수입니다. 커뮤니티는 이 화면에서 뺐습니다.');
   const filledLines = channelTabs.map(({ id }) => filledNote(data, channelOf(data, id))).filter(Boolean);
   if (filledLines.length) note.textContent += ` ${filledLines.join(' ').replace(/\(\*\)/g, '')}`;
   container.append(tableCard, briefingBlock, detailBlock, note);
@@ -471,7 +476,8 @@ function channelNote(data, id) {
       ? ` 희연블로그 노출은 팀 저장소 blog-insight의 순방문자 수 합계입니다${heeyeonAt}.` : '';
     return `대식블로그 노출은 네이버 블로그 순방문자 수입니다.${label ? ` ${label}${at}` : ''}${heeyeonText}`;
   }
-  if (id === 'insta') return '인스타 노출은 ‘일별 노출’ 탭에 직접 입력한 수입니다.';
+  if (id === 'insta') return '인스타는 insta-ep4처럼 insta 뒤에 이어 붙인 태그까지 합친 수입니다. 노출은 ‘일별 노출’ 탭에 직접 입력한 수입니다.';
+  if (id === 'friends') return '친구는 ?src=friends(또는 friend) 링크로 들어온 첫 접속 또는 추천 결과 기록이 생긴 날부터 집계합니다. 노출은 ‘일별 노출’ 탭에 직접 입력한 수입니다.';
   return '현장조사는 첫 접속 또는 추천 결과 기록이 생긴 날부터 집계합니다. 노출은 ‘일별 노출’ 탭에 직접 입력한 수입니다.';
 }
 
