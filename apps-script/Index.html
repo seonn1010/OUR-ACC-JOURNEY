@@ -148,7 +148,20 @@ legend small{color:var(--muted);font-size:12px}
 .vdo button{flex:1 1 auto;min-height:38px;padding:0 10px;border:0;border-radius:999px;background:var(--accbg);color:var(--navy);font:inherit;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap}
 .vdo button.on{background:var(--acc);color:#fff;font-weight:700}
 .vdo button:disabled{cursor:default;opacity:.7}
-.vdb input[type=date]{display:block;width:100%;margin-top:8px;min-height:42px;border:0;border-radius:18px;background:var(--bg);padding:0 14px;font:inherit;font-size:15px;color:var(--navy)}
+.vdo button.cl,.vdo button.cl:disabled{background:var(--bg);color:#8A93A6;opacity:1}
+/* 2026-12-17: 휴관일 안내와 달력 (휴대폰 기본 달력은 휴관일만 막을 수 없어서 직접 그림) */
+.vcl{margin:0 0 12px;background:#FFF1EA;color:#B4410E;border-radius:16px;padding:10px 16px;font-size:14px;font-weight:700;line-height:1.4;text-align:center}
+.cal{margin-top:8px}
+.calh{display:flex;align-items:center;justify-content:space-between;color:var(--navy);font-size:14px;font-weight:700}
+.calh button{width:40px;height:40px;border:0;background:none;color:var(--acc);font:inherit;font-size:20px;cursor:pointer}
+.calh button:disabled{color:#C5CCD8;cursor:default}
+.calg{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.calg span{font-size:12px;font-weight:600;color:#8A93A6;padding:2px 0}
+.calg button{height:38px;padding:0;border:0;border-radius:12px;background:none;color:var(--navy);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.calg button:disabled{color:#C5CCD8;font-weight:500;cursor:default}
+.calg button.cl{text-decoration:line-through}
+.calg button.on{background:var(--acc);color:#fff}
+.caln{margin:0;padding-top:4px;font-size:12px;color:var(--navy);text-align:center}
 /* 로딩 */
 .load{background:var(--bg)}
 .spin{border-color:#DCE3F0;border-top-color:var(--acc)}
@@ -307,6 +320,7 @@ body.sheet-open{overflow:hidden}
 <div class="pane" id="pane1">
 <form id="survey" novalidate>
   <svg class="logo-s" viewBox="0 0 1400 770" role="img" aria-label="OUR ACC JOURNEY"><use href="#oaj" width="1400" height="770"/></svg>
+  <p class="vcl hidden" id="vdClosed" role="status"></p>   <!-- 2026-12-17: 오늘이 휴관일일 때 안내 -->
   <fieldset><legend>누구와 왔어요?</legend>
     <div class="opts"><label><input type="radio" name="companion" value="혼자">혼자</label><label><input type="radio" name="companion" value="커플·친구">커플·친구</label><label><input type="radio" name="companion" value="가족">가족</label></div></fieldset>
   <fieldset><legend>관람 시간은요?</legend>
@@ -320,7 +334,7 @@ body.sheet-open{overflow:hidden}
     <button type="button" class="vdh" id="vdBtn" aria-expanded="false" aria-controls="vdBody"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1A5CFA" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="vdTxt">방문 날짜: 오늘</span><span class="vdt" id="vdTog">바꾸기 ▾</span></button>
     <div class="vdb hidden" id="vdBody">
       <div class="vdo"><button type="button" data-d="0" class="on">오늘</button><button type="button" data-d="1">내일</button><button type="button" data-d="pick">날짜 직접 선택</button></div>
-      <input type="date" id="vdDate" class="hidden" aria-label="방문 날짜 고르기">
+      <div class="cal hidden" id="vdCal"></div>
     </div>
   </div>
   <label class="agree"><input type="checkbox" id="agree"><span class="agree-box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></span><span>고른 답은 더 나은 추천을 위해 저장돼요.</span></label>   <!-- 2026-12-03 v22: 팀원 페이지 저장 안내 -->
@@ -565,23 +579,51 @@ survey.querySelectorAll('input[name="topics"]').forEach(function(cb){cb.addEvent
 })});
 
 // ── 2026-12-02: 방문 날짜 줄 (기본 오늘. 지난 날짜는 못 고름) ──
-var visitDate="";   // "" = 오늘
-function visitDay(){var t=seoulToday();return visitDate&&visitDate>=t?visitDate:t}
+// 2026-12-17: 휴관일(매주 월요일, 1월 1일)도 못 고름. 오늘이 휴관일이면 안내를 띄우고 가장 가까운 여는 날이 기본. 바뀌면 팀 페이지 js/app.js의 closedDay도 같이 고침
+var visitDate="",vdMode="0",calMon="";   // visitDate "" = 오늘(휴관일이면 다음 여는 날), vdMode = 0 오늘 · 1 내일 · pick, calMon = 달력에 보이는 달 (yyyy-MM)
+function wday(s){return new Date(s+"T00:00:00Z").getUTCDay()}
+function closedDay(s){return wday(s)===1||s.slice(5)==="01-01"}
+function nextOpen(s){while(closedDay(s))s=addDays(s,1);return s}
+function visitDay(){var t=seoulToday();return visitDate&&visitDate>=t&&!closedDay(visitDate)?visitDate:nextOpen(t)}
 function vdLabel(){var t=seoulToday(),v=visitDay(),w=new Date(v+"T00:00:00Z").getUTCDay();
   return "방문 날짜: "+(v===t?"오늘":v===addDays(t,1)?"내일":md(v)+" ("+DN[w]+")")}
 function vdOpen(on){$("vdBody").classList.toggle("hidden",!on);$("vdBtn").setAttribute("aria-expanded",on?"true":"false");$("vdTog").textContent=on?"접기 ▴":"바꾸기 ▾"}
-function vdSet(v,which){visitDate=v;$("vdTxt").textContent=vdLabel();
-  $("vd").querySelectorAll(".vdo button").forEach(function(b){b.classList.toggle("on",b.dataset.d===which)})}
+function vdSet(v,which){visitDate=v;vdMode=which;vdDraw()}
+// 날짜 줄을 지금 날짜에 맞춰 다시 그림. 질문 화면 잠금을 풀 때도 불러서 휴관일 버튼이 다시 눌리지 않게 함
+function vdDraw(){
+  var t=seoulToday(),v=visitDay(),n=nextOpen(t);
+  if(vdMode!=="pick")vdMode=v===t?"0":v===addDays(t,1)?"1":"pick";
+  if(!calMon)calMon=v.slice(0,7);
+  $("vdTxt").textContent=vdLabel();
+  $("vdClosed").classList.toggle("hidden",n===t);
+  if(n!==t)$("vdClosed").textContent="오늘은 휴관일이에요. "+(n===addDays(t,1)?"내일":md(n))+"("+DN[wday(n)]+")부터 볼 수 있어요";
+  $("vd").querySelectorAll(".vdo button").forEach(function(b){
+    var k=b.dataset.d;b.classList.toggle("on",k===vdMode);
+    if(k==="pick")return;
+    var c=closedDay(addDays(t,+k));b.disabled=c;b.classList.toggle("cl",c);b.textContent=(k==="1"?"내일":"오늘")+(c?" 휴관":"")});
+  $("vdCal").classList.toggle("hidden",vdMode!=="pick");
+  if(vdMode==="pick")calDraw();
+}
+// 달력: 오늘부터 1년 (Code.gs visitDate_가 받는 범위)
+function calDraw(){
+  var t=seoulToday(),max=addDays(t,365),v=visitDay(),y=+calMon.slice(0,4),m=+calMon.slice(5),f=calMon+"-01",h="",i,s,c;
+  for(i=0;i<7;i++)h+="<span>"+DN[i]+"</span>";
+  for(i=0;i<wday(f);i++)h+="<span></span>";
+  for(s=f;s.slice(0,7)===calMon;s=addDays(s,1)){c=closedDay(s);
+    h+='<button type="button" data-day="'+s+'" class="'+(c?"cl":"")+(s===v?" on":"")+'" aria-pressed="'+(s===v)+'" aria-label="'+m+"월 "+(+s.slice(8))+"일 "+DN[wday(s)]+"요일"+(c?" 휴관":"")+'"'+(c||s<t||s>max?" disabled":"")+">"+(+s.slice(8))+"</button>"}
+  $("vdCal").innerHTML='<div class="calh"><button type="button" data-mv="-1" aria-label="이전 달"'+(f<=t?" disabled":"")+'>‹</button><b aria-live="polite">'+y+"년 "+m+'월</b><button type="button" data-mv="1" aria-label="다음 달"'+(s>max?" disabled":"")+'>›</button></div><div class="calg">'+h+'</div><p class="caln">월요일과 1월 1일은 휴관이에요</p>';
+}
+$("vdCal").addEventListener("click",function(e){var b=e.target.closest("button");if(!b||b.disabled)return;
+  if(b.dataset.mv){var x=new Date(Date.UTC(+calMon.slice(0,4),+calMon.slice(5)-1+(+b.dataset.mv),1));calMon=x.toISOString().slice(0,7);calDraw();return}
+  vdSet(b.dataset.day,"pick");vdOpen(false);$("vdBtn").focus({preventScroll:true})});
 $("vdBtn").addEventListener("click",function(){vdOpen($("vdBody").classList.contains("hidden"))});
 $("vd").querySelectorAll(".vdo button").forEach(function(b){b.addEventListener("click",function(){
-  var t=seoulToday(),k=b.dataset.d,inp=$("vdDate");
-  if(k==="pick"){inp.min=t;inp.value=visitDay();inp.classList.remove("hidden");vdSet(visitDay(),"pick");
-    try{inp.showPicker()}catch(e){inp.focus()}return}
-  inp.classList.add("hidden");vdSet(k==="1"?addDays(t,1):"",k);
+  var t=seoulToday(),k=b.dataset.d;
+  if(k==="pick"){calMon=visitDay().slice(0,7);vdSet(visitDay(),"pick");return}
+  vdSet(k==="1"?addDays(t,1):"",k);
 })});
-$("vdDate").addEventListener("change",function(){var t=seoulToday(),v=this.value;
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||v<t){this.value=visitDay();return}
-  vdSet(v,"pick")});
+vdDraw();
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&!$("showBtn").disabled&&!$("showBtn").classList.contains("hidden"))vdDraw()});   // 켜 둔 채 날이 바뀐 경우
 
 // ── 2026-11-30 7차: 결과보기 = 바로 시트 저장, 사후 설문은 버튼으로 여는 별도 화면 ──
 // 2026-12-16: seen = 같은 조건(1시간)에서 이미 보여 준 전시, curRes = 지금 화면의 결과
@@ -743,7 +785,7 @@ function slide(n){
   $("slider").scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
 }
 function backToSurvey(){
-  setLocked(survey,false);survey.querySelectorAll('input[name="topics"]').forEach(function(x){x.dispatchEvent(new Event("change"))});
+  setLocked(survey,false);vdDraw();survey.querySelectorAll('input[name="topics"]').forEach(function(x){x.dispatchEvent(new Event("change"))});
   $("showBtn").classList.remove("hidden");$("showBtn").disabled=false;$("showBtn").textContent="전시 추천 받기";
   if(answers)lastAns=answers;   // 2026-12-02: 질문 화면에서 다시 밀면 이 결과로 돌아감
   closeSheet();curView="";floatShow("");answers=null;slide(1);

@@ -7,7 +7,7 @@
   <meta name="format-detection" content="telephone=no">
   <title>OUR ACC JOURNEY</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-  <link rel="stylesheet" href="css/style.css?v=46">
+  <link rel="stylesheet" href="css/style.css?v=47">
 </head>
 <body>
 <main class="app">
@@ -28,6 +28,8 @@
   <section class="screen screen-input" id="screen-input" hidden>
     <img class="logo logo-sm" src="assets/logo.webp" alt="OUR ACC JOURNEY">
 
+    <p class="closed-note" id="closed-note" role="status" hidden></p>
+
     <div class="date-pill" id="date-pill">
       <button class="date-head" id="date-toggle" type="button" aria-expanded="false">
         <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
@@ -40,7 +42,8 @@
           <button class="opt" type="button" data-value="tomorrow">내일</button>
           <button class="opt" type="button" data-value="pick">날짜 직접 선택</button>
         </div>
-        <input class="date-input" id="date-input" type="date" hidden>
+        <!-- 휴대폰 기본 달력은 휴관일만 막을 수 없어서 직접 그린다 (2026-12-17) -->
+        <div class="cal" id="cal" hidden></div>
       </div>
     </div>
 
@@ -208,6 +211,6 @@
 <script src="js/config.js?v=35"></script>
 <script src="js/api.js?v=35"></script>
 <script src="js/reasons.js?v=33"></script>
-<script src="js/app.js?v=48"></script>
+<script src="js/app.js?v=49"></script>
 </body>
 </html>

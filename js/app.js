@@ -6,6 +6,7 @@
   const state = {
     dateMode: "today",
     date: "",
+    calMonth: null,   // 달력에 보이는 달의 1일
     who: "", time: "", paid: "",
     tastes: [],
     agree: false,
@@ -34,6 +35,7 @@
     if (name !== "result") closeSheet(true);
     scoreBar(name === "result");
     if (name === "result") requestAnimationFrame(fitPlaces);
+    if (name === "input") checkDate();
   }
 
   function el(tag, cls, text) {
@@ -154,6 +156,26 @@
   })();
 
   // ---------- 입력 화면 ----------
+  // ACC 휴관일: 매주 월요일, 1월 1일 (2026-12-17). 휴관일은 고를 수 없다. 바뀌면 설문 화면 Index.html의 closedDay도 같이 고친다
+  function closedDay(day) { return new Date(day + "T00:00:00").getDay() === 1 || day.slice(5) === "01-01"; }
+  function nextOpen() { let n = 0; while (closedDay(ymd(addDays(n)))) n++; return n; }   // 오늘부터 며칠 뒤에 여는지
+  // 관람일이 지났거나 휴관일이면 가장 가까운 여는 날로 맞춘다 (화면을 켜 둔 채 날이 바뀐 경우 포함)
+  function checkDate() {
+    const n = nextOpen();
+    if (!state.date || state.date < ymd(new Date()) || closedDay(state.date)) {
+      state.date = ymd(addDays(n));
+      state.dateMode = n === 0 ? "today" : n === 1 ? "tomorrow" : "pick";
+    } else if (state.dateMode !== "pick") {
+      state.dateMode = state.date === ymd(new Date()) ? "today" : state.date === ymd(addDays(1)) ? "tomorrow" : "pick";
+    }
+    const open = new Date(state.date + "T00:00:00"), next = addDays(n);
+    if (state.dateMode === "pick") state.calMonth = new Date(open.getFullYear(), open.getMonth(), 1);
+    $("closed-note").hidden = n === 0;
+    if (n) $("closed-note").textContent = "오늘은 휴관일이에요. " + (n === 1 ? "내일" : (next.getMonth() + 1) + "/" + next.getDate()) + "(" + WEEK[next.getDay()] + ")부터 볼 수 있어요";
+    renderDate();
+    renderSubmit();
+  }
+
   function dateText() {
     const d = new Date(state.date + "T00:00:00");
     const label = state.date === ymd(new Date()) ? "오늘 " : state.date === ymd(addDays(1)) ? "내일 " : "";
@@ -163,7 +185,42 @@
   function renderDate() {
     $("date-text").textContent = dateText();
     setPressed("dateMode", [state.dateMode]);
-    $("date-input").hidden = state.dateMode !== "pick";
+    ["today", "tomorrow"].forEach((mode, n) => {
+      const b = document.querySelector('[data-group="dateMode"] [data-value="' + mode + '"]');
+      b.disabled = closedDay(ymd(addDays(n)));
+      b.textContent = (n ? "내일" : "오늘") + (b.disabled ? " 휴관" : "");
+    });
+    $("cal").hidden = state.dateMode !== "pick";
+    if (state.dateMode === "pick") renderCal();
+  }
+
+  // 달력: 오늘부터 1년 (서버 Code.gs visitDate_가 받는 범위)
+  function renderCal() {
+    const box = $("cal"), first = state.calMonth, y = first.getFullYear(), m = first.getMonth();
+    const min = ymd(new Date()), max = ymd(addDays(365));
+    const head = el("div", "cal-head"), grid = el("div", "cal-grid");
+    const move = (step, text, label, off) => {
+      const b = el("button", "cal-move", text);
+      b.type = "button"; b.disabled = off; b.setAttribute("aria-label", label);
+      b.addEventListener("click", () => { state.calMonth = new Date(y, m + step, 1); renderCal(); });
+      return b;
+    };
+    const title = el("span", null, y + "년 " + (m + 1) + "월");
+    title.setAttribute("aria-live", "polite");
+    head.append(move(-1, "‹", "이전 달", ymd(first) <= min), title, move(1, "›", "다음 달", ymd(new Date(y, m + 1, 1)) > max));
+    WEEK.forEach((w) => grid.appendChild(el("span", "cal-week", w)));
+    for (let i = 0; i < first.getDay(); i++) grid.appendChild(el("span"));
+    for (let d = 1, last = new Date(y, m + 1, 0).getDate(); d <= last; d++) {
+      const date = new Date(y, m, d), day = ymd(date), closed = closedDay(day);
+      const b = el("button", "cal-day" + (closed ? " closed" : ""), d);
+      b.type = "button";
+      b.disabled = closed || day < min || day > max;
+      b.setAttribute("aria-pressed", day === state.date ? "true" : "false");
+      b.setAttribute("aria-label", (m + 1) + "월 " + d + "일 " + WEEK[date.getDay()] + "요일" + (closed ? " 휴관" : ""));
+      b.addEventListener("click", () => { state.date = day; renderDate(); renderSubmit(); toggleDate(false); $("date-toggle").focus({ preventScroll: true }); });
+      grid.appendChild(b);
+    }
+    box.replaceChildren(head, grid, el("p", "cal-note", "월요일과 1월 1일은 휴관이에요"));
   }
 
   function setDateMode(mode) {
@@ -171,16 +228,14 @@
     if (mode === "today") state.date = ymd(new Date());
     if (mode === "tomorrow") state.date = ymd(addDays(1));
     if (mode === "pick") {
-      const inp = $("date-input");
-      inp.min = ymd(new Date());
-      inp.value = state.date;
-      try { inp.showPicker && inp.showPicker(); } catch (_) { /* 일부 브라우저는 막음 */ }
+      const d = new Date(state.date + "T00:00:00");
+      state.calMonth = new Date(d.getFullYear(), d.getMonth(), 1);
     }
     renderDate();
   }
 
   function canSubmit() {
-    return state.agree && state.who && state.time && state.paid && state.date >= ymd(new Date());
+    return state.agree && state.who && state.time && state.paid && state.date >= ymd(new Date()) && !closedDay(state.date);
   }
   function renderSubmit() { $("btn-recommend").disabled = !canSubmit(); }
 
@@ -879,17 +934,12 @@
 
   // ---------- 연결 ----------
   function init() {
-    state.date = ymd(new Date());
-    renderDate();
+    checkDate();
     bindOptions();
 
     $("date-toggle").addEventListener("click", () => toggleDate());
-    $("date-input").addEventListener("change", (e) => {
-      if (e.target.value && e.target.value >= ymd(new Date())) state.date = e.target.value;
-      else e.target.value = state.date;
-      renderDate();
-      renderSubmit();
-    });
+    // 질문 화면을 켜 둔 채 날이 바뀌었다가 다시 보면 날짜를 새로 맞춘다
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && !$("screen-input").hidden) checkDate(); });
     $("agree").addEventListener("change", (e) => { state.agree = e.target.checked; renderSubmit(); });
 
     $("btn-start").addEventListener("click", () => { state.inputAt = Date.now(); Api.event("start"); show("input"); });
