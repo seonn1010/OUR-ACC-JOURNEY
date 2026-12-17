@@ -482,7 +482,7 @@ body,button,input{font-family:Pretendard,"Malgun Gothic",sans-serif}
 .qt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}
 .qt button{height:40px;padding:0 10px;border:0;border-radius:999px;background:#E8EEFF;color:#1748D0;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fp.found .ek,.fp.found .qtl,.fp.found .fci{display:none}
-.fci{display:block;width:84px;height:auto;margin:0 auto 10px;mix-blend-mode:multiply}
+.fci{display:block;width:130px;height:auto;margin:0 auto 10px;mix-blend-mode:multiply}
 @media(max-height:700px){.fp .mid{padding-bottom:4vh}.fp h1{font-size:26px}.fp #es{margin-bottom:20px}.qtl{margin-top:22px}}
 @media(max-width:360px){.fp h1{font-size:26px}.qt button{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.why svg,.hd svg{transition:none}}
@@ -493,7 +493,7 @@ body,button,input{font-family:Pretendard,"Malgun Gothic",sans-serif}
   <div class="home">
     <button type="button" class="back" id="back"><svg width="20" height="20" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4L6 9l5 5"/></svg>추천 결과로</button>
     <div class="mid">
-      <img class="fci" src="assets/logo.webp" alt="OUR ACC JOURNEY" width="84" height="42"><p class="ek" id="ek"></p><h1 id="eh" tabindex="-1">맛집·카페를<br>찾고 계시나요?</h1><p id="es">원하는 분위기나 메뉴를 적어 주시면 AI가 골라 드려요.</p>
+      <img class="fci" src="assets/logo.webp" alt="OUR ACC JOURNEY" width="130" height="65"><p class="ek" id="ek"></p><h1 id="eh" tabindex="-1">맛집·카페를<br>찾고 계시나요?</h1><p id="es">원하는 분위기나 메뉴를 적어 주시면 AI가 골라 드려요.</p>
       <label class="ql" for="qq">찾고 싶은 맛집·카페</label>
       <div class="bar"><button type="button" class="rb" id="rb" aria-label="처음 화면으로" hidden><svg width="22" height="22" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4L6 9l5 5"/></svg></button>
         <form class="sq" id="qf" role="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="qq" type="search" maxlength="100" autocomplete="off" enterkeyhint="search" placeholder="예) 분위기 좋은 디저트 카페"><button id="qb">찾기</button></form></div>
@@ -581,7 +581,7 @@ function altCard(x){var p=photo(x);return'<button type="button" data-id="'+x.id+
 function store(s,o){found();var p=photo(s,o.ph),tg=(o.tags&&o.tags.length?o.tags:tagsOf(s)).slice(0,3),al=alts(s),why=[o.say,o.review].filter(Boolean);
   $id("ans").innerHTML='<div class="rt">'+tg.map(function(g){return"<span>"+esc(g)+"</span>"}).join("")+(why.length?'<button type="button" class="why" id="why" aria-expanded="false" aria-controls="whyb">왜 여기?'+CHV+"</button>":"")+"</div>"
     +(why.length?'<div class="whyb" id="whyb" hidden>'+why.map(function(w){return"<p>"+esc(w)+"</p>"}).join("")+((o.un||[]).length?'<p class="hint">후기 자료로 확인하지 못한 조건: '+esc(o.un.join(", "))+"</p>":"")+"</div>":"")
-    +'<div class="ph2'+(p&&p.ct?" ct":"")+'">'+(p?'<img src="'+esc(p.u)+'" alt="'+esc(s.n+" 대표 사진")+'">':"사진 준비 중")+"</div>"
+    +'<div class="ph2'+(p&&p.ct?" ct":"")+'">'+(p?'<img src="'+esc(p.u)+'" alt="'+esc(s.n+" 대표 사진")+'">':"사진 준비 중")+"</div>"
     +'<div class="nmr"><b>'+esc(s.n)+"</b><span>"+kname(s)+" · 걸어서 "+mins(s)+"</span>"+(RV[s.id]?"<em>"+rvTxt(s)+"</em>":"")+"</div>"
     +'<div class="inf"><div><span class="k">대표메뉴</span><b>'+esc(menuOf(s))+'</b></div>'+hoursRow(s)+'</div>'
     +(al.length?'<h2 class="alt">다른 후보</h2><div class="alts" id="alts">'+al.map(altCard).join("")+"</div>":"")
