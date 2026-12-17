@@ -34,7 +34,7 @@ test('survey dashboard counts inputs, satisfaction, reasons and free text', () =
   const data = surveyDashboard(new Map([['추천+설문', [headers, ...rows]]]), now, 14);
   assert.deepEqual(data.missing, []);
   assert.deepEqual(data.kpis, { uses: 3, surveys: 2, scored: 2, positive: 1, retries: 1 });
-  assert.deepEqual(data.channels.map(({ id, count }) => [id, count]), [['blog', 1], ['insta', 1], ['field', 1]]);
+  assert.deepEqual(data.channels.map(({ id, count }) => [id, count]), [['blog', 1], ['insta', 1], ['field', 1], ['friends', 0]]);
   assert.equal(data.excluded, 2);
   const group = (id) => data.inputs.find((item) => item.id === id);
   assert.deepEqual(group('companion').items.map(({ label, count }) => [label, count]), [['친구와', 2], ['혼자', 1]]);
@@ -96,4 +96,16 @@ test('admin API serves the survey dashboard and remembers the dashboard view thr
   const otherState = new URL(other.headers.get('location')).searchParams.get('state');
   const otherEnd = await handler(new Request(`${route}?code=c&state=${otherState}`, { headers: { cookie: other.headers.getSetCookie()[0].split(';')[0] } }));
   assert.equal(otherEnd.headers.get('location'), '/admin');
+});
+
+test('survey dashboard counts friend links as their own channel', () => {
+  const rows = [
+    line({ '결과 본 시각': '2026-12-09 10:00', '유입 경로': 'friends', 동행: '커플·친구', '익명 ID': 'f1' }),
+    line({ '결과 본 시각': '2026-12-09 11:00', '유입 경로': 'friend', 동행: '혼자', '익명 ID': 'f2' }),
+    line({ '결과 본 시각': '2026-12-09 12:00', '유입 경로': 'blog', 동행: '가족', '익명 ID': 'f3' }),
+  ];
+  const data = surveyDashboard(new Map([['추천+설문', [headers, ...rows]]]), now, 14);
+  assert.equal(data.kpis.uses, 3);
+  assert.deepEqual(data.channels.map(({ id, count }) => [id, count]), [['blog', 1], ['insta', 0], ['field', 0], ['friends', 2]]);
+  assert.equal(data.excluded, 0);
 });
