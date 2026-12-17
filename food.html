@@ -431,7 +431,7 @@ body,button,input{font-family:Pretendard,"Malgun Gothic",sans-serif}
 .ph2{display:grid;place-items:center;margin:14px 0 0;aspect-ratio:4/3;border-radius:18px;overflow:hidden;background:#E6E9EF;color:#4B5565;font-size:14px}
 .ph2 img{width:100%;height:100%;object-fit:cover;display:block}
 .ph2.ct img{object-fit:contain}
-.pcr{margin:6px 4px 0;font-size:11px;color:#6B7688;line-height:1.5;word-break:break-all}.pcr a{color:inherit}
+.pcr{margin:20px 4px 0;font-size:11px;color:#6B7688;line-height:1.5;word-break:break-all}.pcr a{color:inherit}
 .nmr{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;margin:14px 2px 0}
 .nmr b{font-size:24px;font-weight:800;line-height:1.3}
 .nmr span{font-size:14px;color:#4B5565}
@@ -480,7 +480,7 @@ body,button,input{font-family:Pretendard,"Malgun Gothic",sans-serif}
       <p class="ek" id="ek"></p><h1 id="eh" tabindex="-1">맛집·카페를<br>찾고 계시나요?</h1><p id="es">원하는 분위기나 메뉴를 적어 주시면 AI가 골라 드려요.</p>
       <label class="ql" for="qq">찾고 싶은 맛집·카페</label>
       <div class="bar"><button type="button" class="rb" id="rb" aria-label="처음 화면으로" hidden><svg width="22" height="22" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4L6 9l5 5"/></svg></button>
-        <form class="sq" id="qf" role="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="qq" type="search" maxlength="100" autocomplete="off" enterkeyhint="search" placeholder="예) 조용한 디저트 카페"><button id="qb">찾기</button></form></div>
+        <form class="sq" id="qf" role="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="qq" type="search" maxlength="100" autocomplete="off" enterkeyhint="search" placeholder="예) 분위기 좋은 디저트 카페"><button id="qb">찾기</button></form></div>
       <p class="hint" id="qh"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>AI가 방문 후기를 분석해 찾아 드려요. 이름이나 개인정보는 적지 마세요.</p>
       <p class="qtl" id="qtl">눌러서 바로 찾기</p>
       <div class="qt" id="qt" role="group" aria-labelledby="qtl"></div>
@@ -545,11 +545,11 @@ function altCard(x){var p=photo(x);return'<button type="button" data-id="'+x.id+
 function store(s,o){found();var p=photo(s,o.ph),tg=(o.tags&&o.tags.length?o.tags:tagsOf(s)).slice(0,3),al=alts(s),why=[o.say,o.review].filter(Boolean);
   $id("ans").innerHTML='<div class="rt">'+tg.map(function(g){return"<span>"+esc(g)+"</span>"}).join("")+(why.length?'<button type="button" class="why" id="why" aria-expanded="false" aria-controls="whyb">왜 여기?'+CHV+"</button>":"")+"</div>"
     +(why.length?'<div class="whyb" id="whyb" hidden>'+why.map(function(w){return"<p>"+esc(w)+"</p>"}).join("")+((o.un||[]).length?'<p class="hint">후기 자료로 확인하지 못한 조건: '+esc(o.un.join(", "))+"</p>":"")+"</div>":"")
-    +'<div class="ph2'+(p&&p.ct?" ct":"")+'">'+(p?'<img src="'+esc(p.u)+'" alt="'+esc(s.n+" 대표 사진")+'">':"사진 준비 중")+"</div>"
-    +(p&&p.c?'<p class="pcr">'+(p.l?'<a href="'+esc(p.l)+'" target="_blank" rel="noopener">'+esc(p.c)+"</a>":esc(p.c))+"</p>":"")
+    +'<div class="ph2'+(p&&p.ct?" ct":"")+'">'+(p?'<img src="'+esc(p.u)+'" alt="'+esc(s.n+" 대표 사진")+'">':"사진 준비 중")+"</div>"
     +'<div class="nmr"><b>'+esc(s.n)+"</b><span>"+kname(s)+" · 걸어서 "+mins(s)+"</span>"+(RV[s.id]?"<em>"+rvTxt(s)+"</em>":"")+"</div>"
     +'<div class="inf"><div><span class="k">대표메뉴</span><b>'+esc(menuOf(s))+'</b></div><div><span class="k">영업시간</span><b class="hr"></b></div></div>'
-    +(al.length?'<h2 class="alt">다른 후보</h2><div class="alts" id="alts">'+al.map(altCard).join("")+"</div>":"");
+    +(al.length?'<h2 class="alt">다른 후보</h2><div class="alts" id="alts">'+al.map(altCard).join("")+"</div>":"")
+    +(p&&p.c?'<p class="pcr">'+(p.l?'<a href="'+esc(p.l)+'" target="_blank" rel="noopener">'+esc(p.c)+"</a>":esc(p.c))+"</p>":"");   // 사진 출처는 맨 아래 (2026-12-17)
   $id("nvb").href=navUrl(s);$id("nvf").hidden=false;
   if($id("why"))$id("why").onclick=function(){var b=$id("whyb"),on=b.hidden;b.hidden=!on;this.setAttribute("aria-expanded",on)};
   if($id("alts"))$id("alts").onclick=function(e){var b=e.target.closest("button[data-id]");if(b){var x=byId[b.dataset.id];store(x,{q:o.q,say:"‘"+o.q+"’로 찾은 다른 후보예요.",review:revOf(x),tags:[],un:[]})}}}
