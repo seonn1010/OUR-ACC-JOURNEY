@@ -473,7 +473,7 @@ function channelNote(data, id) {
     const heeyeon = channelOf(data, 'blog')?.impressionSources?.[1];
     const heeyeonAt = heeyeon?.at ? ` · ${stamp.format(new Date(heeyeon.at))} 수집` : '';
     const heeyeonText = heeyeon && heeyeon.status !== 'pending'
-      ? ` 희연블로그 노출은 팀 저장소 blog-insight의 순방문자 수 합계입니다${heeyeonAt}.` : '';
+      ? ` 희연블로그 노출은 시트 ‘일별 노출’의 blog_seminiyeon·blog_0228heeyeon 행 합계입니다${heeyeonAt}.` : '';
     return `대식블로그 노출은 네이버 블로그 순방문자 수입니다.${label ? ` ${label}${at}` : ''}${heeyeonText}`;
   }
   if (id === 'insta') return '인스타는 insta-ep4처럼 insta 뒤에 이어 붙인 태그까지 합친 수입니다. 노출은 ‘일별 노출’ 탭에 직접 입력한 수입니다.';
