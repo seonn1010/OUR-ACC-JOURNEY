@@ -1,4 +1,4 @@
-// 전체 요약 · 채널 상세 화면. 데이터는 /api/admin?action=stats 응답(최근 14일, 채널별 노출·방문·행동) 그대로.
+// 전체 요약 · 채널 상세 화면. 데이터는 /api/admin?action=stats 응답(최근 30일, 채널별 노출·방문·행동) 그대로.
 // CSP가 style 속성을 막으므로 막대 길이는 element.style로 정한다.
 export const channelTabs = [
   { id: 'blog', label: '블로그' },
@@ -241,7 +241,7 @@ export function renderSummary(data, container, onSelect) {
 
   const tableCard = h('section', 'card');
   const head = h('div', 'card-head');
-  head.append(h('h3', null, '채널별 최근 14일 합계'), h('p', null, '행을 누르면 채널 상세로 이동합니다'));
+  head.append(h('h3', null, '채널별 최근 30일 합계'), h('p', null, '행을 누르면 채널 상세로 이동합니다'));
   const scroll = h('div', 'table-scroll summary-scroll');
   const table = h('table', 'summary-table');
   const thead = h('thead');
@@ -474,7 +474,7 @@ function channelNote(data, id) {
     const heeyeonAt = heeyeon?.at ? ` · ${stamp.format(new Date(heeyeon.at))} 수집` : '';
     const heeyeonText = heeyeon && heeyeon.status !== 'pending'
       ? ` 희연블로그 노출은 시트 ‘일별 노출’의 blog_seminiyeon·blog_0228heeyeon 행 합계입니다${heeyeonAt}.` : '';
-    return `대식블로그 노출은 네이버 블로그 순방문자 수입니다.${label ? ` ${label}${at}` : ''}${heeyeonText}`;
+    return `대식블로그 노출은 네이버 블로그 순방문자 수입니다. 11/30–12/4 과거 수치는 시트 ‘일별 노출’의 blog_daesik_history 행에서 가져옵니다.${label ? ` ${label}${at}` : ''}${heeyeonText}`;
   }
   if (id === 'insta') return '인스타는 insta-ep4처럼 insta 뒤에 이어 붙인 태그까지 합친 수입니다. 노출은 ‘일별 노출’ 탭에 직접 입력한 수입니다.';
   if (id === 'friends') return '친구는 ?src=friends(또는 friend) 링크로 들어온 첫 접속 또는 추천 결과 기록이 생긴 날부터 집계합니다. 노출은 ‘일별 노출’ 탭에 직접 입력한 수입니다.';
@@ -488,7 +488,7 @@ export function renderChannel(data, id, container, selected, onMetric) {
   const bottom = h('div', 'detail-bottom');
   const funnelCard = h('section', 'card');
   const funnelHead = h('div', 'card-head');
-  funnelHead.append(h('h3', null, '퍼널 전환 분석'), h('p', null, '노출 → 방문 → 행동, 최근 14일 합계'));
+  funnelHead.append(h('h3', null, '퍼널 전환 분석'), h('p', null, '노출 → 방문 → 행동, 최근 30일 합계'));
   funnelCard.append(funnelHead, funnelRows(sums));
   bottom.append(funnelCard, recentCard(data, channel, sums));
   container.append(kpiCards(data, channel, sums), trendCard(data, channel, sums, selected, onMetric), bottom,
