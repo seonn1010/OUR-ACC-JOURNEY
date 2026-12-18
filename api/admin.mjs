@@ -1,6 +1,6 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
 import { dailyStatistics, statisticsTabs } from '../lib/admin-statistics.mjs';
-import { createBlogReader, createHeeyeonBlogReader } from '../lib/admin-blog.mjs';
+import { createBlogReader } from '../lib/admin-blog.mjs';
 import { funnelRanges, funnelTabs, instagramFunnel } from '../lib/admin-funnel.mjs';
 import { surveyDashboard, surveyRanges, surveyTabs } from '../lib/admin-survey.mjs';
 
@@ -164,7 +164,7 @@ async function readSheet(fetchGoogle, token, url) {
 }
 
 async function loadRecords(action, query, config, session, fetchGoogle, clock, readBlog) {
-  const blog = action === 'stats' ? Promise.all([readBlog.daesik(), readBlog.heeyeon()]) : null;
+  const blog = action === 'stats' ? readBlog.daesik() : null;
   const base = `https://sheets.googleapis.com/v4/spreadsheets/${config.spreadsheet}`;
   const fields = 'properties(title),sheets(properties(sheetId,title,index,sheetType))';
   const workbook = await readSheet(fetchGoogle, session.token, `${base}?${new URLSearchParams({ fields })}`);
@@ -188,8 +188,8 @@ async function loadRecords(action, query, config, session, fetchGoogle, clock, r
   }
   if (action === 'stats') {
     const tables = await readTables(statisticsTabs);
-    const [daesik, heeyeon] = await blog;
-    return json(dailyStatistics(tables, clock(), daesik, heeyeon));
+    const daesik = await blog;
+    return json(dailyStatistics(tables, clock(), daesik));
   }
   if (action === 'funnel') {
     const days = Number(query.get('days') ?? 14);
@@ -221,7 +221,7 @@ async function loadRecords(action, query, config, session, fetchGoogle, clock, r
 
 export function createAdminHandler(env, fetchUpstream = fetch, clock = () => new Date()) {
   const config = configuration(env);
-  const readBlog = { daesik: createBlogReader(env, fetchUpstream), heeyeon: createHeeyeonBlogReader(env, fetchUpstream) };
+  const readBlog = { daesik: createBlogReader(env, fetchUpstream) };
   const fetchGoogle = (url, options) => fetchUpstream(url, {
     ...options, redirect: 'error', signal: AbortSignal.timeout(8000),
   });
