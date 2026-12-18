@@ -474,7 +474,7 @@ function channelNote(data, id) {
     const heeyeonAt = heeyeon?.at ? ` · ${stamp.format(new Date(heeyeon.at))} 수집` : '';
     const heeyeonText = heeyeon && heeyeon.status !== 'pending'
       ? ` 희연블로그 노출은 시트 ‘일별 노출’의 blog_seminiyeon·blog_0228heeyeon 행 합계입니다${heeyeonAt}.` : '';
-    return `대식블로그 노출은 네이버 블로그 순방문자 수입니다. 11/30–12/4 과거 수치는 시트 ‘일별 노출’의 blog_daesik_history 행에서 가져옵니다.${label ? ` ${label}${at}` : ''}${heeyeonText}`;
+    return `대식블로그 노출은 네이버 블로그 순방문자 수입니다. 11/30–12/4 과거 수치는 ADS_team4 기록을 기준으로 반영했습니다.${label ? ` ${label}${at}` : ''}${heeyeonText}`;
   }
   if (id === 'insta') return '인스타는 insta-ep4처럼 insta 뒤에 이어 붙인 태그까지 합친 수입니다. 노출은 ‘일별 노출’ 탭에 직접 입력한 수입니다.';
   if (id === 'friends') return '친구는 ?src=friends(또는 friend) 링크로 들어온 첫 접속 또는 추천 결과 기록이 생긴 날부터 집계합니다. 노출은 ‘일별 노출’ 탭에 직접 입력한 수입니다.';
