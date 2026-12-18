@@ -101,7 +101,7 @@ test('live statistics use Seoul dates, exclude team traffic, and preserve missin
   assert.equal(response.status, 200);
   assert.match(response.headers.get('cache-control'), /no-store/);
   const stats = await response.json();
-  assert.equal(stats.days.length, 14);
+  assert.equal(stats.days.length, 30);
   assert.deepEqual(stats.days.slice(-3), ['2026-12-05', '2026-12-06', today]);
   assert.deepEqual(stats.channels.map(({ label }) => label), ['블로그', '인스타', '커뮤니티', '현장조사', '친구']);
   const [blog, insta, community, field] = stats.channels;
