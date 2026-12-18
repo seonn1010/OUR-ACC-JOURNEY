@@ -998,8 +998,10 @@
 
     $("btn-start").addEventListener("click", () => { state.inputAt = Date.now(); Api.event("start"); show("input"); });
     $("btn-recommend").addEventListener("click", () => { if (canSubmit()) { Api.event("submit"); sendRecommend(withSeen(buildPayload())); } });
-    $("btn-redo").addEventListener("click", () => { Api.event("retry_open"); backToInput(false); }); // 2시간: 아쉬운 점 화면 없이 바로 질문 화면으로
-    $("btn-cond").addEventListener("click", openRetry);
+    // 2시간 다시 고를래요, 1시간 조건 바꾸기 모두 아쉬운 점 화면 없이 바로 질문 화면으로 (조건 바꾸기는 2026-12-18부터). 아쉬운 점은 사후 설문에서만 묻는다
+    const redo = () => { Api.event("retry_open"); backToInput(false); };
+    $("btn-redo").addEventListener("click", redo);
+    $("btn-cond").addEventListener("click", redo);
     $("btn-other").addEventListener("click", otherShow);
     bindSheet();
     bindFood();
