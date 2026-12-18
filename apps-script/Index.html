@@ -859,7 +859,8 @@ $("list").addEventListener("keydown",function(e){
 });
 
 $("backBtn").addEventListener("click",function(){backToSurvey()});   // 2026-12-17: 2시간 결과의 '다시 고를래요'는 아쉬운 점 화면 없이 바로 질문 화면으로
-$("condBtn").addEventListener("click",openRetry);$("otherBtn").addEventListener("click",otherShow);
+$("condBtn").addEventListener("click",function(){backToSurvey()});   // 2026-12-18: 1시간 결과의 조건 바꾸기도 아쉬운 점 화면 없이 바로 질문 화면으로 (아쉬운 점은 사후 설문에서만)
+$("otherBtn").addEventListener("click",otherShow);
 // ── 2026-12-16 v41: 맛집 추천. 추천받은 전시의 이름·장소만 넘김 (답이나 방문 ID는 안 보냄). 폰의 뒤로 가기로도 결과로 돌아옴 ──
 var FOOD="https://our-acc-journey.vercel.app",foodRoute=[],foodOn=false,foodUp=false,foodTm=0;
 function foodSend(){foodUp=true;$("food").contentWindow.postMessage({accFood:"open",items:foodRoute.map(function(n){return{name:n,card:{t:D[n].t,m:D[n].m}}})},FOOD)}
