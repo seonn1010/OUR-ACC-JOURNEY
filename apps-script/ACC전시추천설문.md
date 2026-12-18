@@ -682,3 +682,13 @@
 - daesik `acc_posters/`의 파일 20개(카드용 `*_card.jpg` 12개 포함)를 이 저장소 `acc_posters/`에 그대로 복사(크기 모두 같음)
 - `apps-script/Index.html`의 `POSTER_BASE`를 `https://raw.githubusercontent.com/seonn1010/OUR-ACC-JOURNEY/main/acc_posters/`로 바꿈. 팀 페이지는 Api.gs가 이 값을 읽어 카드 이미지 주소를 만들고, 설문 링크(/exec)는 Index.html이 직접 씀
 - 반영: PR을 합치면 팀 페이지는 자동 배포. 설문 링크는 Apps Script 편집기에서 Index.html을 바꾸고 기존 배포를 새 버전으로
+
+## 〈잊어버린 전쟁〉 추가 (2026-12-18, 배포 전)
+- 박대식 결정: 제안 A안 그대로. 관람 30분, 태그 미디어·사운드 ●·체험 ○·역사·문화 ○, 후기 비율은 같은 건물의 미디어·기술 전시 김영은 값, noReview (추천 이유는 새 전시·종료 안내와 주제 문장만). 근거: `ACC현재전시_그룹별추천_시뮬레이션.md` 2-13
+- 공식: ACC 상호작용예술랩 창제작 특별전시, 2026-12-18 ~ 2027-02-09, 문화창조원 복합전시 5관, 무료·자유 관람. VR 관람은 12세 이상·구글폼 사전 신청 https://www.acc.go.kr/main/exhibition.do?PID=0202&action=Read&bnkey=EM_0000010421
+- 관람 시간: 작품 안내(Villa Albertine)의 설치형 약 22분 + 안내·착용 시간 → 30분으로 가정
+- Code.gs: EXHIBITIONS에 전시 추가, RATIO 각 줄 끝에 김영은 값
+- Index.html D: 카드 (`forgotten_war_card.jpg`, 태그 #VR·가상현실 #역사·전쟁기억 #무료). 관람 Tip: VR 12세 이상·사전 신청 / 참전자의 일기·편지·사진으로 만든 VR 작품 / 2026 SXSW XR 심사위원특별상 수상작 / 인상파·김영은·강석희와 같은 건물
+- 포스터: ACC 공식 포스터(445×630)를 이 저장소 `acc_posters/`에 넣음
+- 시뮬레이션 (버전 45와 비교, 날짜마다 186가지): 12/18 60분 1등 바뀜 12, 120분 코스 바뀜 60, 이 전시가 1등 24. 가족은 1등 0 (2번째로만). 빈 칸·시간 초과 0, 2/10부터 자동으로 빠짐
+- 확인 (로컬): 저장소 테스트 33개 통과, 카드 시안에서 새 카드 그려짐
